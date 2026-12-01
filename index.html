@@ -6831,7 +6831,7 @@ function renderDespertar() {
 
   // 3. La noche del reloj, recuperación, esfuerzo, esta noche y la semana
   const hkDay = [0, 1].map(i => ymd(addDays(now, -i))).find(d => hkNight(d));
-  const sleepCards = [hkDay ? sleepNightCard(hkDay) : null, recoveryCard(), effortCard(), tonightCard(), weekCard()].filter(Boolean);
+  const sleepCards = [hkDay ? sleepNightCard(hkDay) : watchStatusCard(), recoveryCard(), effortCard(), tonightCard(), weekCard()].filter(Boolean);
   // 4. Las últimas noches (solo hasta que el reloj mande las suyas)
   const nights = Object.keys(S.sleep || {}).filter(d => realNight(S.sleep[d]) && S.sleep[d].bed).sort().reverse().slice(0, 7);
   const history = hkNights(14).length ? null : el('section', { class: 'panel ds-sec' }, el('header', {}, el('h2', {}, 'Últimas noches')),
@@ -7193,9 +7193,14 @@ function hkDate(s) {
   const t = String(s || '').trim();
   if (!t) return null;
   if (/\d{4}-\d{2}-\d{2}T\d/.test(t)) { const d = new Date(t); return isNaN(d) ? null : d; }
-  const day = hsDate(t), hm = t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  // En inglés: "Dec 1, 2026 at 12:18 AM"
+  const en = t.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i);
+  const day = hsDate(t) || (en ? `${en[3]}-${pad('janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(en[1].toLowerCase()) / 3 + 1)}-${pad(Number(en[2]))}` : null);
+  const hm = t.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?\.?\s*m?\b/i);
   if (!day || !hm) return null;
-  const d = parse(day); d.setHours(Number(hm[1]), Number(hm[2]), Number(hm[3] || 0), 0);
+  let h = Number(hm[1]);
+  if (hm[4]) { const pm = /p/i.test(hm[4]); if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
+  const d = parse(day); d.setHours(h, Number(hm[2]), Number(hm[3] || 0), 0);
   return d;
 }
 // Fases del sueño de Salud: R = REM, P = profundo, L = ligero («Núcleo»/«Básico»), W = despierto, U = dormido sin fase, B = en cama
@@ -7332,7 +7337,12 @@ function packHeart(values, starts) {
 // Lo que manda el atajo «Mi Agenda Noche»: clave|noche|fecha|fases|inicios|fines|reposo|vfc|vfc horas|respiración|temperatura|oxígeno
 async function processNight(parts) {
   const [, , , sv, ss, se, rhr, hrv, hrvAt, rr, tmp, o2] = parts;
-  const n = analyzeSleep(hkList(sv), hkList(ss), hkList(se));
+  const V = hkList(sv), A = hkList(ss), Z = hkList(se);
+  const n = analyzeSleep(V, A, Z);
+  // Lo último que mandó el reloj, para poder ver en la app qué ha llegado y si se ha entendido
+  const diag = { at: Date.now(), n: V.length, stages: V.filter(hkStage).length, dates: A.filter(hkDate).length, ex: [V[0] || '', A[0] || ''].join(' · ').slice(0, 80),
+    res: !n ? 'nada' : n.night === false ? 'siesta' : 'noche', wake: n && n.wake ? n.wake : null };
+  await db.collection('private').doc('hkLast').set(diag).catch(() => {});
   if (!n) return;
   if (n.night === false) {
     for (const nap of n.naps) await db.collection('health').doc(nap.day).set({ nap: nap.min }, { merge: true });
@@ -7536,7 +7546,7 @@ function dayLoad(day, k = trimpFactor()) {
   // Sin pulso ni entrenos: los minutos de ejercicio de Apple, como esfuerzo moderado (4/10) [H]
   if (!mins && !ses.length && Number(h.exercise) > 0) { load = Number(h.exercise) * 4; parts.push({ what: 'Minutos de ejercicio del reloj', pts: load }); }
   const known = !!(mins || ses.length || h.exercise != null);
-  return { load: Math.round(load), parts, known };
+  return { load: Math.round(load), parts, known, nses: ses.length };
 }
 function loadModel() {
   const k = trimpFactor(), days = [];
@@ -7545,16 +7555,23 @@ function loadModel() {
   const sum = (a, b) => days.filter(d => d.i >= a && d.i <= b).reduce((t, d) => t + d.load, 0);
   const today = days[0];
   // Semana frente a tu mes, sin solapar: 7 días anteriores frente a los 21 de antes [H, por Lolli 2019]
-  const ratio = firstKnown >= 21 && sum(8, 28) > 0 ? (sum(1, 7) / 7) / (sum(8, 28) / 21) : null;
+  // Solo si el mes de antes se midió igual: si esta semana hay entrenos apuntados y antes no, la comparación engaña
+  const count = (a, b, f) => days.filter(d => d.i >= a && d.i <= b && f(d)).length;
+  const fairMonth = count(8, 28, d => d.known) >= 14 && (count(1, 7, d => d.nses) === 0 || count(8, 28, d => d.nses) >= 2);
+  const ratio = firstKnown >= 21 && fairMonth && sum(8, 28) > 0 ? (sum(1, 7) / 7) / (sum(8, 28) / 21) : null;
   // Objetivo de hoy: lo habitual en un día como hoy × recuperación × sueño, con techo de subida [H]
   let target = null;
   if (firstKnown >= SLP.loadMinDays) {
     const trainToday = eventsOn(ymd(new Date())).some(isSport);
     const past = days.filter(d => d.i >= 1 && d.i <= 28 && d.known);
     const isTrain = d => sessionsOn(d.day).length > 0;
-    const pick = past.filter(d => isTrain(d) === trainToday).map(d => d.load).sort((a, b) => a - b);
+    let pick = past.filter(d => isTrain(d) === trainToday).map(d => d.load).sort((a, b) => a - b);
+    // Si no hay días parecidos (por ejemplo, ningún entreno apuntado aún), vale cualquier día con datos
+    if (!pick.length) pick = past.map(d => d.load).sort((a, b) => a - b);
     const base = pick.length ? pick[Math.floor(pick.length / 2)] : null;
-    if (base) {
+    // Día sin entreno y lo normal es casi nada: toca descanso
+    if (base != null && base < 30 && !trainToday) target = { rest: true, trainToday };
+    else if (base) {
       const rec = recBand((recovery() || {}).score), last = hkNight(ymd(new Date())), debt = sleepDebt();
       const sleptH = last ? sleptOf(last, ymd(new Date())) / 60 : null;
       const sf = sleptH != null && sleptH < 5 ? 0.5 : sleptH != null && sleptH < 6 ? 0.75 : (debt.debt || 0) > 300 || (sleptH != null && sleptH < 7) ? 0.9 : 1;
@@ -7693,7 +7710,10 @@ function saveRpe(ev, day, v) {
 function effortCard() {
   const M = loadModel(), today = ymd(new Date()), t = M.today, box = el('section', { class: 'panel ds-sec sl-card' });
   box.append(el('header', {}, el('h2', {}, 'Esfuerzo')));
-  if (M.target) {
+  if (M.target && M.target.rest) {
+    box.append(el('p', { class: 'sl-lead' }, t.load >= 150 ? 'Hoy no tenías entreno y ya llevas bastante: lo que queda, suave.' : 'Hoy no tienes entreno apuntado: toca descanso o algo suave, como andar.'),
+      el('div', { class: 'sl-num' }, el('b', { class: 'num' }, String(t.load)), el('span', { class: 'muted' }, ' puntos hoy')));
+  } else if (M.target) {
     const left = Math.max(0, M.target.lo - t.load);
     box.append(el('p', { class: 'sl-lead' }, t.load >= M.target.hi ? 'Ya has hecho el esfuerzo de hoy. Lo que queda, mejor suave.'
       : left ? `Te quedan unos ${Math.round(left / 10) * 10} puntos de esfuerzo para lo recomendado hoy.` : 'Estás dentro de lo recomendado para hoy.'));
@@ -7707,7 +7727,8 @@ function effortCard() {
   } else {
     const n = Math.max(0, M.firstKnown + 1);
     box.append(el('div', { class: 'sl-num' }, el('b', { class: 'num' }, String(t.load)), el('span', { class: 'muted' }, ' puntos hoy')),
-      el('p', { class: 'muted', style: 'margin:0' }, `Aprendiendo tu esfuerzo normal: ${Math.min(n, SLP.loadMinDays)} de ${SLP.loadMinDays} días. Después te diré cuánto te conviene hacer cada día.`));
+      el('p', { class: 'muted', style: 'margin:0' }, n >= SLP.loadMinDays ? 'Cuando acabes un entreno, dale una nota del 0 al 10: con unos pocos ya te diré cuánto te conviene hacer cada día.'
+        : `Aprendiendo tu esfuerzo normal: ${n} de ${SLP.loadMinDays} días. Después te diré cuánto te conviene hacer cada día.`));
   }
   // Los entrenos de hoy: nota del 0 al 10
   const ses = sessionsOn(today);
@@ -7724,6 +7745,8 @@ function effortCard() {
       el('div', { class: 'sl-ticks' }, ['0,8', '1,3', '1,5'].map((tt, i) => el('span', { style: `left:${pc([0.8, 1.3, 1.5][i])}` }, tt))),
       el('p', { class: 'muted', style: 'margin:0' }, `${fx(r, 1)} veces tu carga habitual. ${txt} Es una guía para no subir de golpe, no predice lesiones.`)));
   }
+  else if (M.firstKnown >= 21) box.append(el('div', { class: 'sl-sub' }, el('span', { class: 'muted' }, 'Esta semana frente a tu mes'),
+    el('p', { class: 'muted', style: 'margin:0' }, 'Lo comparo cuando lleves unas semanas apuntando los entrenos; antes saldría un número engañoso.')));
   // Deuda de sueño
   const D = sleepDebt();
   const debtBox = el('div', { class: 'sl-sub' }, el('div', { class: 'sl-row' }, el('span', { class: 'muted' }, `Deuda de sueño · ${SLP.debtNights} noches`), el('span', { class: 'muted' }, `necesitas ${durText(sleepNeed())}`)));
@@ -7792,6 +7815,25 @@ function sleepSummaryLine() {
 }
 
 /* --- guía del atajo «Mi Agenda Noche» --- */
+// Sin noche del reloj: qué ha llegado la última vez, para saber si falla el atajo o los datos
+function watchStatusCard() {
+  const L = (S.priv || {}).hkLast, box = el('section', { class: 'sl-night' });
+  box.append(el('span', { class: 'sl-k' }, 'Tu noche'));
+  if (!L) {
+    box.append(el('p', { class: 'sl-lead' }, 'Todavía no ha llegado ninguna noche del reloj.'),
+      el('p', { class: 'sl-note' }, 'Ejecuta el atajo «Mi Agenda Noche» por la mañana (o ponle una automatización a las 9:00) y abre la app: aquí verás tus fases y tus ciclos.'));
+    return box;
+  }
+  const when = new Date(L.at), ago = ymd(when) === ymd(new Date()) ? `hoy a las ${hm(L.at)}` : `el ${dayName(ymd(when))} a las ${hm(L.at)}`;
+  const why = !L.n ? 'El atajo no mandó ninguna fase del sueño. Revisa que la búsqueda sea del tipo «Análisis del sueño» y de los últimos 1 días.'
+    : L.stages < L.n ? `De ${L.n} fases, entendí ${L.stages}. Ejemplo de lo que llegó: «${L.ex}».`
+    : L.dates < L.n ? `No entendí las horas de las fases (llegó «${L.ex}»). En FASEINI y FASEFIN, toca la variable y pon Formato de fecha › ISO 8601.`
+    : L.res === 'siesta' ? 'Solo encontré siestas: la noche no estaba en las últimas 24 h. Ejecuta el atajo por la mañana, después de despertarte.'
+    : L.res === 'nada' ? 'Llegaron datos pero no había 2 horas seguidas de sueño.'
+    : 'La noche llegó bien. Si no la ves, es de hace más de un día.';
+  box.append(el('p', { class: 'sl-lead' }, `Último envío del reloj: ${ago}.`), el('p', { class: 'sl-note' }, why));
+  return box;
+}
 function nightShortcutGuide(hk) {
   const cfg = window.FIREBASE_CONFIG || {}, B = t => el('b', {}, t);
   const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${authUser ? authUser.uid : ''}/inbox?key=${cfg.apiKey}`;
@@ -7885,9 +7927,14 @@ $('#imFile').addEventListener('change', async e => {
   let pending = 21;
   const sub = (col, apply) => {
     let first = true;
-    db.collection(col).onSnapshot(snap => {
-      apply(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    let shown = false;
+    // Con los cambios de "metadatos" también llega el aviso de que ya se ha comprobado con el servidor,
+    // aunque los datos guardados en el móvil fueran iguales (si no, el aviso de "no han cargado" salía siempre)
+    db.collection(col).onSnapshot({ includeMetadataChanges: true }, snap => {
       if (first && !snap.metadata.fromCache) { first = false; if (--pending === 0) { clearTimeout(timer); status.textContent = ''; } }
+      if (shown && !snap.docChanges().length) return;
+      shown = true;
+      apply(snap.docs.map(d => ({ id: d.id, ...d.data() })));
       scheduleRender();
     }, err => { clearTimeout(timer); status.textContent = 'No se han podido leer tus datos. Recarga la página más tarde.'; });
   };
