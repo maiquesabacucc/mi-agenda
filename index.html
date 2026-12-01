@@ -908,10 +908,12 @@ button.qa-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border
 body{margin:0}
 .splash{position:fixed;inset:0;z-index:100;background:#0E1630;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;transition:opacity .35s ease}
 .splash.out{opacity:0;pointer-events:none}
-.splash-sat{width:min(300px,78vw);height:auto;display:block}
-.splash-wm{font-family:var(--display);font-weight:700;font-stretch:85%;font-size:2.6rem;letter-spacing:-.02em;color:#F3E9C8;line-height:1}
+.splash-sat{width:min(300px,78vw);height:auto;display:block;animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.splash-wm{font-family:var(--display);font-weight:700;font-stretch:85%;font-size:2.6rem;letter-spacing:-.02em;color:#F3E9C8;line-height:1;opacity:0;transition:opacity .4s}
+.splash-wm.on{opacity:1}
 .splash-msg{margin:0;color:#A9B3DA;font-size:.9rem;min-height:1.3em}
-@media (prefers-reduced-motion:reduce){.splash{transition:none}}
+@media (prefers-reduced-motion:reduce){.splash,.splash-wm{transition:none}.splash-sat{animation:none}}
 .auth{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px 16px;background:var(--bg);overflow-y:auto}
 .auth-in{width:100%;max-width:380px;display:grid;gap:12px}
 .auth-in h1{font-family:var(--display);font-size:2.2rem;font-weight:800;font-stretch:118%;margin:0}
@@ -1112,8 +1114,10 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
     [C, '<rect x="-6" y="-7" width="12" height="14" rx="2" fill="' + N + '"/><g stroke="' + C + '" stroke-width="1.4" stroke-linecap="round"><line x1="-3.2" y1="-3" x2="3.2" y2="-3"/><line x1="-3.2" y1="0.4" x2="3.2" y2="0.4"/><line x1="-3.2" y1="3.8" x2="1" y2="3.8"/></g>']
   ];
   var sat = document.getElementById('splashSat');
-  sat.innerHTML = '<g transform="translate(0,-20) rotate(-18 120 120)"><path d="M16 120 A104 30 0 0 1 224 120" fill="none" stroke="#3A4A8A" stroke-width="8"/><g id="spBack"></g>'
-    + '<circle cx="120" cy="120" r="50" fill="' + C + '"/><path d="M224 120 A104 30 0 0 1 16 120" fill="none" stroke="#3A4A8A" stroke-width="8"/><g id="spFront"></g></g>';
+  // La mitad de atrás del anillo, más oscura; el planeta con una sombra suave para que tenga volumen
+  sat.innerHTML = '<g transform="translate(0,-20) rotate(-18 120 120)"><path d="M16 120 A104 30 0 0 1 224 120" fill="none" stroke="#28366B" stroke-width="7"/><g id="spBack"></g>'
+    + '<circle cx="120" cy="120" r="50" fill="#D9CDA6"/><circle cx="125" cy="115" r="43" fill="' + C + '"/>'
+    + '<path d="M224 120 A104 30 0 0 1 16 120" fill="none" stroke="#4A5CA8" stroke-width="8"/><g id="spFront"></g></g>';
   var back = document.getElementById('spBack'), front = document.getElementById('spFront');
   var badges = G.map(function (g) {
     var e = document.createElementNS(SVGNS, 'g');
@@ -1124,22 +1128,30 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
   // Cada símbolo da la vuelta al anillo; por detrás del planeta queda tapado, como en Saturno
   function place(t0) {
     badges.forEach(function (e, i) {
-      var t = t0 + i * Math.PI / 3, x = 120 + 104 * Math.cos(t), y = 120 + 30 * Math.sin(t);
-      e.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(18)');
+      var t = t0 + i * Math.PI / 3, x = 120 + 104 * Math.cos(t), y = 120 + 30 * Math.sin(t), d = (Math.sin(t) + 1) / 2;
+      // d: 0 al fondo, 1 delante. Al fondo, más pequeño y más apagado: así se ve que gira
+      e.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(18) scale(' + (0.7 + 0.3 * d).toFixed(3) + ')');
+      e.setAttribute('opacity', (0.45 + 0.55 * d).toFixed(2));
       var want = Math.sin(t) < 0 ? back : front;
       if (e.parentNode !== want) want.appendChild(e);
     });
   }
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0, start = performance.now();
-  function tick(now) { place(0.25 + (now - start) / 12000 * 2 * Math.PI); raf = requestAnimationFrame(tick); }
+  function tick(now) { place(0.25 + (now - start) / 9000 * 2 * Math.PI); raf = requestAnimationFrame(tick); }
   if (still) place(0.25); else raf = requestAnimationFrame(tick);
+  var wm = document.querySelector('.splash-wm'), wmOn = function () { wm.classList.add('on'); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(wmOn, 250); });
+  setTimeout(wmOn, 800);
+  var metas = [].slice.call(document.querySelectorAll('meta[name="theme-color"]')), saved = metas.map(function (m) { return m.content; });
+  metas.forEach(function (m) { m.content = N; });
   // La app la quita cuando ya tiene tus datos (o te pide entrar); nunca se queda más de 10 s
   var gone = false;
   window.splashDone = function () {
     if (gone) return;
     gone = true;
-    var el = document.getElementById('splash'), wait = Math.max(0, 600 - (performance.now() - start));
+    var el = document.getElementById('splash'), wait = Math.max(0, 1000 - (performance.now() - start));
     setTimeout(function () {
+      metas.forEach(function (m, i) { m.content = saved[i]; });
       el.classList.add('out');
       setTimeout(function () { cancelAnimationFrame(raf); el.remove(); }, 400);
     }, wait);
