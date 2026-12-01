@@ -7237,8 +7237,15 @@ function analyzeSleep(values, starts, ends) {
   }
   const asleepOf = s => s.items.filter(x => x.st !== 'W').reduce((t, x) => t + (x.b - x.a), 0) / 60e3;
   sessions.forEach(s => { s.asleep = asleepOf(s); });
-  const main = sessions.slice().sort((x, y) => y.asleep - x.asleep)[0];
-  if (!main || main.asleep < 120) return null;
+  // Siestas: sesiones de 10 min o más que empiezan entre las 10:00 y las 20:00 (y no son la noche)
+  const napsOf = main => sessions.filter(s => s !== main && s.asleep >= 10 && new Date(s.a).getHours() >= 10 && new Date(s.a).getHours() < 20)
+    .map(s => ({ day: ymd(new Date(s.a)), min: Math.round(s.asleep) }));
+  // Solo cuenta como noche la sesión cuyo punto medio cae entre las 21:00 y las 11:00 (una siesta de tarde nunca)
+  const nightly = sessions.filter(s => { const h = new Date((s.a + s.b) / 2).getHours(); return s.asleep >= 120 && (h >= 21 || h < 11); });
+  // La noche principal: la más reciente con al menos 3 h de sueño (o, si no hay, la más larga)
+  const main = nightly.filter(s => s.asleep >= 180).sort((x, y) => y.b - x.b)[0] || nightly.slice().sort((x, y) => y.asleep - x.asleep)[0];
+  // Sin noche: no se toca la noche guardada, solo se apuntan las siestas
+  if (!main) return { night: false, naps: napsOf(null) };
   // Minuto a minuto (las fases mandan sobre "despierto" si se solapan)
   const t0 = Math.floor(main.a / 60e3) * 60e3, len = Math.ceil((main.b - t0) / 60e3), M = new Array(len).fill('W');
   const rank = { W: 0, U: 1, L: 2, R: 3, P: 4 };
@@ -7259,9 +7266,7 @@ function analyzeSleep(values, starts, ends) {
   // Tramos compactos para dibujar
   const segs = [];
   N.forEach(s => { const l = segs[segs.length - 1]; if (l && l[0] === s) l[1]++; else segs.push([s, 1]); });
-  // Siestas: otras sesiones de 10 min o más entre las 10:00 y las 20:00
-  const naps = sessions.filter(s => s !== main && s.asleep >= 10 && new Date(s.a).getHours() >= 10 && new Date(s.a).getHours() < 20)
-    .map(s => ({ day: ymd(new Date(s.a)), min: Math.round(s.asleep) }));
+  const naps = napsOf(main);
   const cyc = hasStages ? findCycles(N) : null;
   return {
     t0: onset, wake, asleep, st, waso: st.W, awak, lat, eff: span > 0 ? Math.round(asleep / span * 100) : null,
@@ -7329,6 +7334,10 @@ async function processNight(parts) {
   const [, , , sv, ss, se, rhr, hrv, hrvAt, rr, tmp, o2] = parts;
   const n = analyzeSleep(hkList(sv), hkList(ss), hkList(se));
   if (!n) return;
+  if (n.night === false) {
+    for (const nap of n.naps) await db.collection('health').doc(nap.day).set({ nap: nap.min }, { merge: true });
+    return;
+  }
   const wakeDay = ymd(new Date(n.wake));
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : undefined;
   const nums = s => hkList(s).map(hkNum).filter(Number.isFinite);
