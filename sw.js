@@ -1,7 +1,7 @@
-// Mi Agenda: guarda la app en el móvil para que se abra al momento y sin conexión.
+// orbital (antes Mi Agenda): guarda la app en el móvil para que se abra al momento y sin conexión.
 // Los datos no pasan por aquí: Firebase los guarda por su cuenta.
 // Al cambiar algo de la app, sube el número de VERSION para que los móviles cojan la nueva.
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'mi-agenda-' + VERSION;
 const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
@@ -49,7 +49,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Mi Agenda', {
+  e.waitUntil(self.registration.showNotification(d.title || 'orbital', {
     body: d.body || '', tag: d.tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || './' }
   }));
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mi Agenda</title>
+<title>orbital</title>
 <meta name="description" content="Agenda personal: día, clases, entrenos, comidas y hábitos.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F1F2EE" media="(prefers-color-scheme: light)">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Mi Agenda">
+<meta name="apple-mobile-web-app-title" content="orbital">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
@@ -906,6 +906,12 @@ button.qa-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border
 /* Versión instalable */
 [hidden]{display:none !important}
 body{margin:0}
+.splash{position:fixed;inset:0;z-index:100;background:#0E1630;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;transition:opacity .35s ease}
+.splash.out{opacity:0;pointer-events:none}
+.splash-sat{width:min(300px,78vw);height:auto;display:block}
+.splash-wm{font-family:var(--display);font-weight:700;font-stretch:85%;font-size:2.6rem;letter-spacing:-.02em;color:#F3E9C8;line-height:1}
+.splash-msg{margin:0;color:#A9B3DA;font-size:.9rem;min-height:1.3em}
+@media (prefers-reduced-motion:reduce){.splash{transition:none}}
 .auth{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px 16px;background:var(--bg);overflow-y:auto}
 .auth-in{width:100%;max-width:380px;display:grid;gap:12px}
 .auth-in h1{font-family:var(--display);font-size:2.2rem;font-weight:800;font-stretch:118%;margin:0}
@@ -1087,6 +1093,62 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
 </style>
 </head>
 <body>
+<!-- Pantalla de carga: el Saturno de orbital con tus secciones girando mientras conecta -->
+<div class="splash" id="splash" role="status" aria-live="polite">
+  <svg class="splash-sat" id="splashSat" viewBox="0 0 240 200" aria-hidden="true"></svg>
+  <div class="splash-wm">orbital</div>
+  <p class="splash-msg" id="splashMsg">Conectando…</p>
+</div>
+<script>
+(function () {
+  var N = '#0E1630', C = '#F3E9C8', SVGNS = 'http://www.w3.org/2000/svg';
+  // Cada sección: color y su símbolo (dibujado en un círculo de radio 13)
+  var G = [
+    ['#2AA5C4', '<path d="M-9 -1.5 L0 -6 L9 -1.5 L0 3 Z" fill="' + N + '"/><path d="M-5.5 0.8 V4.2 Q0 7.4 5.5 4.2 V0.8 L0 3.6 Z" fill="' + N + '"/><line x1="7.3" y1="-0.6" x2="7.3" y2="5.2" stroke="' + N + '" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.3" cy="5.8" r="1.3" fill="' + N + '"/>'],
+    ['#FFC46B', '<rect x="-6" y="-1.1" width="12" height="2.2" rx="1" fill="' + N + '"/><rect x="-6.2" y="-5.5" width="2.6" height="11" rx="1.1" fill="' + N + '"/><rect x="3.6" y="-5.5" width="2.6" height="11" rx="1.1" fill="' + N + '"/><rect x="-9.2" y="-3.6" width="2.4" height="7.2" rx="1" fill="' + N + '"/><rect x="6.8" y="-3.6" width="2.4" height="7.2" rx="1" fill="' + N + '"/>'],
+    ['#7FE0B5', '<g stroke="' + N + '" stroke-linecap="round" fill="none"><line x1="-6.4" y1="-7" x2="-6.4" y2="-2.6" stroke-width="1.3"/><line x1="-4" y1="-7" x2="-4" y2="-2.6" stroke-width="1.3"/><line x1="-1.6" y1="-7" x2="-1.6" y2="-2.6" stroke-width="1.3"/><path d="M-6.4 -2.6 Q-6.4 0 -4 0.6 Q-1.6 0 -1.6 -2.6" stroke-width="1.3"/><line x1="-4" y1="0.6" x2="-4" y2="7" stroke-width="2"/></g><path d="M3 7 V-6.6 Q7.4 -4.8 7.4 0.6 L5 1.4 V7 Z" fill="' + N + '"/>'],
+    ['#5B5CF6', '<circle r="6.6" fill="' + C + '"/><circle cx="3.4" cy="-2.8" r="5.6" fill="#5B5CF6"/>'],
+    ['#F0997B', '<path d="M-9 -6 H-6.2 L-3.8 3 H5.4 L7.6 -3.4 H-5.4" fill="none" stroke="' + N + '" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="-2.4" cy="6.4" r="1.6" fill="' + N + '"/><circle cx="4.2" cy="6.4" r="1.6" fill="' + N + '"/>'],
+    [C, '<rect x="-6" y="-7" width="12" height="14" rx="2" fill="' + N + '"/><g stroke="' + C + '" stroke-width="1.4" stroke-linecap="round"><line x1="-3.2" y1="-3" x2="3.2" y2="-3"/><line x1="-3.2" y1="0.4" x2="3.2" y2="0.4"/><line x1="-3.2" y1="3.8" x2="1" y2="3.8"/></g>']
+  ];
+  var sat = document.getElementById('splashSat');
+  sat.innerHTML = '<g transform="translate(0,-20) rotate(-18 120 120)"><path d="M16 120 A104 30 0 0 1 224 120" fill="none" stroke="#3A4A8A" stroke-width="8"/><g id="spBack"></g>'
+    + '<circle cx="120" cy="120" r="50" fill="' + C + '"/><path d="M224 120 A104 30 0 0 1 16 120" fill="none" stroke="#3A4A8A" stroke-width="8"/><g id="spFront"></g></g>';
+  var back = document.getElementById('spBack'), front = document.getElementById('spFront');
+  var badges = G.map(function (g) {
+    var e = document.createElementNS(SVGNS, 'g');
+    e.innerHTML = '<circle r="13" fill="' + g[0] + '"/>' + g[1];
+    front.appendChild(e);
+    return e;
+  });
+  // Cada símbolo da la vuelta al anillo; por detrás del planeta queda tapado, como en Saturno
+  function place(t0) {
+    badges.forEach(function (e, i) {
+      var t = t0 + i * Math.PI / 3, x = 120 + 104 * Math.cos(t), y = 120 + 30 * Math.sin(t);
+      e.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(18)');
+      var want = Math.sin(t) < 0 ? back : front;
+      if (e.parentNode !== want) want.appendChild(e);
+    });
+  }
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0, start = performance.now();
+  function tick(now) { place(0.25 + (now - start) / 12000 * 2 * Math.PI); raf = requestAnimationFrame(tick); }
+  if (still) place(0.25); else raf = requestAnimationFrame(tick);
+  // La app la quita cuando ya tiene tus datos (o te pide entrar); nunca se queda más de 10 s
+  var gone = false;
+  window.splashDone = function () {
+    if (gone) return;
+    gone = true;
+    var el = document.getElementById('splash'), wait = Math.max(0, 600 - (performance.now() - start));
+    setTimeout(function () {
+      el.classList.add('out');
+      setTimeout(function () { cancelAnimationFrame(raf); el.remove(); }, 400);
+    }, wait);
+  };
+  setTimeout(function () { var m = document.getElementById('splashMsg'); if (m) m.textContent = 'Está tardando más de lo normal…'; }, 6000);
+  setTimeout(window.splashDone, 10000);
+})();
+</script>
+
 
 <header class="top">
   <div class="wrap">
@@ -1108,7 +1170,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
 <!-- Entrada: cada persona ve solo sus datos -->
 <div class="auth" id="authGate" hidden>
   <form class="panel auth-in" id="authForm">
-    <h1>Mi Agenda</h1>
+    <h1>orbital</h1>
     <p class="muted" style="margin:0">Entra con tu cuenta para tener tus datos en el móvil y en el ordenador.</p>
     <label>Correo <input type="email" id="authEmail" autocomplete="username" required></label>
     <label>Contraseña <input type="password" id="authPass" autocomplete="current-password" required></label>
@@ -1650,7 +1712,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
         <button class="primary" type="submit" id="nuSend">Enviar</button>
         <button type="button" id="nuStop" hidden>Parar</button>
       </form>
-      <p class="muted" id="nuOff" hidden style="margin:0;font-size:.85rem">El chat solo funciona abriendo Mi Agenda en Claude con tu cuenta y dando permiso para usarlo.</p>
+      <p class="muted" id="nuOff" hidden style="margin:0;font-size:.85rem">El chat solo funciona abriendo orbital en Claude con tu cuenta y dando permiso para usarlo.</p>
       <p class="muted" style="margin:0;font-size:.8rem">Las cantidades son aproximadas. Productos: © colaboradores de <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (licencia ODbL). Valores de referencia: <a href="https://ciqual.anses.fr" target="_blank" rel="noopener">tabla CIQUAL 2020, ANSES</a> (licencia CC BY 4.0), nombres traducidos.</p>
     </div>
 
@@ -2077,7 +2139,7 @@ function gcalUrl(ev) {
   } else {
     p.set('dates', `${ev.date.replace(/-/g, '')}/${ymd(addDays(parse(ev.date), 1)).replace(/-/g, '')}`);
   }
-  p.set('details', (ev.notes ? ev.notes + '\n\n' : '') + 'Abrir Mi Agenda: ' + AGENDA_URL);
+  p.set('details', (ev.notes ? ev.notes + '\n\n' : '') + 'Abrir orbital: ' + AGENDA_URL);
   if (ev.repeat === 'weekly') p.set('recur', 'RRULE:FREQ=WEEKLY');
   return 'https://calendar.google.com/calendar/render?' + p.toString();
 }
@@ -6317,7 +6379,7 @@ $('#bkBtn').addEventListener('click', async () => {
   if (!downloadsNs) return;
   const { __shop, ...nutrition } = S.nutri;
   const data = {
-    app: 'Mi Agenda', exported: new Date().toISOString(),
+    app: 'orbital', exported: new Date().toISOString(),
     events: S.events, categories: S.cats, uni: S.uni, activities: S.acts, routines: S.routines, workouts: S.workouts,
     foods: S.foods, weights: S.weights, favMeals: S.favs, habits: S.habits, habitLog: Object.values(S.habLog),
     notes: Object.values(S.notes), menus: Object.values(S.menus), nutrition: Object.values(nutrition), health: Object.values(S.health || {}), sleep: Object.values(S.sleep || {}), exercises: Object.values(S.exFichas || {}), shopping: __shop || null
@@ -6532,11 +6594,12 @@ function waitForUser(fsdb) {
       if (done) { if (!u) location.reload(); return; }
       if (!u) {
         $('#authGate').hidden = false;
+        if (window.splashDone) splashDone();
         fsdb.collection('config').doc('owner').get().then(s => { $('#authNew').hidden = s.exists; }).catch(() => {});
         return;
       }
       if (await isOwnerAccount(fsdb, u)) { done = true; $('#authGate').hidden = true; authMsg(''); res(u); }
-      else { $('#authGate').hidden = false; await firebase.auth().signOut(); authMsg('Esta agenda es privada: esa cuenta no tiene acceso.'); }
+      else { $('#authGate').hidden = false; if (window.splashDone) splashDone(); await firebase.auth().signOut(); authMsg('Esta agenda es privada: esa cuenta no tiene acceso.'); }
     });
   });
 }
@@ -6698,7 +6761,7 @@ function buildPushPlan(nowMs = Date.now()) {
   }
   const test = ((S.priv || {}).notify || {}).testAt;
   if (test && test > nowMs - 30 * 60e3)
-    items.push({ id: safeId('t-' + test), at: test, exp: test + 30 * 60e3, title: 'Mi Agenda', body: 'Aviso de prueba desde el servidor: los avisos te llegan aunque la app esté cerrada.', url: './' });
+    items.push({ id: safeId('t-' + test), at: test, exp: test + 30 * 60e3, title: 'orbital', body: 'Aviso de prueba desde el servidor: los avisos te llegan aunque la app esté cerrada.', url: './' });
   if (sl.testAt && sl.testAt > nowMs - 30 * 60e3)
     items.push({ id: safeId('luz-t-' + sl.testAt), kind: 'luz', at: sl.testAt, end: sl.testAt + 5 * 60e3, exp: sl.testAt + 30 * 60e3, title: '', body: '' });
   return items.filter(x => x.exp > nowMs).sort((a, b) => a.at - b.at).slice(0, 80);
@@ -6963,9 +7026,9 @@ function renderNotify() {
   $('#ntUni').closest('label').hidden = !p.before;
   let state;
   if (!pushSupported()) state = isIOS && !standalone()
-    ? 'Para recibir avisos en el iPhone, abre Mi Agenda desde su icono en la pantalla de inicio, no desde Safari.'
+    ? 'Para recibir avisos en el iPhone, abre orbital desde su icono en la pantalla de inicio, no desde Safari.'
     : 'Este navegador no puede recibir avisos.';
-  else if (Notification.permission === 'denied') state = 'Los avisos están bloqueados para Mi Agenda. Actívalos en Ajustes › Notificaciones › Mi Agenda y vuelve aquí.';
+  else if (Notification.permission === 'denied') state = 'Los avisos están bloqueados para orbital. Actívalos en Ajustes › Notificaciones › orbital y vuelve aquí.';
   else if (pushHere) state = `Activados en este dispositivo${subs > 1 ? ` y en ${subs - 1} más` : ''}. Llegan aunque la app esté cerrada (con hasta unos minutos de retraso).`;
   else state = subs ? `Activados en ${subs} ${subs === 1 ? 'dispositivo' : 'dispositivos'}, pero no en este.` : 'Todavía no recibes avisos.';
   $('#ntState').textContent = state;
@@ -7002,7 +7065,7 @@ $('#ntOff').addEventListener('click', async () => {
 $('#ntTest').addEventListener('click', async () => {
   try {
     const reg = await swReg();
-    if (reg) await reg.showNotification('Mi Agenda', { body: 'Así se verán tus avisos.', icon: 'icons/icon-192.png', tag: 'prueba' });
+    if (reg) await reg.showNotification('orbital', { body: 'Así se verán tus avisos.', icon: 'icons/icon-192.png', tag: 'prueba' });
     await db.collection('private').doc('notify').set({ testAt: Date.now() + 60e3 }, { merge: true });
     setMsg('#ntMsg', 'Te acaba de llegar uno de muestra. En unos 10 minutos te llegará otro desde el servidor: si llega con la app cerrada, todo funciona.', true);
   } catch { setMsg('#ntMsg', 'No se ha podido mandar la prueba.'); }
@@ -7995,8 +8058,9 @@ $('#imFile').addEventListener('change', async e => {
   e.target.value = '';
   if (!file || !db) return;
   let data;
-  try { data = JSON.parse(await file.text()); } catch { toast('Ese archivo no es una copia de Mi Agenda'); return; }
-  if (!data || data.app !== 'Mi Agenda') { toast('Ese archivo no es una copia de Mi Agenda'); return; }
+  try { data = JSON.parse(await file.text()); } catch { toast('Ese archivo no es una copia de orbital'); return; }
+  // Las copias hechas antes del cambio de nombre se llaman «Mi Agenda»
+  if (!data || (data.app !== 'orbital' && data.app !== 'Mi Agenda')) { toast('Ese archivo no es una copia de orbital'); return; }
   const writes = [];
   IMPORT_COLS.forEach(col => (Array.isArray(data[col]) ? data[col] : []).forEach(r => { if (r && r.id) { const { id, ...rest } = r; writes.push([col, String(id), rest]); } }));
   if (data.shopping) { const { id: _i, ...rest } = data.shopping; writes.push(['shopping', 'list', rest]); }
@@ -8017,7 +8081,7 @@ $('#imFile').addEventListener('change', async e => {
 (async () => {
   const status = $('#status');
   const cfg = window.FIREBASE_CONFIG;
-  if (!window.firebase || !cfg || !cfg.apiKey || /^PON/.test(cfg.apiKey)) { renderAcct(); status.textContent = 'Falta conectar la app con Firebase (archivo firebase-config.js). Mientras tanto, lo que apuntes no se guarda.'; return; }
+  if (!window.firebase || !cfg || !cfg.apiKey || /^PON/.test(cfg.apiKey)) { if (window.splashDone) splashDone(); renderAcct(); status.textContent = 'Falta conectar la app con Firebase (archivo firebase-config.js). Mientras tanto, lo que apuntes no se guarda.'; return; }
   firebase.initializeApp(cfg);
   const fsdb = firebase.firestore();
   try { fsdb.settings({ ignoreUndefinedProperties: true, merge: true }); } catch {}
@@ -8030,14 +8094,16 @@ $('#imFile').addEventListener('change', async e => {
   const timer = setTimeout(() => status.textContent = navigator.onLine ? 'Tus datos todavía no han cargado. Revisa la conexión.' : OFF, navigator.onLine ? 10000 : 600);
   addEventListener('offline', () => { status.textContent = OFF; });
   addEventListener('online', () => { if (status.textContent === OFF) status.textContent = ''; });
-  let pending = 21;
+  let pending = 21, firstAny = 21;
   const sub = (col, apply) => {
-    let first = true;
+    let first = true, seen = false;
     let shown = false;
     // Con los cambios de "metadatos" también llega el aviso de que ya se ha comprobado con el servidor,
     // aunque los datos guardados en el móvil fueran iguales (si no, el aviso de "no han cargado" salía siempre)
     db.collection(col).onSnapshot({ includeMetadataChanges: true }, snap => {
       if (first && !snap.metadata.fromCache) { first = false; if (--pending === 0) { clearTimeout(timer); status.textContent = ''; } }
+      // En cuanto todo ha llegado una vez (aunque sea lo guardado en el móvil), fuera la pantalla de carga
+      if (!seen) { seen = true; if (--firstAny === 0 && window.splashDone) splashDone(); }
       if (shown && !snap.docChanges().length) return;
       shown = true;
       apply(snap.docs.map(d => ({ id: d.id, ...d.data() })));
