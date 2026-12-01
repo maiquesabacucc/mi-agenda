@@ -734,33 +734,75 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 
 /* El examen, en una línea */
 .pd-list{list-style:none;margin:0;padding:0;display:grid}
-.pd-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
-.pd-row:first-child{border-top:0}
-.pd-row input{width:20px;height:20px;margin:0;accent-color:var(--fit)}
-.pd-body{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;display:grid;gap:1px;min-width:0;border-radius:6px}
-.pd-body .t{font-weight:600;overflow-wrap:anywhere}
-.pd-due{font-size:.82rem;color:var(--muted)}.pd-due.red{color:var(--hot);font-weight:600}.pd-due.amb{color:var(--food)}
-.pd-pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.pd-pill.u{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}
-.pd-pill.i{background:color-mix(in srgb,var(--food) 18%,transparent);color:var(--food)}
-.pd-pill.n{background:var(--line);color:var(--muted)}
-.pd-empty{color:var(--muted);font-size:.9rem;padding:4px 0}
-.pd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.pd-chips button{border-radius:999px}
-.pd-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.pd-chips button.u[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:var(--hot-ink)}
-.pd-chips button.i[aria-pressed="true"]{background:var(--food);border-color:var(--food);color:var(--bg)}
-.pd-field{display:grid;gap:6px}
-.pd-field input{font-size:1rem}
-.pd-err{margin:0;color:var(--warn);font-size:.85rem;min-height:0}
+.pd-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.pd-row:first-child{border-top:0;padding-top:4px}
+.pd-check{position:relative;width:24px;height:24px;min-height:0;margin-top:1px;padding:0;border-radius:50%;border:2px solid var(--edge);background:transparent;display:grid;place-items:center;flex:none;cursor:pointer;transition:background .15s,border-color .15s}
+.pd-check::before{content:'';position:absolute;inset:-10px}
+.pd-check::after{content:'';width:9px;height:5px;border:2px solid currentColor;border-top:0;border-right:0;transform:translate(0,-1px) rotate(-45deg);opacity:0;transition:opacity .15s}
+.pd-check.u{border-color:var(--hot);background:color-mix(in srgb,var(--hot) 10%,transparent);color:var(--hot)}
+.pd-check.i{border-color:var(--food);background:color-mix(in srgb,var(--food) 10%,transparent);color:var(--food)}
+.pd-check.n{color:var(--muted)}
+@media (hover:hover){.pd-check:hover::after{opacity:.55}}
+.pd-check[aria-checked="true"]{background:var(--fit);border-color:var(--fit);color:var(--bg)}
+.pd-check[aria-checked="true"]::after{opacity:1}
+.pd-check:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pd-body{background:none;border:0;padding:0;margin:0;min-height:0;text-align:left;color:inherit;font:inherit;cursor:pointer;display:grid;gap:3px;min-width:0;border-radius:6px;justify-items:start}
+.pd-body .t{font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.pd-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:.82rem;font-weight:500;color:var(--muted)}
+.pd-meta > span{display:inline-flex;align-items:center;gap:4px}
+.pd-pr.u{color:var(--hot);font-weight:600}.pd-pr.i{color:var(--food);font-weight:600}
+.pd-due.red{color:var(--hot);font-weight:600}.pd-due.amb{color:var(--food)}
+.pd-empty{color:var(--muted);font-size:.9rem;padding:4px 0;line-height:1.45}
+.pd-flag{flex:none;display:block}
+.pd-flag .pole{stroke:currentColor;stroke-width:1.6;stroke-linecap:round;fill:none}
+.pd-flag .cloth{fill:currentColor}
+.pd-flag.n .cloth{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linejoin:round}
+.pd-flag.u{color:var(--hot)}.pd-flag.i{color:var(--food)}.pd-flag.n{color:var(--muted)}
+.pd-add{border:0;background:none;color:var(--accent);padding:6px 4px;font-weight:700;gap:6px}
+.pd-sheet{gap:18px}
+.pd-sh-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pd-sh-head h2{margin:0;font:800 1.35rem var(--display);font-stretch:105%}
+.pd-del{color:var(--warn)}
+.pd-title-in{width:100%;font:600 1.1rem var(--body);padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pd-title-in::placeholder{color:var(--muted);font-weight:500}
+.pd-lab{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+.pd-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.pd-seg button{border:0;background:transparent;border-radius:9px;padding:10px 6px;min-height:0;justify-content:center;gap:6px;font-weight:600;color:var(--muted)}
+.pd-seg button[aria-checked="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pd-seg button.u[aria-checked="true"]{background:color-mix(in srgb,var(--hot) 15%,var(--surface));color:var(--hot)}
+.pd-seg button.i[aria-checked="true"]{background:color-mix(in srgb,var(--food) 15%,var(--surface));color:var(--food)}
+.pd-dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:1fr;gap:8px}
+.pd-tile{position:relative;display:grid;gap:2px;justify-items:start;align-content:center;text-align:left;padding:10px 12px;min-height:58px;min-width:0;white-space:nowrap;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.pd-tile b{font-size:.92rem;font-weight:700}
+.pd-tile small{font-size:.78rem;font-weight:500;color:var(--muted)}
+.pd-tile[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.pd-tile[aria-checked="true"] small{color:var(--ink)}
+.pd-tile:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pd-date-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
+.pd-opts{display:grid;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.pd-switch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;cursor:pointer}
+.pd-switch + .pd-switch{border-top:1px solid var(--line)}
+.pd-switch[hidden]{display:none}
+.pd-switch > span{display:grid;gap:2px}
+.pd-switch b{font-weight:600}
+.pd-switch small{font-size:.8rem;color:var(--muted)}
+.pd-switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pd-switch i{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:var(--edge);transition:background .2s}
+.pd-switch i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.pd-switch input:checked + i{background:var(--fit)}
+.pd-switch input:checked + i::after{transform:translateX(18px)}
+.pd-switch input:focus-visible + i{outline:2px solid var(--accent);outline-offset:2px}
+.pd-err{margin:0;color:var(--warn);font-size:.85rem}
 .pd-err:empty{display:none}
-.pd-btns{display:flex;flex-wrap:wrap;gap:8px}
-.pd-del{margin-left:auto;color:var(--warn)}
-.note-flag{margin-top:8px}
-.fx-pend{display:grid;gap:2px;padding:12px 14px}
-.fx-pend-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pd-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.pd-foot button{justify-content:center;padding:13px;font-size:1rem;border-radius:12px}
+.note-flag{margin-top:10px;gap:6px;border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:8px 14px;font-weight:700}
 .chip.prio-u{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 40%,transparent)}
 .chip.prio-i{color:var(--food);border-color:color-mix(in srgb,var(--food) 40%,transparent)}
+.fx-pend{display:grid;gap:2px;padding:12px 14px}
+.fx-pend-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.chip.pend{display:inline-flex;align-items:center;gap:5px}
+@media (prefers-reduced-motion:reduce){.pd-check,.pd-check::after,.pd-switch i,.pd-switch i::after{transition:none}}
 .fx-exam{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:color-mix(in srgb,var(--hot) 12%,var(--surface));color:var(--ink);font:400 .9rem var(--body);padding:10px 12px;border-radius:10px}
 .fx-exam[hidden]{display:none}
 .fx-exam b{font-weight:700}
@@ -1120,6 +1162,54 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .hoy-watch b{color:var(--ink);font-weight:700}
 button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
 
+
+/* ===== Sistema de diseño: una sola capa final para todos los controles =====
+   Botones con relleno suave (sin bordes), campos de 16 px (el iPhone no hace zoom al escribir),
+   desplegables con su flecha, casillas propias: cuadradas en formularios, redondas en tareas y compra,
+   e interruptores en los ajustes. Va al final para que mande sobre las capas anteriores. */
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%235F6670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--knob:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23FFFFFF'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 7%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 12%,var(--surface))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 9%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 14%,var(--surface))}}
+:root[data-theme="dark"]{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 9%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 14%,var(--surface))}
+
+button,.btn{border:1px solid transparent;background:var(--btn);color:var(--ink);border-radius:10px;padding:9px 14px;font:600 .92rem var(--body);letter-spacing:0;transition:background-color .15s,color .15s,border-color .15s}
+@media (hover:hover){button:hover,.btn:hover{background:var(--btn-h)}}
+button.primary,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+@media (hover:hover){button.primary:hover,.btn.primary:hover{background:color-mix(in srgb,var(--accent) 86%,var(--ink));border-color:transparent}}
+button.ghost,.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+@media (hover:hover){button.ghost:hover,.btn.ghost:hover{background:var(--btn);color:var(--ink)}}
+button.icon{padding:7px 11px;justify-content:center}
+button:disabled,button[disabled]{opacity:.45;cursor:not-allowed}
+button.danger[data-armed]{background:color-mix(in srgb,var(--warn) 14%,var(--surface));color:var(--warn);border-color:transparent}
+
+input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),select,textarea{font-size:max(16px,1rem);border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+input:not([type=checkbox]):not([type=radio]):not([type=color]):focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);outline:none}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left}
+select{-webkit-appearance:none;appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 12px center;background-size:12px 12px;padding-right:34px;cursor:pointer}
+select.chip{background-image:none;padding-right:8px;font-size:.72rem}
+
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:0;padding:0;border:2px solid var(--edge);border-radius:7px;background:var(--surface) no-repeat center/14px 14px;cursor:pointer;vertical-align:middle;transition:background-color .15s,border-color .15s}
+input[type=checkbox]:checked{background-color:var(--accent);border-color:var(--accent);background-image:var(--tick)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Tareas y lista de la compra: círculos para marcar, verdes al hacerlo */
+.item > input[type=checkbox],.sh-row > input[type=checkbox]{width:24px;height:24px;border-radius:50%;margin-top:0}
+.item > input[type=checkbox]:checked,.sh-row > input[type=checkbox]:checked{background-color:var(--fit);border-color:var(--fit)}
+/* Ajustes y opciones: interruptores */
+.acct-check > input[type=checkbox]:not(#delOk),form.grid label.check > input[type=checkbox],.nu-dyn > input[type=checkbox],.gx-check > input[type=checkbox],input[type=checkbox].switch{width:46px;height:28px;border:0;border-radius:14px;background:var(--edge) var(--knob) no-repeat 3px center/22px 22px;transition:background-color .2s,background-position .2s}
+.acct-check > input[type=checkbox]:not(#delOk):checked,form.grid label.check > input[type=checkbox]:checked,.nu-dyn > input[type=checkbox]:checked,.gx-check > input[type=checkbox]:checked,input[type=checkbox].switch:checked{background-color:var(--fit);background-image:var(--knob);background-position:right 3px center}
+input.switch::after{display:none}
+.acct-check,form.grid label.check,.nu-dyn,.gx-check{gap:12px}
+/* Como en los Ajustes del iPhone: el texto a la izquierda y el interruptor a la derecha */
+.acct-check:not(:has(#delOk)),form.grid label.check,.nu-dyn{display:flex;align-items:center;flex-direction:row-reverse;justify-content:space-between;text-align:left}
+.pd-switch > input[type=checkbox]{position:absolute;opacity:0;width:1px;height:1px}
+.ui-ico{width:18px;height:18px;flex:none;vertical-align:-3px}
+/* Secciones plegables: una flecha fina que gira, en vez del triángulo del navegador */
+details > summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+details > summary::-webkit-details-marker{display:none}
+details > summary::before{content:'';flex:none;width:7px;height:7px;margin:0 4px 2px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
+@media (prefers-reduced-motion:reduce){button,.btn,input,select,textarea{transition:none}}
 </style>
 </head>
 <body>
@@ -1684,7 +1774,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
   <!-- NOTAS -->
   <section class="view" id="v-notas" hidden>
     <div class="panel pd-panel" id="pendPanel">
-      <header><h2>Pendientes</h2><button type="button" id="pendNew">+ Nuevo</button></header>
+      <header><h2>Pendientes</h2><button type="button" class="pd-add" id="pendNew"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Nuevo</button></header>
       <ul class="pd-list" id="pendList"></ul>
     </div>
     <div class="panel">
@@ -1866,17 +1956,18 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
 </main>
 <!-- Nota de esfuerzo al acabar un entreno -->
 <div class="sheet" id="pendSheet" hidden>
-  <div class="panel sheet-in" role="dialog" aria-modal="true" aria-labelledby="pendTitle">
+  <div class="panel sheet-in pd-sheet" role="dialog" aria-modal="true" aria-labelledby="pendTitle">
     <div class="sheet-grip"></div>
-    <h2 id="pendTitle" class="rpe-title">Hacer pendiente</h2>
-    <label class="pd-field"><span class="muted">Qué tienes que hacer</span><input id="pendText" maxlength="120" autocomplete="off" enterkeyhint="done"></label>
-    <div><span class="muted" id="pendPrioL">Prioridad</span><div class="pd-chips" id="pendPrio" role="group" aria-labelledby="pendPrioL"></div></div>
-    <div><span class="muted" id="pendDueL">Fecha límite</span><div class="pd-chips" id="pendDue" role="group" aria-labelledby="pendDueL"></div>
-      <input type="date" id="pendDate" hidden aria-label="Elegir el día límite" style="margin-top:8px"></div>
-    <label class="acct-check"><input type="checkbox" id="pendRemind" checked> Avisarme el día antes y el último día (a las 9:00)</label>
-    <label class="acct-check"><input type="checkbox" id="pendAgenda" checked> Ponerlo en la Agenda, en su día límite</label>
+    <div class="pd-sh-head"><h2 id="pendTitle">Nuevo pendiente</h2><button type="button" class="ghost pd-del" id="pendDel" hidden>Borrar</button></div>
+    <input id="pendText" class="pd-title-in" maxlength="120" autocomplete="off" enterkeyhint="done" placeholder="¿Qué tienes que hacer?" aria-label="Qué tienes que hacer">
+    <div><span class="pd-lab" id="pendPrioL">Prioridad</span><div class="pd-seg" id="pendPrio" role="radiogroup" aria-labelledby="pendPrioL"></div></div>
+    <div><span class="pd-lab" id="pendDueL">Fecha límite</span><div class="pd-dates" id="pendDue" role="radiogroup" aria-labelledby="pendDueL"></div></div>
+    <div class="pd-opts">
+      <label class="pd-switch"><span><b>Avisarme</b><small>El día antes y el último día, a las 9:00</small></span><input type="checkbox" id="pendRemind" checked><i aria-hidden="true"></i></label>
+      <label class="pd-switch" id="pendAgendaRow"><span><b>En la Agenda</b><small>Aparece en su día límite</small></span><input type="checkbox" id="pendAgenda" checked><i aria-hidden="true"></i></label>
+    </div>
     <p class="pd-err" id="pendErr" role="alert"></p>
-    <div class="pd-btns"><button type="button" class="primary" id="pendSave">Guardar pendiente</button><button type="button" class="ghost" id="pendCancel">Cancelar</button><button type="button" class="ghost pd-del" id="pendDel" hidden>Borrar</button></div>
+    <div class="pd-foot"><button type="button" class="ghost" id="pendCancel">Cancelar</button><button type="button" class="primary" id="pendSave">Guardar</button></div>
   </div>
 </div>
 <div class="sheet" id="rpeSheet" hidden>
@@ -2225,7 +2316,7 @@ function eventItem(ev, showDate) {
     el('div', {},
       el('div', { class: 't' }, ev.title),
       el('div', { class: 'meta' },
-        isPend(ev) && ev.prio !== 'n' ? el('span', { class: `chip prio-${ev.prio}` }, `${prioOf(ev).s} ${prioOf(ev).t}`) : null,
+        isPend(ev) && ev.prio && ev.prio !== 'n' ? el('span', { class: `chip pend prio-${ev.prio}` }, flagIcon(ev.prio), prioOf(ev).t) : null,
         ev.src === 'uni' || !canChange(ev) ? el('span', { class: 'chip' + (cat ? ' cat' : '') }, cat ? cat.name : isTask ? 'Tarea' : 'Cita') : catSelect(ev, cat, isTask),
         isPend(ev) && !showDate ? 'Fecha límite' : '',
         showDate ? longDate(ev.date) + (ev.time ? ` · ${ev.time}–${endOf(ev)}` : '') : (isTask && ev.time ? `${ev.time}–${endOf(ev)}` : ''),
@@ -2346,6 +2437,8 @@ function renderTimeline(evs, wos) {
   const head = (untimed.length || wos.length) ? el('div', { class: 'untimed' },
     el('span', { class: 'label' }, 'Sin hora:'),
     untimed.map(e => {
+      if (isPend(e)) return el('button', { type: 'button', class: 'chip cat pend', style: prioOf(e).c ? `--c:${prioOf(e).c}` : null,
+        onclick: () => { if (!e.done) pendOpen({ edit: S.events.find(x => x.id === e.id) || e }); } }, e.done ? '✓ ' : flagIcon(e.prio), e.title);
       const c = catOf(e.cat);
       return el('button', { type: 'button', class: 'chip' + (c ? ' cat' : ''), style: c ? `--c:${safeColor(c.color)}` : null, onclick: () => { if (!e.done) startEdit(e.id); } }, (e.done ? '✓ ' : '') + e.title);
     }),
@@ -2734,7 +2827,7 @@ function gxCard(name = '', rows = null, target = null) {
       el('label', { class: 'gx-check' }, sideIn, 'Por lado (unilateral)'),
       el('label', { class: 'gx-step' }, 'Subir de', stepSel)),
     el('p', { class: 'muted' }, 'Se guarda con el ejercicio y te saldrá la próxima vez.'));
-  const fichaBtn = el('button', { type: 'button', class: 'ghost icon', 'aria-label': 'Ficha del ejercicio', 'aria-expanded': 'false', title: 'Ficha del ejercicio' }, '⚙');
+  const fichaBtn = el('button', { type: 'button', class: 'ghost icon', 'aria-label': 'Ficha del ejercicio', 'aria-expanded': 'false', title: 'Ficha del ejercicio' }, uiIcon('sliders'));
   const move = d => {
     const sib = d < 0 ? card.previousElementSibling : card.nextElementSibling;
     if (!sib) return;
@@ -2764,7 +2857,7 @@ function gxCard(name = '', rows = null, target = null) {
   const showFicha = () => {
     const f = fichaOf(nameIn.value);
     setupIn.value = f.setup || ''; sideIn.checked = !!f.side; stepSel.value = String(stepOf(nameIn.value));
-    setupLine.replaceChildren(...(f.setup ? [el('span', { 'aria-hidden': 'true' }, '⚙ '), f.setup] : []));
+    setupLine.replaceChildren(...(f.setup ? [uiIcon('sliders', 15), ' ', f.setup] : []));
     setupLine.setAttribute('aria-label', f.setup ? 'Ajustes de la máquina: ' + f.setup + '. Editar' : '');
     setupLine.hidden = !f.setup;
     card.classList.toggle('side', !!f.side);
@@ -6004,39 +6097,65 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) saveN
 $('#notePrev').addEventListener('click', () => goNote(ymd(addDays(parse(noteDay), -1))));
 $('#noteNext').addEventListener('click', () => goNote(ymd(addDays(parse(noteDay), 1))));
 
+/* ---------- iconos de la interfaz (en lugar de emojis) ---------- */
+const UI_ICONS = {
+  alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 3L2 6M19 3l3 3"/>',
+  moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
+};
+function uiIcon(name, size = 18) {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  g.setAttribute('viewBox', '0 0 24 24'); g.setAttribute('width', size); g.setAttribute('height', size); g.setAttribute('class', 'ui-ico');
+  g.setAttribute('fill', 'none'); g.setAttribute('stroke', 'currentColor'); g.setAttribute('stroke-width', '2');
+  g.setAttribute('stroke-linecap', 'round'); g.setAttribute('stroke-linejoin', 'round'); g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = UI_ICONS[name] || '';
+  return g;
+}
+
 /* ---------- pendientes: notas con prioridad y fecha límite ---------- */
 // Son tareas de la agenda (events, kind 'tarea') con prio ('u' urgente, 'i' importante, 'n' normal) y due: true,
 // que quiere decir que su fecha es la fecha LÍMITE (se puede hacer cualquier día hasta entonces).
 // agenda: false = no salen en la Agenda; remind: false = sin avisos. Sin fecha: date ''.
-const PRIO = { u: { t: 'Urgente', s: '‼', c: 'var(--hot)', w: 0 }, i: { t: 'Importante', s: '!', c: 'var(--food)', w: 2 }, n: { t: 'Normal', s: '', c: '', w: 4 } };
+const PRIO = { u: { t: 'Urgente', c: 'var(--hot)', w: 0 }, i: { t: 'Importante', c: 'var(--food)', w: 2 }, n: { t: 'Normal', c: '', w: 4 } };
 const prioOf = e => PRIO[e && e.prio] || PRIO.n;
 const isPend = e => !!(e && e.due && e.kind === 'tarea');
 const openPends = () => (S.events || []).filter(e => isPend(e) && !e.done && !e.missed);
 // Lo que más aprieta primero: días que quedan + peso de la prioridad (sin fecha cuenta como 30 días)
 const pendScore = e => (e.date ? daysUntil(e.date) : 30) + prioOf(e).w;
 const pendSort = (a, b) => pendScore(a) - pendScore(b) || prioOf(a).w - prioOf(b).w || String(a.created || '').localeCompare(String(b.created || ''));
+const shortDay = d => { const p = parse(d); return `${DAYS[(p.getDay() + 6) % 7].slice(0, 3).toLowerCase()} ${p.getDate()}`; };
 function pendDue(e) {
   if (!e.date) return { t: 'Sin fecha', c: '' };
   const n = daysUntil(e.date);
-  if (n < 0) return { t: n === -1 ? 'Se pasó ayer' : `Se pasó hace ${-n} días`, c: 'red' };
+  if (n < 0) return { t: n === -1 ? 'Venció ayer' : `Venció hace ${-n} días`, c: 'red' };
   if (n === 0) return { t: 'Último día hoy', c: 'red' };
   if (n === 1) return { t: 'Último día mañana', c: 'red' };
-  if (n <= 3) return { t: `Quedan ${n} días · ${dayName(e.date)}`, c: 'amb' };
-  return { t: `Quedan ${n} días · ${dayName(e.date)}`, c: '' };
+  return { t: `Hasta el ${shortDay(e.date)}, quedan ${n} días`, c: n <= 3 ? 'amb' : '' };
 }
-const pendPill = e => el('span', { class: `pd-pill ${e.prio || 'n'}` }, [prioOf(e).s, prioOf(e).t].filter(Boolean).join(' '));
+// Bandera de prioridad (rellena: urgente e importante; hueca: normal)
+function flagIcon(k) {
+  const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'svg');
+  g.setAttribute('viewBox', '0 0 16 16'); g.setAttribute('width', '14'); g.setAttribute('height', '14');
+  g.setAttribute('class', `pd-flag ${k || 'n'}`); g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = '<path class="pole" d="M3.5 14V2.5"/><path class="cloth" d="M3.5 2.5h8.6l-1.9 3.1 1.9 3.1H3.5z"/>';
+  return g;
+}
 function pendRow(e) {
-  const d = pendDue(e);
+  const d = pendDue(e), k = e.prio || 'n';
   return el('li', { class: 'pd-row' },
-    el('input', { type: 'checkbox', 'aria-label': `Hecho: ${e.title}`, onchange: () => fxToggleTask(e, false) }),
+    el('button', { type: 'button', class: `pd-check ${k}`, role: 'checkbox', 'aria-checked': 'false', 'aria-label': `Marcar como hecho: ${e.title}`,
+      onclick: ev => { ev.currentTarget.setAttribute('aria-checked', 'true'); setTimeout(() => fxToggleTask(e, false), 220); } }),
     el('button', { type: 'button', class: 'pd-body', 'aria-label': `Editar: ${e.title}`, onclick: () => pendOpen({ edit: e }) },
-      el('span', { class: 't' }, e.title), el('span', { class: `pd-due ${d.c}` }, d.t)),
-    pendPill(e));
+      el('span', { class: 't' }, e.title),
+      el('span', { class: 'pd-meta' },
+        k !== 'n' ? el('span', { class: `pd-pr ${k}` }, flagIcon(k), PRIO[k].t) : null,
+        el('span', { class: `pd-due ${d.c}` }, d.t))));
 }
 function renderPends() {
   const list = openPends().sort(pendSort);
   $('#pendList').replaceChildren(...(list.length ? list.map(pendRow)
-    : [el('li', { class: 'pd-empty' }, 'Nada pendiente. Toca una línea de tu nota y pulsa ⚑ para convertirla en pendiente.')]));
+    : [el('li', { class: 'pd-empty' }, 'Nada pendiente. Toca una línea de tu nota y pulsa «Hacer pendiente» para no olvidarla.')]));
 }
 
 // La línea de la nota donde está el cursor
@@ -6053,6 +6172,7 @@ function updateNoteFlag() {
 }
 ['click', 'keyup', 'input', 'focus'].forEach(ev => $('#noteText').addEventListener(ev, updateNoteFlag));
 document.addEventListener('selectionchange', () => { if (document.activeElement === $('#noteText')) updateNoteFlag(); });
+$('#noteFlag').replaceChildren(flagIcon('x'), 'Hacer pendiente');
 $('#noteFlag').addEventListener('click', () => {
   if (!flagLine) return;
   pendOpen({ title: flagLine.text.trim().replace(/^[-•*·]\s*/, ''), line: flagLine });
@@ -6074,9 +6194,9 @@ function markNoteLine(e, done) {
   else setNoteLine(e.noteDay, e.noteLine, '✓ ', '⚑ ');
 }
 
-// La hoja «Hacer pendiente»
+// La hoja «Nuevo pendiente»: prioridad en un control de 3 segmentos y la fecha límite en botones con su día real
 let pend = null;
-const DUE_OPTS = [['hoy', 'Hoy'], ['manana', 'Mañana'], ['semana', 'Esta semana'], ['dia', 'Elegir día'], ['none', 'Sin fecha']];
+const DUE_OPTS = [['hoy', 'Hoy'], ['manana', 'Mañana'], ['semana', 'Semana'], ['dia', 'Otro día'], ['none', 'Sin fecha']];
 function pendDateOf(k) {
   const now = new Date();
   if (k === 'hoy') return ymd(now);
@@ -6085,13 +6205,25 @@ function pendDateOf(k) {
   if (k === 'dia') return $('#pendDate').value;
   return '';
 }
+(function buildPendSheet() {
+  $('#pendPrio').replaceChildren(...['u', 'i', 'n'].map(k => el('button', { type: 'button', role: 'radio', class: k, 'data-k': k,
+    onclick: () => { pend.prio = k; pendChips(); } }, flagIcon(k), PRIO[k].t)));
+  $('#pendDue').replaceChildren(...DUE_OPTS.map(([k, t]) => k === 'dia'
+    // «Otro día»: el selector de fecha del móvil va encima del botón, invisible, para que se abra al tocarlo
+    ? el('label', { class: 'pd-tile', role: 'radio', 'data-k': k }, el('b', {}, t), el('small', {}),
+        el('input', { type: 'date', id: 'pendDate', class: 'pd-date-in', 'aria-label': 'Elegir el día límite',
+          onclick: e => { try { e.target.showPicker && e.target.showPicker(); } catch {} },
+          onchange: e => { if (pend && e.target.value) { pend.due = 'dia'; pendChips(); } } }))
+    : el('button', { type: 'button', class: 'pd-tile', role: 'radio', 'data-k': k, onclick: () => { pend.due = k; pendChips(); } }, el('b', {}, t), el('small', {}))));
+})();
 function pendChips() {
-  $('#pendPrio').replaceChildren(...['u', 'i', 'n'].map(k => el('button', { type: 'button', class: k, 'aria-pressed': String(pend.prio === k),
-    onclick: () => { pend.prio = k; pendChips(); } }, [PRIO[k].s, PRIO[k].t].filter(Boolean).join(' '))));
-  $('#pendDue').replaceChildren(...DUE_OPTS.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(pend.due === k),
-    onclick: () => { pend.due = k; pendChips(); if (k === 'dia') $('#pendDate').focus(); } }, t)));
-  $('#pendDate').hidden = pend.due !== 'dia';
-  $('#pendAgenda').closest('label').hidden = pend.due === 'none';
+  $('#pendPrio').querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-checked', String(pend.prio === b.dataset.k)));
+  $('#pendDue').querySelectorAll('[data-k]').forEach(b => {
+    const k = b.dataset.k, d = pendDateOf(k);
+    b.setAttribute('aria-checked', String(pend.due === k));
+    b.querySelector('small').textContent = k === 'none' ? 'Sin límite' : k === 'semana' ? `hasta ${shortDay(d)}` : k === 'dia' ? (d && pend.due === 'dia' ? shortDay(d) : 'Elegir') : shortDay(d);
+  });
+  $('#pendAgendaRow').hidden = pend.due === 'none';
 }
 function pendOpen({ edit, title, line } = {}) {
   saveNote();
@@ -6099,9 +6231,9 @@ function pendOpen({ edit, title, line } = {}) {
   pend = edit
     ? { editId: edit.id, prio: edit.prio || 'n', due: !edit.date ? 'none' : edit.date === today ? 'hoy' : edit.date === tomorrow ? 'manana' : 'dia', ev: edit }
     : { prio: 'i', due: 'manana', line };
-  $('#pendTitle').textContent = edit ? 'Editar pendiente' : 'Hacer pendiente';
+  $('#pendTitle').textContent = edit ? 'Editar pendiente' : 'Nuevo pendiente';
   $('#pendText').value = edit ? edit.title : (title || '');
-  $('#pendDate').value = edit && edit.date ? edit.date : tomorrow;
+  $('#pendDate').value = edit && edit.date && pend.due === 'dia' ? edit.date : '';
   $('#pendDate').min = today;
   $('#pendRemind').checked = edit ? edit.remind !== false : true;
   $('#pendAgenda').checked = edit ? edit.agenda !== false : true;
@@ -6117,7 +6249,7 @@ async function pendSave() {
   if (!pend) return;
   const title = $('#pendText').value.trim().slice(0, 120), date = pendDateOf(pend.due);
   if (!title) { $('#pendErr').textContent = 'Escribe qué tienes que hacer.'; $('#pendText').focus(); return; }
-  if (pend.due === 'dia' && !date) { $('#pendErr').textContent = 'Elige el día límite.'; $('#pendDate').focus(); return; }
+  if (pend.due === 'dia' && !date) { $('#pendErr').textContent = 'Elige el día límite en «Otro día».'; return; }
   const fields = { title, date, prio: pend.prio, remind: $('#pendRemind').checked, agenda: !date || $('#pendAgenda').checked };
   const p = pend;
   pendClose();
@@ -6146,6 +6278,7 @@ $('#pendDel').addEventListener('click', async () => {
   pendClose();
   if (e.noteDay && e.noteLine) setNoteLine(e.noteDay, e.noteLine, '⚑ ', '');
   await removeDoc('events', e.id);
+  toast('Pendiente borrado');
 });
 $('#pendSheet').addEventListener('click', e => { if (e.target === e.currentTarget) pendClose(); });
 $('#pendSheet').addEventListener('keydown', e => { if (e.key === 'Escape') pendClose(); });
@@ -6983,7 +7116,7 @@ function buildPushPlan(nowMs = Date.now()) {
   // Pendientes con aviso: el día antes y el último día, a las 9:00
   const until = ymd(addDays(new Date(nowMs), 3));
   openPends().filter(e => e.remind !== false && e.date && e.date <= until).forEach(e => {
-    const pr = prioOf(e), title = (pr.s ? pr.s + ' ' : '') + e.title, prev = ymd(addDays(parse(e.date), -1));
+    const pr = prioOf(e), title = (e.prio && e.prio !== 'n' ? pr.t + ': ' : '') + e.title, prev = ymd(addDays(parse(e.date), -1));
     items.push({ id: safeId(`pd1-${e.id}-${e.date}`), at: at(prev, 9 * 60), exp: at(prev, 22 * 60), title, body: 'Mañana es el último día.', url: './' });
     items.push({ id: safeId(`pd0-${e.id}-${e.date}`), at: at(e.date, 9 * 60), exp: at(e.date, 22 * 60), title, body: 'Hoy es el último día.', url: './' });
   });
@@ -7092,12 +7225,12 @@ function renderFxAlarm() {
   else if (L.off) txt = L.chosenOff ? 'Mañana sin alarma (lo has elegido tú)' : 'Mañana no suena la alarma: no tienes nada con hora';
   else if (slot.m >= 18 * 60 || slot.m < 5 * 60) txt = `Si te acuestas ahora, la alarma sonará a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
   else txt = L.fixed != null ? `Mañana te despierto a las ${dayMin(L.fixed)}` : `Mañana, en pie antes de las ${dayMin(L.latest)}`;
-  b.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, '⏰'), el('span', {}, txt), el('span', { class: 'fx-alarm-go' }, 'Sueño ›'));
+  b.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, uiIcon('alarm')), el('span', {}, txt), el('span', { class: 'fx-alarm-go' }, 'Sueño ›'));
   const sb = $('#fxSleep'), line = typeof sleepSummaryLine === 'function' ? sleepSummaryLine() : null;
   if (sb) {
     const P = line && new Date().getHours() < 18 && typeof bedPlan === 'function' ? bedPlan() : null;
     sb.hidden = !line;
-    if (line) sb.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, '☾'), el('span', {}, line + (P ? ` · último café ${dayMin(P.coffee)}` : '')), el('span', { class: 'fx-alarm-go' }, 'Ver ›'));
+    if (line) sb.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, uiIcon('moon')), el('span', {}, line + (P ? ` · último café ${dayMin(P.coffee)}` : '')), el('span', { class: 'fx-alarm-go' }, 'Ver ›'));
   }
 }
 
@@ -7137,7 +7270,7 @@ function renderDespertar() {
   const nights = Object.keys(S.sleep || {}).filter(d => realNight(S.sleep[d]) && S.sleep[d].bed).sort().reverse().slice(0, 7);
   const history = hkNights(14).length ? null : el('section', { class: 'panel ds-sec' }, el('header', {}, el('h2', {}, 'Últimas noches')),
     nights.length ? el('ul', { class: 'ds-hist' }, nights.map(d => el('li', {}, el('span', {}, dayName(d)),
-      el('span', { class: 'muted' }, `te acostaste a las ${bedText(S.sleep[d].bed)}`), el('b', { class: 'num' }, `⏰ ${S.sleep[d].alarm || '—'}`))))
+      el('span', { class: 'muted' }, `te acostaste a las ${bedText(S.sleep[d].bed)}`), el('b', { class: 'num' }, uiIcon('alarm', 15), ` ${S.sleep[d].alarm || '—'}`))))
       : el('p', { class: 'muted', style: 'margin:0' }, 'Aún no hay noches apuntadas. Aparecerán cuando el atajo «Me voy a dormir» se ejecute.'));
 
   // 5. Ajustes
@@ -7983,7 +8116,7 @@ function sleepNightCard(day) {
       el('b', { class: 'sl-big' }, hShort(total)),
       el('div', { class: 'sl-when' }, 'te dormiste ', el('b', {}, hm(n.t0)), el('br'), 'despertaste ', el('b', {}, hm(n.wake)))),
     g,
-    n.stages && n.wakeKind ? el('div', { class: 'sl-cycle' }, el('span', { class: 'sl-cycle-i', 'aria-hidden': 'true' }, n.wakeKind === 'prof' ? '◐' : '☀'),
+    n.stages && n.wakeKind ? el('div', { class: 'sl-cycle' }, el('span', { class: 'sl-cycle-i', 'aria-hidden': 'true' }, uiIcon(n.wakeKind === 'prof' ? 'moon' : 'sun')),
       el('div', {}, el('b', {}, nC ? `${nC} ${nC === 1 ? 'ciclo completo' : 'ciclos completos'}. ` : ''), WK[n.wakeKind])) : null,
     el('p', { class: 'sl-note' }, [quality.length ? quality.join(' y ') + '. ' : '',
       diff >= -15 ? `Llegaste a tus ${durText(need)}.` : `Te faltaron ${durText(-diff)} para tus ${durText(need)}.`,
