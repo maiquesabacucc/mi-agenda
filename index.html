@@ -733,6 +733,34 @@ main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .fx-acts .go{background:var(--fit);border-color:var(--fit)}
 
 /* El examen, en una línea */
+.pd-list{list-style:none;margin:0;padding:0;display:grid}
+.pd-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.pd-row:first-child{border-top:0}
+.pd-row input{width:20px;height:20px;margin:0;accent-color:var(--fit)}
+.pd-body{background:none;border:0;padding:0;margin:0;text-align:left;color:inherit;font:inherit;cursor:pointer;display:grid;gap:1px;min-width:0;border-radius:6px}
+.pd-body .t{font-weight:600;overflow-wrap:anywhere}
+.pd-due{font-size:.82rem;color:var(--muted)}.pd-due.red{color:var(--hot);font-weight:600}.pd-due.amb{color:var(--food)}
+.pd-pill{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pd-pill.u{background:color-mix(in srgb,var(--hot) 16%,transparent);color:var(--hot)}
+.pd-pill.i{background:color-mix(in srgb,var(--food) 18%,transparent);color:var(--food)}
+.pd-pill.n{background:var(--line);color:var(--muted)}
+.pd-empty{color:var(--muted);font-size:.9rem;padding:4px 0}
+.pd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pd-chips button{border-radius:999px}
+.pd-chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pd-chips button.u[aria-pressed="true"]{background:var(--hot);border-color:var(--hot);color:var(--hot-ink)}
+.pd-chips button.i[aria-pressed="true"]{background:var(--food);border-color:var(--food);color:var(--bg)}
+.pd-field{display:grid;gap:6px}
+.pd-field input{font-size:1rem}
+.pd-err{margin:0;color:var(--warn);font-size:.85rem;min-height:0}
+.pd-err:empty{display:none}
+.pd-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pd-del{margin-left:auto;color:var(--warn)}
+.note-flag{margin-top:8px}
+.fx-pend{display:grid;gap:2px;padding:12px 14px}
+.fx-pend-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.chip.prio-u{color:var(--hot);border-color:color-mix(in srgb,var(--hot) 40%,transparent)}
+.chip.prio-i{color:var(--food);border-color:color-mix(in srgb,var(--food) 40%,transparent)}
 .fx-exam{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:color-mix(in srgb,var(--hot) 12%,var(--surface));color:var(--ink);font:400 .9rem var(--body);padding:10px 12px;border-radius:10px}
 .fx-exam[hidden]{display:none}
 .fx-exam b{font-weight:700}
@@ -1247,6 +1275,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
     <button type="button" class="fx-daybtn" id="fxDay" aria-label="Abrir el día en la agenda"></button>
     <div class="fx-now" id="fxNow"></div>
     <button type="button" class="fx-exam" id="fxExam" hidden></button>
+    <div class="panel fx-pend" id="fxPend" hidden></div>
     <div class="panel checkin" id="hoyAsk" hidden>
       <header><h2>¿Has ido?</h2></header>
       <ul class="items" id="hoyAskList"></ul>
@@ -1654,6 +1683,10 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
 
   <!-- NOTAS -->
   <section class="view" id="v-notas" hidden>
+    <div class="panel pd-panel" id="pendPanel">
+      <header><h2>Pendientes</h2><button type="button" id="pendNew">+ Nuevo</button></header>
+      <ul class="pd-list" id="pendList"></ul>
+    </div>
     <div class="panel">
       <header>
         <h2 id="noteTitle">Hoy</h2>
@@ -1664,6 +1697,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
         </div>
       </header>
       <textarea id="noteText" maxlength="100000" aria-label="Notas del día" placeholder="Apunta lo que quieras de este día…"></textarea>
+      <button type="button" class="note-flag" id="noteFlag" hidden>⚑ Hacer pendiente</button>
       <div class="muted" id="noteState" style="font-size:.8rem;margin-top:6px;min-height:1.2em"></div>
     </div>
     <div class="panel">
@@ -1831,6 +1865,20 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:#fff}
   </footer>
 </main>
 <!-- Nota de esfuerzo al acabar un entreno -->
+<div class="sheet" id="pendSheet" hidden>
+  <div class="panel sheet-in" role="dialog" aria-modal="true" aria-labelledby="pendTitle">
+    <div class="sheet-grip"></div>
+    <h2 id="pendTitle" class="rpe-title">Hacer pendiente</h2>
+    <label class="pd-field"><span class="muted">Qué tienes que hacer</span><input id="pendText" maxlength="120" autocomplete="off" enterkeyhint="done"></label>
+    <div><span class="muted" id="pendPrioL">Prioridad</span><div class="pd-chips" id="pendPrio" role="group" aria-labelledby="pendPrioL"></div></div>
+    <div><span class="muted" id="pendDueL">Fecha límite</span><div class="pd-chips" id="pendDue" role="group" aria-labelledby="pendDueL"></div>
+      <input type="date" id="pendDate" hidden aria-label="Elegir el día límite" style="margin-top:8px"></div>
+    <label class="acct-check"><input type="checkbox" id="pendRemind" checked> Avisarme el día antes y el último día (a las 9:00)</label>
+    <label class="acct-check"><input type="checkbox" id="pendAgenda" checked> Ponerlo en la Agenda, en su día límite</label>
+    <p class="pd-err" id="pendErr" role="alert"></p>
+    <div class="pd-btns"><button type="button" class="primary" id="pendSave">Guardar pendiente</button><button type="button" class="ghost" id="pendCancel">Cancelar</button><button type="button" class="ghost pd-del" id="pendDel" hidden>Borrar</button></div>
+  </div>
+</div>
 <div class="sheet" id="rpeSheet" hidden>
   <div class="panel sheet-in" role="dialog" aria-modal="true" aria-labelledby="rpeTitle">
     <div class="sheet-grip"></div>
@@ -2177,7 +2225,9 @@ function eventItem(ev, showDate) {
     el('div', {},
       el('div', { class: 't' }, ev.title),
       el('div', { class: 'meta' },
+        isPend(ev) && ev.prio !== 'n' ? el('span', { class: `chip prio-${ev.prio}` }, `${prioOf(ev).s} ${prioOf(ev).t}`) : null,
         ev.src === 'uni' || !canChange(ev) ? el('span', { class: 'chip' + (cat ? ' cat' : '') }, cat ? cat.name : isTask ? 'Tarea' : 'Cita') : catSelect(ev, cat, isTask),
+        isPend(ev) && !showDate ? 'Fecha límite' : '',
         showDate ? longDate(ev.date) + (ev.time ? ` · ${ev.time}–${endOf(ev)}` : '') : (isTask && ev.time ? `${ev.time}–${endOf(ev)}` : ''),
         ev.notes ? (showDate || (isTask && ev.time) ? ' · ' : '') + ev.notes : '',
         pinned ? ' · ↻ cada ' + DAYS[(parse(ev.start || ev.date).getDay() + 6) % 7].toLowerCase() : '',
@@ -2206,6 +2256,7 @@ function eventsOn(day) {
 function eventsOnRaw(day) {
   const wd = parse(day).getDay(), out = [];
   for (const ev of S.events) {
+    if (ev.agenda === false) continue;   // pendientes que no quieres ver en la Agenda
     if (ev.repeat === 'weekly') {
       if (day >= ev.date && (!ev.until || day <= ev.until) && parse(ev.date).getDay() === wd && !(ev.skipDates || []).includes(day))
         out.push({ ...ev, start: ev.date, date: day, done: (ev.doneDates || []).includes(day), missed: (ev.missDates || []).includes(day), log: (ev.logs || {})[day] || '' });
@@ -2252,6 +2303,7 @@ function renderUni() {
   }));
 }
 function setDone(ev, done) {
+  if (isPend(ev)) markNoteLine(ev, done);
   if (done) return setOutcome(ev, 'done');
   if (ev.repeat !== 'weekly') return patchDoc('events', ev.id, { done });
   const days = new Set(ev.doneDates || []);
@@ -2422,7 +2474,7 @@ const byTime = (a, b) => (a.date + (a.time || '99')).localeCompare(b.date + (b.t
 function renderCalendar() {
   const m = S.month, today = ymd(new Date());
   $('#monthTitle').textContent = `${MONTHS[m.getMonth()][0].toUpperCase() + MONTHS[m.getMonth()].slice(1)} ${m.getFullYear()}`;
-  const colorsOn = k => [...new Set(eventsOn(k).map(e => { const c = catOf(e.cat); return c ? safeColor(c.color) : 'var(--accent)'; }))];
+  const colorsOn = k => [...new Set(eventsOn(k).map(e => { if (isPend(e) && prioOf(e).c && !e.done) return prioOf(e).c; const c = catOf(e.cat); return c ? safeColor(c.color) : 'var(--accent)'; }))];
   const woDays = new Set(S.workouts.map(w => w.date));
   const start = mondayOf(m);
   const cal = $('#cal'); cal.replaceChildren();
@@ -5286,15 +5338,22 @@ function renderHoy() {
   // Lo que queda: con hora (sin lo que ya ha pasado), sin hora y las tareas atrasadas de la última semana
   const isOver = t => t.f <= nowMin;
   const pending = [], doneList = [];
+  // Pendientes: los que más aprietan, en su tarjeta
+  const pends = openPends().sort(pendSort);
+  $('#fxPend').hidden = !pends.length;
+  if (pends.length) $('#fxPend').replaceChildren(
+    el('div', { class: 'fx-pend-h' }, el('b', {}, 'Pendientes'),
+      el('button', { type: 'button', class: 'ghost', onclick: () => { showTab('notas'); window.scrollTo(0, 0); } }, pends.length > 3 ? `Ver los ${pends.length}` : 'Ver')),
+    el('ul', { class: 'pd-list' }, pends.slice(0, 3).map(pendRow)));
   timed.forEach(t => {
     const e = t.e;
-    if (e === shown) return;
+    if (e === shown || isPend(e)) return;
     if (e.done || e.missed) doneList.push(e);
     else if (e.kind === 'tarea' || !isOver(t)) pending.push(e);
     else doneList.push(e);
   });
-  evs.filter(e => !e.time).forEach(e => (e.done || e.missed ? doneList : pending).push(e));
-  const late = Array.from({ length: 7 }, (_, i) => eventsOn(ymd(addDays(now, i - 7)))).flat().filter(e => e.kind === 'tarea' && !e.done && !e.missed);
+  evs.filter(e => !e.time && !isPend(e)).forEach(e => (e.done || e.missed ? doneList : pending).push(e));
+  const late = Array.from({ length: 7 }, (_, i) => eventsOn(ymd(addDays(now, i - 7)))).flat().filter(e => e.kind === 'tarea' && !e.done && !e.missed && !isPend(e));
   const rows = [...pending.filter(e => e.time), ...late, ...pending.filter(e => !e.time)];
   S.todo = rows.length + (cur ? 1 : 0);
 
@@ -5928,6 +5987,7 @@ function renderNoteList() {
   if (!days.length) $('#noteList').append(el('li', { class: 'empty' }, 'Aún no hay notas. Escribe arriba y se guardará sola.'));
 }
 function renderNotes() {
+  renderPends();
   $('#noteTitle').textContent = noteDay === ymd(new Date()) ? 'Hoy, ' + longDate(noteDay).toLowerCase() : longDate(noteDay);
   const t = $('#noteText');
   if (t !== document.activeElement && !noteDirty) t.value = (S.notes[noteDay] && S.notes[noteDay].text) || '';
@@ -5943,6 +6003,152 @@ $('#noteText').addEventListener('blur', saveNote);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNote(); });
 $('#notePrev').addEventListener('click', () => goNote(ymd(addDays(parse(noteDay), -1))));
 $('#noteNext').addEventListener('click', () => goNote(ymd(addDays(parse(noteDay), 1))));
+
+/* ---------- pendientes: notas con prioridad y fecha límite ---------- */
+// Son tareas de la agenda (events, kind 'tarea') con prio ('u' urgente, 'i' importante, 'n' normal) y due: true,
+// que quiere decir que su fecha es la fecha LÍMITE (se puede hacer cualquier día hasta entonces).
+// agenda: false = no salen en la Agenda; remind: false = sin avisos. Sin fecha: date ''.
+const PRIO = { u: { t: 'Urgente', s: '‼', c: 'var(--hot)', w: 0 }, i: { t: 'Importante', s: '!', c: 'var(--food)', w: 2 }, n: { t: 'Normal', s: '', c: '', w: 4 } };
+const prioOf = e => PRIO[e && e.prio] || PRIO.n;
+const isPend = e => !!(e && e.due && e.kind === 'tarea');
+const openPends = () => (S.events || []).filter(e => isPend(e) && !e.done && !e.missed);
+// Lo que más aprieta primero: días que quedan + peso de la prioridad (sin fecha cuenta como 30 días)
+const pendScore = e => (e.date ? daysUntil(e.date) : 30) + prioOf(e).w;
+const pendSort = (a, b) => pendScore(a) - pendScore(b) || prioOf(a).w - prioOf(b).w || String(a.created || '').localeCompare(String(b.created || ''));
+function pendDue(e) {
+  if (!e.date) return { t: 'Sin fecha', c: '' };
+  const n = daysUntil(e.date);
+  if (n < 0) return { t: n === -1 ? 'Se pasó ayer' : `Se pasó hace ${-n} días`, c: 'red' };
+  if (n === 0) return { t: 'Último día hoy', c: 'red' };
+  if (n === 1) return { t: 'Último día mañana', c: 'red' };
+  if (n <= 3) return { t: `Quedan ${n} días · ${dayName(e.date)}`, c: 'amb' };
+  return { t: `Quedan ${n} días · ${dayName(e.date)}`, c: '' };
+}
+const pendPill = e => el('span', { class: `pd-pill ${e.prio || 'n'}` }, [prioOf(e).s, prioOf(e).t].filter(Boolean).join(' '));
+function pendRow(e) {
+  const d = pendDue(e);
+  return el('li', { class: 'pd-row' },
+    el('input', { type: 'checkbox', 'aria-label': `Hecho: ${e.title}`, onchange: () => fxToggleTask(e, false) }),
+    el('button', { type: 'button', class: 'pd-body', 'aria-label': `Editar: ${e.title}`, onclick: () => pendOpen({ edit: e }) },
+      el('span', { class: 't' }, e.title), el('span', { class: `pd-due ${d.c}` }, d.t)),
+    pendPill(e));
+}
+function renderPends() {
+  const list = openPends().sort(pendSort);
+  $('#pendList').replaceChildren(...(list.length ? list.map(pendRow)
+    : [el('li', { class: 'pd-empty' }, 'Nada pendiente. Toca una línea de tu nota y pulsa ⚑ para convertirla en pendiente.')]));
+}
+
+// La línea de la nota donde está el cursor
+let flagLine = null;
+function noteLineAt() {
+  const t = $('#noteText'), v = t.value, pos = t.selectionStart || 0;
+  const start = v.lastIndexOf('\n', pos - 1) + 1, endI = v.indexOf('\n', pos), end = endI < 0 ? v.length : endI;
+  return { start, end, text: v.slice(start, end) };
+}
+function updateNoteFlag() {
+  const L = noteLineAt(), txt = L.text.trim(), ok = txt && !/^[⚑✓]/.test(txt);
+  $('#noteFlag').hidden = !ok;
+  if (ok) flagLine = { day: noteDay, ...L };
+}
+['click', 'keyup', 'input', 'focus'].forEach(ev => $('#noteText').addEventListener(ev, updateNoteFlag));
+document.addEventListener('selectionchange', () => { if (document.activeElement === $('#noteText')) updateNoteFlag(); });
+$('#noteFlag').addEventListener('click', () => {
+  if (!flagLine) return;
+  pendOpen({ title: flagLine.text.trim().replace(/^[-•*·]\s*/, ''), line: flagLine });
+});
+// Marca la línea en la nota: ⚑ pendiente, ✓ hecho
+function setNoteLine(day, line, from, to) {
+  const isOpen = day === noteDay, t = $('#noteText');
+  const text = isOpen ? t.value : ((S.notes[day] || {}).text || '');
+  const lines = text.split('\n'), i = lines.findIndex(l => l.trim() === (from + line).trim());
+  if (i < 0) return;
+  lines[i] = lines[i].replace((from + line).trim(), (to + line).trim());
+  const next = lines.join('\n');
+  if (isOpen) { t.value = next; noteDirty = true; saveNote(); }
+  else { S.notes[day] = { id: day, date: day, text: next }; if (db) db.collection('notes').doc(day).set({ date: day, text: next }).catch(() => {}); }
+}
+function markNoteLine(e, done) {
+  if (!e.noteDay || !e.noteLine) return;
+  if (done) setNoteLine(e.noteDay, e.noteLine, '⚑ ', '✓ ');
+  else setNoteLine(e.noteDay, e.noteLine, '✓ ', '⚑ ');
+}
+
+// La hoja «Hacer pendiente»
+let pend = null;
+const DUE_OPTS = [['hoy', 'Hoy'], ['manana', 'Mañana'], ['semana', 'Esta semana'], ['dia', 'Elegir día'], ['none', 'Sin fecha']];
+function pendDateOf(k) {
+  const now = new Date();
+  if (k === 'hoy') return ymd(now);
+  if (k === 'manana') return ymd(addDays(now, 1));
+  if (k === 'semana') return ymd(addDays(now, (7 - now.getDay()) % 7));   // hasta el domingo
+  if (k === 'dia') return $('#pendDate').value;
+  return '';
+}
+function pendChips() {
+  $('#pendPrio').replaceChildren(...['u', 'i', 'n'].map(k => el('button', { type: 'button', class: k, 'aria-pressed': String(pend.prio === k),
+    onclick: () => { pend.prio = k; pendChips(); } }, [PRIO[k].s, PRIO[k].t].filter(Boolean).join(' '))));
+  $('#pendDue').replaceChildren(...DUE_OPTS.map(([k, t]) => el('button', { type: 'button', 'aria-pressed': String(pend.due === k),
+    onclick: () => { pend.due = k; pendChips(); if (k === 'dia') $('#pendDate').focus(); } }, t)));
+  $('#pendDate').hidden = pend.due !== 'dia';
+  $('#pendAgenda').closest('label').hidden = pend.due === 'none';
+}
+function pendOpen({ edit, title, line } = {}) {
+  saveNote();
+  const today = ymd(new Date()), tomorrow = ymd(addDays(new Date(), 1));
+  pend = edit
+    ? { editId: edit.id, prio: edit.prio || 'n', due: !edit.date ? 'none' : edit.date === today ? 'hoy' : edit.date === tomorrow ? 'manana' : 'dia', ev: edit }
+    : { prio: 'i', due: 'manana', line };
+  $('#pendTitle').textContent = edit ? 'Editar pendiente' : 'Hacer pendiente';
+  $('#pendText').value = edit ? edit.title : (title || '');
+  $('#pendDate').value = edit && edit.date ? edit.date : tomorrow;
+  $('#pendDate').min = today;
+  $('#pendRemind').checked = edit ? edit.remind !== false : true;
+  $('#pendAgenda').checked = edit ? edit.agenda !== false : true;
+  $('#pendDel').hidden = !edit;
+  $('#pendErr').textContent = '';
+  pendChips();
+  $('#pendSheet').hidden = false;
+  document.documentElement.classList.add('sheet-open');
+  if (!$('#pendText').value) setTimeout(() => $('#pendText').focus(), 60);
+}
+function pendClose() { $('#pendSheet').hidden = true; document.documentElement.classList.remove('sheet-open'); pend = null; }
+async function pendSave() {
+  if (!pend) return;
+  const title = $('#pendText').value.trim().slice(0, 120), date = pendDateOf(pend.due);
+  if (!title) { $('#pendErr').textContent = 'Escribe qué tienes que hacer.'; $('#pendText').focus(); return; }
+  if (pend.due === 'dia' && !date) { $('#pendErr').textContent = 'Elige el día límite.'; $('#pendDate').focus(); return; }
+  const fields = { title, date, prio: pend.prio, remind: $('#pendRemind').checked, agenda: !date || $('#pendAgenda').checked };
+  const p = pend;
+  pendClose();
+  if (p.editId) {
+    // La nota no se toca: su línea sigue marcada con ⚑ aunque cambies el título
+    await patchDoc('events', p.editId, fields);
+    toast('Pendiente cambiado');
+    return;
+  }
+  const L = p.line;
+  const ok = await addDoc('events', { ...fields, kind: 'tarea', due: true, src: 'nota', cat: '', time: '', end: '', notes: '', done: false,
+    created: new Date().toISOString(), repeat: '', until: '', ...(L ? { noteDay: L.day, noteLine: L.text.trim() } : {}) });
+  if (!ok) return;
+  // La línea de la nota queda marcada con ⚑
+  if (L) setNoteLine(L.day, L.text.trim(), '', '⚑ ');
+  $('#noteFlag').hidden = true;
+  toast(date ? `Pendiente guardado: último día ${dayWordOf(date)}` : 'Pendiente guardado');
+}
+$('#pendSave').addEventListener('click', pendSave);
+$('#pendText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pendSave(); } });
+$('#pendCancel').addEventListener('click', pendClose);
+$('#pendNew').addEventListener('click', () => pendOpen({}));
+$('#pendDel').addEventListener('click', async () => {
+  const e = pend && pend.ev;
+  if (!e) return;
+  pendClose();
+  if (e.noteDay && e.noteLine) setNoteLine(e.noteDay, e.noteLine, '⚑ ', '');
+  await removeDoc('events', e.id);
+});
+$('#pendSheet').addEventListener('click', e => { if (e.target === e.currentTarget) pendClose(); });
+$('#pendSheet').addEventListener('keydown', e => { if (e.key === 'Escape') pendClose(); });
 $('#noteToday').addEventListener('click', () => goNote(ymd(new Date())));
 
 /* ---------- añadir rápido (botón +) ---------- */
@@ -6343,7 +6549,7 @@ function renderSearch() {
   const q = fold($('#srText').value.trim()), list = $('#srList'), today = ymd(new Date());
   if (q.length < 2) { list.replaceChildren(); $('#srHint').textContent = 'Escribe al menos dos letras. Busca en citas, tareas, exámenes, notas y asignaturas.'; return; }
   const res = [];
-  S.events.forEach(e => { if (fold(`${e.title} ${e.notes || ''}`).includes(q)) res.push({ date: nextOccurrence(e, today), e }); });
+  S.events.forEach(e => { if (e.date && fold(`${e.title} ${e.notes || ''}`).includes(q)) res.push({ date: nextOccurrence(e, today), e }); });
   Object.values(S.notes).forEach(n => {
     const tx = n.text || '', i = fold(tx).indexOf(q);
     if (i >= 0) res.push({ date: n.id, note: tx.slice(Math.max(0, i - 30), i + 60).replace(/\s+/g, ' ').trim() });
@@ -6774,6 +6980,13 @@ function buildPushPlan(nowMs = Date.now()) {
           body: isTask ? '¿La has hecho? Toca para marcarla.' : '¿Has ido? Toca para apuntarlo.', url: './' });
     }
   }
+  // Pendientes con aviso: el día antes y el último día, a las 9:00
+  const until = ymd(addDays(new Date(nowMs), 3));
+  openPends().filter(e => e.remind !== false && e.date && e.date <= until).forEach(e => {
+    const pr = prioOf(e), title = (pr.s ? pr.s + ' ' : '') + e.title, prev = ymd(addDays(parse(e.date), -1));
+    items.push({ id: safeId(`pd1-${e.id}-${e.date}`), at: at(prev, 9 * 60), exp: at(prev, 22 * 60), title, body: 'Mañana es el último día.', url: './' });
+    items.push({ id: safeId(`pd0-${e.id}-${e.date}`), at: at(e.date, 9 * 60), exp: at(e.date, 22 * 60), title, body: 'Hoy es el último día.', url: './' });
+  });
   const test = ((S.priv || {}).notify || {}).testAt;
   if (test && test > nowMs - 30 * 60e3)
     items.push({ id: safeId('t-' + test), at: test, exp: test + 30 * 60e3, title: 'orbital', body: 'Aviso de prueba desde el servidor: los avisos te llegan aunque la app esté cerrada.', url: './' });
