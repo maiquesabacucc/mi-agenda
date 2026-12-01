@@ -7,16 +7,23 @@ on:
     - cron: '3-59/10 * * * *'   # minutos 3, 13, 23…: fuera de las horas en punto, cuando GitHub va más cargado
   workflow_dispatch:
 
+# Por defecto, solo lectura. El trabajo que maneja las claves no puede cambiar la web;
+# solo «mantener» (que no toca ninguna clave) puede guardar en el repositorio.
 permissions:
-  contents: write                # solo para el paso que mantiene activo el repositorio
+  contents: read
 
 jobs:
   enviar:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Versiones fijadas por su identificador exacto (v4): si alguien cambiara la etiqueta, no nos afectaría
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: 20
           cache: npm
@@ -31,6 +38,14 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           GOVEE_API_KEY: ${{ secrets.GOVEE_API_KEY }}
         run: node enviar.js
+
+  mantener:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
       # GitHub apaga las tareas programadas si el repositorio pasa 60 días sin cambios:
       # a los 50 días se guarda un cambio vacío para que los avisos sigan funcionando
       - name: Mantener activo

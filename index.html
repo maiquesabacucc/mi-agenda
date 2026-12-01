@@ -7053,18 +7053,30 @@ function hsDate(s) {
   return null;
 }
 const inboxBusy = new Set();
-async function processInbox(rows) {
+let inboxQueue = Promise.resolve();
+// Uno detrás de otro: si llegan dos envíos a la vez, el segundo espera a que acabe el primero
+// (antes podían borrarse datos que aún se estaban guardando)
+function processInbox(rows) {
+  inboxQueue = inboxQueue.then(() => processInboxNow(rows)).catch(() => {});
+  return inboxQueue;
+}
+async function processInboxNow(rows) {
   if (!db || !rows.length) return;
+  // Solo los que no se están procesando ya; al final se borran solo estos
+  const mine = rows.filter(r => !inboxBusy.has(r.id));
+  if (!mine.length) return;
+  mine.forEach(r => inboxBusy.add(r.id));
   const days = {}, nights = [], hkNightsIn = [], hearts = [];
-  for (const r of rows) {
-    if (inboxBusy.has(r.id)) continue;
-    inboxBusy.add(r.id);
+  const today = ymd(new Date()), oldest = ymd(addDays(new Date(), -7));
+  for (const r of mine) {
     const parts = String(r.raw || '').split('|');
     if (parts[1] === 'dormir') { nights.push(parts); continue; }
     if (parts[1] === 'noche') { hkNightsIn.push(parts); continue; }
     const [, when, act, rest, steps, ex, hrv, hrt] = parts;
     if (hrv && hrt) hearts.push([hrv, hrt]);
-    const day = hsDate(when) || ymd(new Date()), d = new Date(when);
+    const day = hsDate(when) || today, d = new Date(when);
+    // Un día de hace más de una semana o del futuro no puede venir del atajo: se descarta
+    if (day < oldest || day > today) continue;
     // Si el atajo manda solo la fecha (sin hora), vale la hora a la que llega
     const at = isNaN(d) || !/T\d/.test(when || '') ? new Date().toISOString() : d.toISOString();
     // A lo largo del día los números solo crecen: se queda el mayor
@@ -7095,8 +7107,8 @@ async function processInbox(rows) {
       await db.collection('health').doc(day).set(data, { merge: true });
     // La noche del reloj: fases, ciclos y recuperación
     for (const p of hkNightsIn) await processNight(p);
-    await Promise.all(rows.map(r => db.collection('inbox').doc(r.id).delete()));
-  } catch { rows.forEach(r => inboxBusy.delete(r.id)); }
+    await Promise.all(mine.map(r => db.collection('inbox').doc(r.id).delete()));
+  } catch { mine.forEach(r => inboxBusy.delete(r.id)); }
 }
 // Gasto real: media de los últimos 14 días completos (con datos enviados por la noche o al día siguiente)
 function healthAvg() {
@@ -7234,9 +7246,12 @@ const dec = s => String(s || '').split(' ').filter(Boolean).map(x => [x[0], Numb
 // Analiza las muestras de sueño de las últimas 24 h: la noche principal, sus fases, sus ciclos y las siestas
 function analyzeSleep(values, starts, ends) {
   const raw = [];
-  values.forEach((v, i) => {
+  // Límites para que un envío raro no pueda colgar la app: como mucho 5000 fases,
+  // de las últimas 48 h y de menos de 16 h cada una
+  const lo = Date.now() - 48 * 3600e3, hi = Date.now() + 3600e3;
+  values.slice(0, 5000).forEach((v, i) => {
     const st = hkStage(v), a = hkDate(starts[i]), b = hkDate(ends[i]);
-    if (st && a && b && b > a) raw.push({ st, a: a.getTime(), b: b.getTime() });
+    if (st && a && b && b > a && a.getTime() >= lo && b.getTime() <= hi && b - a <= 16 * 3600e3) raw.push({ st, a: a.getTime(), b: b.getTime() });
   });
   if (!raw.length) return null;
   const hasStages = raw.some(x => 'RPLW'.includes(x.st));
@@ -7261,6 +7276,7 @@ function analyzeSleep(values, starts, ends) {
   const main = nightly.filter(s => s.asleep >= 180).sort((x, y) => y.b - x.b)[0] || nightly.slice().sort((x, y) => y.asleep - x.asleep)[0];
   // Sin noche: no se toca la noche guardada, solo se apuntan las siestas
   if (!main) return { night: false, naps: napsOf(null) };
+  if (main.b - main.a > 20 * 3600e3) return null;
   // Minuto a minuto (las fases mandan sobre "despierto" si se solapan)
   const t0 = Math.floor(main.a / 60e3) * 60e3, len = Math.ceil((main.b - t0) / 60e3), M = new Array(len).fill('W');
   const rank = { W: 0, U: 1, L: 2, R: 3, P: 4 };
@@ -7326,7 +7342,9 @@ function findCycles(N) {
 // Pulso del día minuto a minuto: "minuto.pulso.segundos" (solo lo que pasa de 90 lpm)
 function packHeart(values, starts) {
   const pts = [];
-  values.forEach((v, i) => { const hr = hkNum(v), d = hkDate(starts[i]); if (hr >= 30 && hr <= 230 && d) pts.push([d.getTime(), hr]); });
+  // Solo pulsos de los últimos 3 días (un envío no puede rellenar días viejos ni futuros)
+  const lo = Date.now() - 3 * 86400e3, hi = Date.now() + 3600e3;
+  values.slice(0, 20000).forEach((v, i) => { const hr = hkNum(v), d = hkDate(starts[i]); if (hr >= 30 && hr <= 230 && d && d.getTime() >= lo && d.getTime() <= hi) pts.push([d.getTime(), hr]); });
   pts.sort((a, b) => a[0] - b[0]);
   const days = {};
   pts.forEach(([t, hr], i) => {
@@ -7348,7 +7366,8 @@ function packHeart(values, starts) {
 async function processNight(parts) {
   const [, , , sv, ss, se, rhr, hrv, hrvAt, rr, tmp, o2] = parts;
   const V = hkList(sv), A = hkList(ss), Z = hkList(se);
-  const n = analyzeSleep(V, A, Z);
+  let n = null;
+  try { n = analyzeSleep(V, A, Z); } catch { n = null; }
   // Lo último que mandó el reloj, para poder ver en la app qué ha llegado y si se ha entendido
   const diag = { at: Date.now(), n: V.length, stages: V.filter(hkStage).length, dates: A.filter(hkDate).length, ex: [V[0] || '', A[0] || ''].join(' · ').slice(0, 80),
     res: !n ? 'nada' : n.night === false ? 'siesta' : 'noche', wake: n && n.wake ? n.wake : null };

@@ -44,7 +44,9 @@ async function main() {
 
     for (const it of pushes.filter(x => !handled.has(x.id) && x.at <= now && x.exp > now)) {
       handled.add(it.id);
-      if (await sendOnce(user, it)) sent++;
+      const r = await sendOnce(user, it);
+      if (r === true) sent++;
+      else if (r === 'retry') handled.delete(it.id);   // se reintenta en la siguiente vuelta o ejecución
     }
     const lit = lights.filter(x => x.at <= now && now < x.exp);
     for (const l of lit) await sunriseStep(user, l, now);
@@ -65,11 +67,13 @@ async function markOnce(user, id, at) {
   catch { return false; }
 }
 
+// Si no llega a ningún dispositivo por un fallo pasajero, se quita la marca para reintentarlo
+// mientras el aviso siga valiendo (antes se daba por enviado y se perdía)
 async function sendOnce(user, it) {
   if (!await markOnce(user, it.id, it.at)) return false;
   const subs = await user.collection('push').get();
   const payload = JSON.stringify({ title: it.title, body: it.body, url: it.url || './', tag: it.id });
-  let ok = false;
+  let ok = false, temp = false;
   await Promise.all(subs.docs.map(async d => {
     const s = d.data();
     try {
@@ -78,9 +82,13 @@ async function sendOnce(user, it) {
     } catch (e) {
       // El dispositivo ya no acepta avisos (app borrada o permiso quitado): se olvida
       if (e.statusCode === 404 || e.statusCode === 410) await d.ref.delete();
-      else console.log('Un dispositivo no ha aceptado el aviso. Código:', e.statusCode || e.code || 'desconocido');
+      else { temp = true; console.log('Un dispositivo no ha aceptado el aviso. Código:', e.statusCode || e.code || 'desconocido'); }
     }
   }));
+  if (!ok && temp) {
+    await user.collection('pushLog').doc(it.id).delete().catch(() => {});
+    return 'retry';
+  }
   return ok;
 }
 
