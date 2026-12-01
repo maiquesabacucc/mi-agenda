@@ -4481,7 +4481,9 @@ function skipControl(day, m, always) {
   if (st.closed || (doc.plan && doc.plan.saved)) return null;
   const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
   if (!always && !(day === ymd(now) && nowMin >= (MEAL_START[m] || 0))) return null;
-  return el('div', { class: 'eat-row' }, el('button', { type: 'button', class: 'ghost nu-skip', onclick: () => setSkip(day, m, true) }, `Hoy no voy a ${MEAL_VERB[m] || 'comer'}`));
+  // En Menús se puede marcar antes (si ya sabes que ese día no vas a estar); el texto dice qué día es
+  const when = day === ymd(now) ? 'Hoy' : day === ymd(addDays(now, 1)) ? 'Mañana' : `El ${dayName(day)}`;
+  return el('div', { class: 'eat-row' }, el('button', { type: 'button', class: 'ghost nu-skip', onclick: () => setSkip(day, m, true) }, `${when} no voy a ${MEAL_VERB[m] || 'comer'}`));
 }
 function dayNote(day) {
   const { delta, names } = dayDelta(day);
