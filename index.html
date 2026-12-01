@@ -7223,8 +7223,15 @@ function renderFxAlarm() {
   let txt;
   if (rec && rec.alarm) txt = `Alarma puesta a las ${rec.alarm}`;
   else if (L.off) txt = L.chosenOff ? 'Mañana sin alarma (lo has elegido tú)' : 'Mañana no suena la alarma: no tienes nada con hora';
-  else if (slot.m >= 18 * 60 || slot.m < 5 * 60) txt = `Si te acuestas ahora, la alarma sonará a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
-  else txt = L.fixed != null ? `Mañana te despierto a las ${dayMin(L.fixed)}` : `Mañana, en pie antes de las ${dayMin(L.latest)}`;
+  else {
+    // «Si te acuestas ahora…» solo desde 1 h antes de tu hora habitual de acostarte (la aprende de tus noches);
+    // antes de eso, el plan de la noche: a qué hora acostarte y a qué hora sonará
+    const near = (slot.m >= 18 * 60 || slot.m < 5 * 60) && slot.bed >= usualBed() - 60;
+    const P = !near && typeof bedPlan === 'function' ? bedPlan(day) : null;
+    if (near) txt = `Si te acuestas ahora, la alarma sonará a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
+    else if (P) txt = `Esta noche: a la cama a las ${dayMin(P.bed)} y la alarma a las ${dayMin(alarmFor(day, P.bed, L).wake)}`;
+    else txt = L.fixed != null ? `Mañana te despierto a las ${dayMin(L.fixed)}` : `Mañana, en pie antes de las ${dayMin(L.latest)}`;
+  }
   b.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, uiIcon('alarm')), el('span', {}, txt), el('span', { class: 'fx-alarm-go' }, 'Sueño ›'));
   const sb = $('#fxSleep'), line = typeof sleepSummaryLine === 'function' ? sleepSummaryLine() : null;
   if (sb) {
@@ -8051,8 +8058,16 @@ function bedPlan(day = nextWakeDay()) {
   return { day, wake: w, n, sleep: n * c, bed, coffee: bed - SLP.coffeeH * 60 };
 }
 // Tu hora habitual de acostarte (minutos desde la medianoche; las 23:30 son -30): mediana de las noches del reloj, o las 23:30
+// Aprende de las últimas 14 noches: la hora a la que te dormiste según el reloj (menos lo que tardas en dormirte)
+// o, si esa noche no hay datos del reloj, la hora a la que se activó el modo Dormir (atajo «Me voy a dormir»)
 function usualBed() {
-  const ms = hkNights(14).map(x => onsetMin(x.r) - 1440 - Number(sunrisePrefs().latency)).sort((a, b) => a - b);
+  const lat = Number(sunrisePrefs().latency), ms = [];
+  for (let i = 0; i < 14; i++) {
+    const day = ymd(addDays(new Date(), -i)), w = hkNight(day), r = sleepOf(day);
+    if (w) ms.push(onsetMin(w) - 1440 - lat);
+    else if (r && r.bed) { const d = new Date(r.bed); if (!isNaN(d)) { const m = d.getHours() * 60 + d.getMinutes(); ms.push((m < 720 ? m + 1440 : m) - 1440); } }
+  }
+  ms.sort((a, b) => a - b);
   return ms.length >= 3 ? Math.max(-150, Math.min(60, ms[Math.floor(ms.length / 2)])) : -30;
 }
 
