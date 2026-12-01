@@ -305,6 +305,9 @@ details.gym > summary{cursor:pointer;font-family:var(--display);font-weight:800;
 .nu-dyn{display:flex;align-items:center;gap:8px;font-size:.88rem;margin-bottom:10px;cursor:pointer}
 .nu-dyn input{width:18px;height:18px;flex:none;accent-color:var(--food)}
 .eat-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.85rem}
+.nu-skip{padding:4px 2px;font-size:.84rem;color:var(--muted)}
+#nuSkip:empty{display:none}
+#nuSkip{margin-top:-4px}
 .eat-row button{padding:4px 9px;font-size:.82rem}
 .hoy-list li > .eat-row{margin-top:6px}
 .eat-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
@@ -1834,6 +1837,7 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
         <button type="button" data-k="cena">Cena</button>
       </div>
       <div class="nu-goal" id="nuGoal"></div>
+      <div id="nuSkip"></div>
       <div class="muted" id="nuDayNote" style="font-size:.82rem;margin-top:-8px"></div>
       <div class="chat" id="nuChat" aria-live="polite" hidden></div>
       <div class="nu-calc">
@@ -4404,13 +4408,80 @@ function dayDelta(day) {
   const delta = Math.max(floor - g.plan.kcal, t.kcal - sportsKcal(p) / 7);
   return { delta: Math.round(delta / 10) * 10, names: t.names };
 }
-// Objetivo de una comida en un día concreto: la diferencia va a calorías e hidratos, proteína y grasa no cambian
-function nuGoalFor(m, day) {
+// Objetivo «de siempre» de una comida en un día: su parte del día más su parte de lo del entreno
+// (la diferencia va a calorías e hidratos; proteína y grasa no cambian)
+function nuGoalPlain(m, day) {
   const base = nuGoalOf(m), { delta } = dayDelta(day);
   if (!delta || !base.kcal) return base;
   const total = MEALS.reduce((a, [x]) => a + (Number(nuGoalOf(x).kcal) || 0), 0);
   const part = delta * (base.kcal / total);
   return { ...base, kcal: Math.max(0, Math.round((base.kcal + part) / 10) * 10), carbs: base.carbs ? Math.max(0, Math.round(base.carbs + part / 4)) : base.carbs };
+}
+const NU_KEYS = ['kcal', 'protein', 'carbs', 'fat'];
+// Objetivo del día entero (lo que suman las cuatro comidas)
+function dayGoalTotals(day) {
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  MEALS.forEach(([m]) => { const g = nuGoalPlain(m, day); NU_KEYS.forEach(k => { t[k] += Number(g[k]) || 0; }); });
+  return t;
+}
+// Hasta qué hora se puede hacer cada comida: pasada esa hora, si no apuntaste nada, cuento que comiste lo normal
+const MEAL_END = { desayuno: 11 * 60, comida: 16 * 60 + 30, merienda: 19 * 60 + 30 };
+const MEAL_START = { desayuno: 6 * 60, comida: 13 * 60, merienda: 17 * 60, cena: 20 * 60 };
+const MEAL_VERB = { desayuno: 'desayunar', comida: 'comer', merienda: 'merendar', cena: 'cenar' };
+// Una comida está «cerrada» si ya la comiste (o dijiste que no), si te la saltas o si ya pasó su hora
+function mealState(day, m) {
+  const doc = S.nutri[nuKey(day, m)] || {}, p = doc.plan;
+  if (doc.skip) return { closed: true, skip: true, eaten: { kcal: 0, protein: 0, carbs: 0, fat: 0 } };
+  if (p && p.saved && p.eaten) return { closed: true, eaten: eatenTotals(p) };
+  const today = ymd(new Date()), now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  if (day < today || (day === today && MEAL_END[m] && nowMin >= MEAL_END[m]))
+    return { closed: true, assumed: true, eaten: p && p.saved ? planTotals(p.items) : { ...nuGoalOf(m) } };
+  return { closed: false };
+}
+// Objetivo de una comida contando con lo que ya llevas del día. Lo que sobra o falta de cada comida cerrada
+// (porque la saltaste, comiste más o menos, o porque el entreno añadió kcal a una comida ya pasada) pasa
+// a las comidas que quedan DESPUÉS de ella, cada una según su parte de siempre. Si no queda ninguna después
+// (por ejemplo, decides por la mañana no cenar), va a las que queden antes.
+function nuGoalFor(m, day) {
+  const plain = nuGoalPlain(m, day);
+  if (!plain.kcal) return plain;
+  const st = MEALS.map(([x], i) => ({ m: x, i, s: mealState(day, x), g: nuGoalPlain(x, day) }));
+  const me = st.find(x => x.m === m), closed = st.filter(x => x.s.closed), open = st.filter(x => !x.s.closed);
+  if (me.s.closed || !closed.length) return plain;
+  const kc = x => Number(x.g.kcal) || 0, out = { ...plain };
+  NU_KEYS.forEach(k => {
+    if (!plain[k]) return;
+    let v = Number(plain[k]) || 0;
+    closed.forEach(c => {
+      const after = open.filter(o => o.i > c.i), to = after.length ? after : open;
+      if (!to.includes(me)) return;
+      const diff = (Number(c.g[k]) || 0) - (Number(c.s.eaten[k]) || 0);
+      v += diff * kc(me) / (to.reduce((a, o) => a + kc(o), 0) || 1);
+    });
+    // Límites razonables: nunca menos de la mitad ni más del doble de lo normal
+    v = Math.min(Math.max(v, plain[k] * 0.5), plain[k] * 2);
+    out[k] = k === 'kcal' ? Math.round(v / 10) * 10 : Math.round(v);
+  });
+  out.moved = (Number(out.kcal) || 0) - (Number(plain.kcal) || 0);
+  return out;
+}
+function setSkip(day, m, on) {
+  const key = nuKey(day, m), doc = S.nutri[key] || {};
+  const { id: _i, skip: _s, ...base } = doc;
+  return nuWrite(key, on ? { ...base, skip: true } : base).then(() => {
+    renderAll();
+    if (on) toast(`Sin ${nuMealLabel(m).toLowerCase()}: lo suyo pasa a las comidas que quedan`, () => setSkip(day, m, false));
+  });
+}
+// «Hoy no voy a merendar»: solo para comidas aún por decidir y que no han pasado
+function skipControl(day, m, always) {
+  const doc = S.nutri[nuKey(day, m)] || {}, st = mealState(day, m);
+  if (doc.skip) return el('div', { class: 'eat-row' }, el('span', { class: 'state no' }, 'Te la saltas: lo suyo pasa a las demás comidas'),
+    el('button', { type: 'button', class: 'ghost', onclick: () => setSkip(day, m, false) }, 'Deshacer'));
+  if (st.closed || (doc.plan && doc.plan.saved)) return null;
+  const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+  if (!always && !(day === ymd(now) && nowMin >= (MEAL_START[m] || 0))) return null;
+  return el('div', { class: 'eat-row' }, el('button', { type: 'button', class: 'ghost nu-skip', onclick: () => setSkip(day, m, true) }, `Hoy no voy a ${MEAL_VERB[m] || 'comer'}`));
 }
 function dayNote(day) {
   const { delta, names } = dayDelta(day);
@@ -4733,16 +4804,17 @@ function renderNu(scroll) {
   $('#nuDay').textContent = day === ymd(new Date()) ? 'Hoy, ' + longDate(day).toLowerCase() : longDate(day);
   $('#nuMeals').querySelectorAll('button').forEach(b => {
     const p = (S.nutri[nuKey(day, b.dataset.k)] || {}).plan;
-    b.textContent = nuMealLabel(b.dataset.k) + (p && p.saved ? ' ✓' : '');
+    b.textContent = nuMealLabel(b.dataset.k) + (p && p.saved ? ' ✓' : (S.nutri[nuKey(day, b.dataset.k)] || {}).skip ? ' –' : '');
     b.setAttribute('aria-pressed', String(b.dataset.k === meal));
   });
 
   // Resumen del día: lo guardado en el menú frente al objetivo
   const total = { kcal: 0, protein: 0, carbs: 0, fat: 0 }, goal = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
   MEALS.forEach(([m]) => {
-    const p = (S.nutri[nuKey(day, m)] || {}).plan, g = nuGoalFor(m, day), t = p && p.saved ? planTotals(p.items) : null;
-    Object.keys(total).forEach(k => { if (t) total[k] += t[k]; goal[k] += Number(g[k]) || 0; });
+    const p = (S.nutri[nuKey(day, m)] || {}).plan, t = p && p.saved ? planTotals(p.items) : null;
+    Object.keys(total).forEach(k => { if (t) total[k] += t[k]; });
   });
+  Object.assign(goal, dayGoalTotals(day));
   const bar = (label, val, max, unit) => el('div', { class: 'nu-line' },
     el('div', { class: 'nu-lbl' }, el('span', {}, label), el('span', { class: 'num' }, max ? `${nuFmt(val)} de ${nuFmt(max)} ${unit}` : `${nuFmt(val)} ${unit}`)),
     max ? el('div', { class: 'nu-bar' }, el('i', { style: `width:${Math.min(100, val / max * 100)}%` })) : null);
@@ -4753,7 +4825,9 @@ function renderNu(scroll) {
   $('#goalDyn').checked = nuGoals().dynamic !== false;
   renderFavs();
 
-  $('#nuGoal').textContent = goalText(meal) ? `Objetivo: ${goalText(meal)}` : 'Sin objetivo para esta comida: responde a las preguntas de "Mis objetivos".';
+  const gm = nuGoalFor(meal, day), moved = Math.round(gm.moved || 0);
+  $('#nuGoal').textContent = goalText(meal, day) ? `Objetivo: ${goalText(meal, day)}` + (Math.abs(moved) >= 10 ? `. Ajustado a lo que llevas hoy: ${moved > 0 ? '+' : '−'}${nuFmt(Math.abs(moved))} kcal.` : '') : 'Sin objetivo para esta comida: responde a las preguntas de "Mis objetivos".';
+  $('#nuSkip').replaceChildren(...[skipControl(day, meal, true)].filter(Boolean));
 
   const chat = $('#nuChat');
   const has = !!(doc.plan && doc.plan.items && doc.plan.items.length);
@@ -5468,14 +5542,15 @@ function renderHoy() {
   const total = { kcal: 0, protein: 0, carbs: 0, fat: 0 }, goal = { kcal: 0, protein: 0, carbs: 0, fat: 0 }, eaten = { kcal: 0, any: false };
   $('#hoyMeals').replaceChildren(...MEALS.map(([m, label]) => {
     const key = nuKey(today, m), p = (S.nutri[key] || {}).plan, g = nuGoalFor(m, today), t = p && p.saved ? planTotals(p.items) : null, ate = eatenTotals(p);
+    const skip = !!(S.nutri[key] || {}).skip;
     if (ate) { eaten.kcal += ate.kcal; eaten.any = true; }
     if (t) ['kcal', 'protein', 'carbs', 'fat'].forEach(k => { total[k] += t[k]; });
-    ['kcal', 'protein', 'carbs', 'fat'].forEach(k => { goal[k] += Number(g[k]) || 0; });
     return el('li', {}, el('button', { type: 'button', class: 'hoy-meal', onclick: () => { S.nuDay = today; S.nuMeal = m; showTab('menus'); renderNu(true); } },
       el('b', {}, label),
-      el('span', { class: 'x muted' }, t ? p.items.map(i => i.food).join(', ') : 'Sin decidir'),
-      el('span', { class: 'num' }, t ? `${nuFmt(t.kcal)} kcal${g.kcal ? ` de ${nuFmt(g.kcal)}` : ''}` : g.kcal ? `${nuFmt(g.kcal)} kcal` : '')), eatControls(key));
+      el('span', { class: 'x muted' }, t ? p.items.map(i => i.food).join(', ') : skip ? 'Hoy no' : 'Sin decidir'),
+      el('span', { class: 'num' }, skip ? '' : t ? `${nuFmt(t.kcal)} kcal${g.kcal ? ` de ${nuFmt(g.kcal)}` : ''}` : g.kcal ? `${nuFmt(g.kcal)} kcal` : '')), eatControls(key) || skipControl(today, m));
   }));
+  Object.assign(goal, dayGoalTotals(today));
   $('#hoyMacros').hidden = !goal.kcal && !total.kcal;
   $('#hoyMacros').replaceChildren(...[['kcal', 'kcal'], ['protein', 'g prot.'], ['carbs', 'g carb.'], ['fat', 'g grasa']].map(([k, u]) =>
     el('div', {}, el('b', {}, nuFmt(total[k])), goal[k] ? el('span', {}, `de ${nuFmt(goal[k])}`) : null, el('span', {}, u), goal[k] ? meter(total[k] / goal[k]) : null)));
@@ -6597,7 +6672,7 @@ function weekStats(mon, days, nowLimit) {
   let meals = 0, full = 0, kcal = 0, goal = 0;
   keys.forEach(k => {
     let n = 0, kc = 0, g = 0;
-    MEALS.forEach(([m]) => { const p = (S.nutri[nuKey(k, m)] || {}).plan; g += Number(nuGoalFor(m, k).kcal) || 0; if (p && p.saved) { n++; kc += planTotals(p.items).kcal; } });
+    g = dayGoalTotals(k).kcal; MEALS.forEach(([m]) => { const p = (S.nutri[nuKey(k, m)] || {}).plan; if (p && p.saved) { n++; kc += planTotals(p.items).kcal; } });
     meals += n;
     if (n === MEALS.length) { full++; kcal += kc; goal += g; }
   });
