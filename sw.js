@@ -1,7 +1,7 @@
 // Mi Agenda: guarda la app en el móvil para que se abra al momento y sin conexión.
 // Los datos no pasan por aquí: Firebase los guarda por su cuenta.
 // Al cambiar algo de la app, sube el número de VERSION para que los móviles cojan la nueva.
-const VERSION = 'v4';
+const VERSION = 'v6';
 const CACHE = 'mi-agenda-' + VERSION;
 const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 
@@ -30,7 +30,8 @@ self.addEventListener('fetch', e => {
 
   // La página y la configuración: primero la versión nueva; sin conexión, la guardada
   if (req.mode === 'navigate' || (url.origin === self.location.origin && /\/(index\.html|firebase-config\.js)?$/.test(url.pathname))) {
-    e.respondWith(fetch(req)
+    // «no-cache»: pregunta siempre a GitHub si hay versión nueva (si no, el móvil podía usar la vieja 10 minutos más)
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? 'index.html' : req, copy)); } return res; })
       .catch(() => caches.match(req.mode === 'navigate' ? 'index.html' : req, { ignoreSearch: true })));
     return;

@@ -1047,6 +1047,32 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .sl-rpe button{min-height:40px;padding:0;justify-content:center;font-variant-numeric:tabular-nums;touch-action:manipulation}
 .sl-rpe button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .sl-tips{margin:0;padding-left:18px;display:grid;gap:8px;font-size:.9rem;line-height:1.45}
+.sl-moon{gap:12px}
+.sl-moon-top{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;align-items:center}
+.sl-moon-name{display:block;font-family:var(--display);font-stretch:80%;font-weight:700;font-size:1.65rem;line-height:1.05;margin:2px 0 6px}
+.sl-moonsvg{display:block;flex:none}
+.sl-moon-dark{fill:#1B2547}
+.sl-moon-none{fill:none;stroke:#3A4780;stroke-width:1.5;stroke-dasharray:3 5}
+.sl-moon-lit{fill:#F3E9C8}.sl-moon-lit2{fill:#D9CFAE}.sl-moon-lit3{fill:#9E9478}
+.sl-crater{fill:#000;opacity:.08}
+.sl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.sl-tiles>div{background:#18234A;border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.sl-tiles span{font-size:.8rem;color:var(--n-dim)}
+.sl-tiles b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.sl-tiles b.ok{color:#7FE0B5}.sl-tiles b.mid{color:#FFC46B}.sl-tiles b.low{color:#FF9A9A}
+.sl-row2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sl-moons{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 2px;justify-items:center}
+.sl-moons button{background:none;border:0;padding:4px 0;min-height:44px;display:grid;justify-items:center;gap:3px;color:#7F8AC4;font:inherit;font-size:.75rem;cursor:pointer;border-radius:10px}
+.sl-moons button.on span{color:var(--n-ink);font-weight:700}
+.sl-moons button:focus-visible{outline:2px solid #FFC46B;outline-offset:1px}
+.sl-hr{display:block;height:1px;background:var(--n-line)}
+.sl-debtn{font-size:1.2rem;color:#FFC46B;font-variant-numeric:tabular-nums}.sl-debtn.ok{color:#7FE0B5}
+.sl-streak{margin:0;font-size:.88rem;line-height:1.45;color:var(--n-dim)}.sl-streak.hot{color:#7FE0B5}
+.sl-tonight{background:#F3E9C8;color:#26215C;border-radius:18px;padding:16px;margin-bottom:12px;display:grid;gap:4px}
+.sl-t-small{margin:0;font-size:.88rem;color:#4A4290;line-height:1.4}
+.sl-t-big{font-family:var(--display);font-stretch:80%;font-size:1.75rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sl-t-foot{margin:6px 0 0;font-size:.78rem;color:#655FA0}
+@media (max-width:370px){.sl-moon-top{grid-template-columns:100px minmax(0,1fr);gap:12px}.sl-moon-top .sl-moonsvg{width:100px;height:100px}}
 .fx-sleep{margin-top:-4px}
 .rpe-title{margin:0;font-size:1.5rem}
 .ds-fold[open] summary{margin-bottom:4px}
@@ -6794,23 +6820,6 @@ function renderDespertar() {
   const when = day === ymd(now) ? 'hoy' : `mañana, ${dayName(day)}`;
   const B = t => el('b', {}, t);
 
-  // 1. Lo principal: a qué hora suena
-  let hero;
-  if (rec && rec.alarm) {
-    hero = el('div', { class: 'ds-hero' }, el('span', { class: 'label' }, `Alarma puesta para ${when}`), el('b', { class: 'ds-time num' }, rec.alarm),
-      el('div', { class: 'muted' }, `Te acostaste a las ${bedText(rec.bed)}. ¡Buenas noches!`));
-  } else if (L.off) {
-    hero = el('div', { class: 'ds-hero' }, el('span', { class: 'label' }, `Alarma para ${when}`), el('b', { class: 'ds-time' }, 'No suena'),
-      el('div', { class: 'muted' }, L.chosenOff ? 'Lo has elegido tú. Puedes volver a activarla abajo.' : 'No tienes nada con hora. Si quieres, elige abajo una hora para los días libres.'));
-  } else {
-    const a = alarmFor(day, night ? slot.bed : -30, L);
-    hero = el('div', { class: 'ds-hero' },
-      el('span', { class: 'label' }, night ? `Si te acuestas ahora (${dayMin(slot.m)})` : `Si te acuestas a las 23:30`),
-      el('b', { class: 'ds-time num' }, dayMin(a.wake)),
-      el('div', { class: 'ds-why' }, a.manual ? 'Hora elegida por ti' : a.n ? `${a.n} ciclos de sueño completos · ${durText(a.sleep)}` : `No da para ciclos completos: te despierto a tu hora límite`),
-      el('div', { class: 'muted' }, 'La alarma se pone sola en el iPhone cuando se activa el modo Dormir.'));
-  }
-
   // 2. Mañana: lo primero, la hora límite y los cambios para ese día
   const wakeIn = el('input', { type: 'time', value: L.fixed != null ? dayMin(L.fixed) : '', 'aria-label': 'Hora fija para ese día',
     onchange: e => { if (e.target.value) setNight(day, { wake: e.target.value }); } });
@@ -6831,7 +6840,8 @@ function renderDespertar() {
 
   // 3. La noche del reloj, recuperación, esfuerzo, esta noche y la semana
   const hkDay = [0, 1].map(i => ymd(addDays(now, -i))).find(d => hkNight(d));
-  const sleepCards = [hkDay ? sleepNightCard(hkDay) : watchStatusCard(), recoveryCard(), effortCard(), tonightCard(), weekCard()].filter(Boolean);
+  // 1. La luna (tu energía), anoche, esta noche, tus 14 noches, esfuerzo, recuperación y la semana
+  const sleepCards = [moonHero(), hkDay ? sleepNightCard(hkDay) : null, tonightCard(), moonsCard(), effortCard(), recoveryCard(), weekCard()].filter(Boolean);
   // 4. Las últimas noches (solo hasta que el reloj mande las suyas)
   const nights = Object.keys(S.sleep || {}).filter(d => realNight(S.sleep[d]) && S.sleep[d].bed).sort().reverse().slice(0, 7);
   const history = hkNights(14).length ? null : el('section', { class: 'panel ds-sec' }, el('header', {}, el('h2', {}, 'Últimas noches')),
@@ -6912,7 +6922,7 @@ function renderDespertar() {
         el('li', {}, 'Para que vaya solo: ', B('Automatización'), ' › ', B('+'), ' › ', B('Enfoque'), ' › ', B('Dormir'), ' (o Reposo) › ', B('Al activarse'), ' › ', B('Ejecutar inmediatamente'), ' › «Me voy a dormir».')));
   }
 
-  box.replaceChildren(...[hero, ...sleepCards, morning, history, settings, bulb, setup, hk ? nightShortcutGuide(hk) : null].filter(Boolean));
+  box.replaceChildren(...[...sleepCards, morning, history, settings, bulb, setup, hk ? nightShortcutGuide(hk) : null].filter(Boolean));
 }
 setInterval(() => { if (S.tab === 'despertar') renderDespertar(); renderFxAlarm(); }, 60000);
 $('#fxAlarm').addEventListener('click', () => { showTab('despertar'); window.scrollTo(0, 0); });
@@ -7589,9 +7599,18 @@ function bedPlan(day = nextWakeDay()) {
   const L = wakeLimit(day);
   if (L.off) return null;
   const sl = sunrisePrefs(), c = cycleLen(), wake = L.fixed != null ? L.fixed : L.latest;
-  const n = Math.max(Number(sl.minCycles), Math.min(Number(sl.maxCycles), Math.ceil(sleepNeed() / c)));
-  const bed = wake - n * c - Number(sl.latency);
-  return { day, wake, n, sleep: n * c, bed, coffee: bed - SLP.coffeeH * 60 };
+  let n = Math.max(Number(sl.minCycles), Math.min(Number(sl.maxCycles), Math.round(sleepNeed() / c))), w = wake;
+  // Si lo primero es por la tarde, no tiene sentido acostarse de madrugada: se usa tu hora habitual
+  if (w - n * c - Number(sl.latency) > 60) w = usualBed() + Number(sl.latency) + n * c;
+  // Y si saldría antes de las 21:30, un ciclo menos (sin bajar del mínimo)
+  while (n > Number(sl.minCycles) && w - n * c - Number(sl.latency) < -150) n--;
+  const bed = w - n * c - Number(sl.latency);
+  return { day, wake: w, n, sleep: n * c, bed, coffee: bed - SLP.coffeeH * 60 };
+}
+// Tu hora habitual de acostarte (minutos desde la medianoche; las 23:30 son -30): mediana de las noches del reloj, o las 23:30
+function usualBed() {
+  const ms = hkNights(14).map(x => onsetMin(x.r) - 1440 - Number(sunrisePrefs().latency)).sort((a, b) => a - b);
+  return ms.length >= 3 ? Math.max(-150, Math.min(60, ms[Math.floor(ms.length / 2)])) : -30;
 }
 
 /* ---------- dibujo ---------- */
@@ -7747,23 +7766,6 @@ function effortCard() {
   }
   else if (M.firstKnown >= 21) box.append(el('div', { class: 'sl-sub' }, el('span', { class: 'muted' }, 'Esta semana frente a tu mes'),
     el('p', { class: 'muted', style: 'margin:0' }, 'Lo comparo cuando lleves unas semanas apuntando los entrenos; antes saldría un número engañoso.')));
-  // Deuda de sueño
-  const D = sleepDebt();
-  const debtBox = el('div', { class: 'sl-sub' }, el('div', { class: 'sl-row' }, el('span', { class: 'muted' }, `Deuda de sueño · ${SLP.debtNights} noches`), el('span', { class: 'muted' }, `necesitas ${durText(sleepNeed())}`)));
-  if (D.debt == null) debtBox.append(el('p', { class: 'muted', style: 'margin:0' }, `Faltan noches para calcularla: ${D.n} de ${SLP.debtMinNights}.`));
-  else {
-    debtBox.append(el('div', { class: 'sl-num' }, el('b', { class: 'num' }, D.debt < 15 ? 'Sin deuda' : hShort(D.debt)), D.debt >= 15 ? el('span', { class: 'muted' }, ' por recuperar') : null));
-    const G0 = 28, bw = (340 - G0) / SLP.debtNights, base = 40, u = 20, gsv = svg('svg', { viewBox: '0 0 340 92', class: 'sl-debt', role: 'img', 'aria-label': 'Horas de más o de menos cada noche frente a lo que necesitas' });
-    gsv.append(svg('line', { x1: G0, x2: 340, y1: base, y2: base, class: 'sl-axis' }), svg('text', { x: 0, y: base + 4, class: 'sl-tick2' }, durText(sleepNeed())));
-    D.rows.forEach(r => {
-      const v = -r.d / 60, hgt = Math.min(36, Math.abs(v) * u), x = G0 + (SLP.debtNights - 1 - r.i) * bw;
-      gsv.append(svg('rect', { x: x + 3, y: v > 0 ? base - hgt : base + 1, width: bw - 6, height: Math.max(hgt, 2), rx: 3, class: v > 0 ? 'plus' : 'minus' },
-        svg('title', {}, `${dayName(r.day)}: ${hShort(r.slept)} (${v >= 0 ? '+' : '−'}${durText(Math.abs(r.d))})`)));
-    });
-    gsv.append(svg('text', { x: G0, y: 90, class: 'sl-tick2' }, 'hace 2 semanas'), svg('text', { x: 340, y: 90, 'text-anchor': 'end', class: 'sl-tick2' }, 'anoche'));
-    debtBox.append(gsv, el('p', { class: 'muted', style: 'margin:0' }, D.nights ? `Plan: acuéstate ${D.extra} min antes durante ${D.nights} ${D.nights === 1 ? 'noche' : 'noches'}. Dormir mucho el fin de semana no la recupera del todo.` : 'Vas al día con el sueño.'));
-  }
-  box.append(debtBox);
   return box;
 }
 
@@ -7796,15 +7798,119 @@ function weekCard() {
     g, el('p', { class: 'muted', style: 'margin:0' }, lines));
 }
 
-// Consejo para esta noche: hora de acostarse por ciclos, café y siesta
+/* --- la luna: la energía de hoy, tus 14 noches y la racha --- */
+// Fase de la luna iluminada en la fracción f (0 = nueva, 1 = llena), con la luz entrando por la derecha
+function moonPath(cx, cy, r, f) {
+  f = Math.max(0, Math.min(1, f));
+  if (f >= 0.995) return `M${cx - r},${cy}a${r},${r} 0 1,0 ${2 * r},0a${r},${r} 0 1,0 ${-2 * r},0Z`;
+  const rx = Math.abs(1 - 2 * f) * r;
+  return `M${cx},${cy - r}A${r},${r} 0 0 1 ${cx},${cy + r}A${rx},${r} 0 0 ${f > 0.5 ? 1 : 0} ${cx},${cy - r}Z`;
+}
+function moonSvg(f, size, label, big) {
+  const r = size / 2 - (big ? 3 : 2), c = size / 2;
+  const g = svg('svg', label ? { viewBox: `0 0 ${size} ${size}`, width: size, height: size, class: 'sl-moonsvg', role: 'img', 'aria-label': label }
+    : { viewBox: `0 0 ${size} ${size}`, width: size, height: size, class: 'sl-moonsvg', 'aria-hidden': 'true' });
+  g.append(svg('circle', { cx: c, cy: c, r, class: f == null ? 'sl-moon-none' : 'sl-moon-dark' }));
+  if (f != null && f > 0.005) {
+    g.append(svg('path', { d: moonPath(c, c, r, f), class: f >= 0.9 ? 'sl-moon-lit' : f >= 0.7 ? 'sl-moon-lit2' : 'sl-moon-lit3' }));
+    // Cráteres solo en la luna grande, y solo en la parte iluminada
+    if (big) [[0.66, 0.36, 0.09], [0.56, 0.66, 0.13], [0.79, 0.6, 0.05]].forEach(([x, y, k]) => {
+      if (x > 1 - f + 0.08) g.append(svg('circle', { cx: x * size, cy: y * size, r: k * size, class: 'sl-crater' }));
+    });
+  }
+  return g;
+}
+// Lo que dice la luna: anoche y la recuperación, juntos
+function energyToday() {
+  const day = ymd(new Date()), r = hkNight(day);
+  if (!r) return null;
+  const need = sleepNeed(), slept = sleptOf(r, day), s = Math.min(1, slept / need), rc = recovery(day);
+  const rcOk = rc && rc.score != null && rc.nBase >= SLP.recMin;
+  const f = rcOk ? 0.5 * s + 0.5 * rc.score / 100 : s;
+  const name = f >= 0.9 ? 'Luna llena' : f >= 0.7 ? 'Casi llena' : f >= 0.45 ? 'Media luna' : f >= 0.2 ? 'Menguante' : 'Casi nueva';
+  const band = rcOk ? recBand(rc.score) : null, nC = cycOf(r.hk).length;
+  const what = f >= 0.8 ? 'Buen día para entrenar fuerte o para lo que más te cueste.' : f >= 0.55 ? 'Día normal: entrena, pero sin buscar récords.' : 'Hoy ve suave: deja lo difícil para otro día y acuéstate pronto.';
+  const why = [`Dormiste ${hShort(slept)}${nC ? `, ${nC} ${nC === 1 ? 'ciclo' : 'ciclos'}` : ''}`, band ? `y estás ${band.t.toLowerCase()}` : null].filter(Boolean).join(' ') + '.';
+  return { f, name, why, what, slept, nC, band, rc, rcOk, r };
+}
+// Por qué no hay noche de hoy: lo que mandó el reloj la última vez
+function watchReason() {
+  const L = (S.priv || {}).hkLast;
+  if (!L) return { lead: 'Esperando tu primera noche', note: 'Ejecuta el atajo «Mi Agenda Noche» por la mañana, o ponle una automatización a las 9:00. Mañana esta luna se llenará con tu noche.' };
+  const when = new Date(L.at), ago = ymd(when) === ymd(new Date()) ? `hoy a las ${hm(L.at)}` : `el ${dayName(ymd(when))} a las ${hm(L.at)}`;
+  const note = !L.n ? 'El atajo no mandó ninguna fase del sueño. Revisa que la búsqueda sea del tipo «Análisis del sueño» y de los últimos 1 días.'
+    : L.stages < L.n ? `De ${L.n} fases, entendí ${L.stages}. Llegó esto: «${L.ex}».`
+    : L.dates < L.n ? `No entendí las horas de las fases (llegó «${L.ex}»). En FASEINI y FASEFIN, toca la variable y pon Formato de fecha › ISO 8601.`
+    : L.res === 'siesta' ? 'Solo encontré siestas: la noche no estaba en las últimas 24 h. Ejecuta el atajo por la mañana, después de despertarte.'
+    : L.res === 'nada' ? 'Llegaron datos, pero no había 2 horas seguidas de sueño.'
+    : 'La última noche que llegó es de hace más de un día. Ejecuta el atajo esta mañana.';
+  return { lead: 'Sin datos de anoche', note: `Último envío del reloj: ${ago}. ${note}` };
+}
+function moonHero() {
+  const E = energyToday(), box = el('section', { class: 'sl-night sl-moon' });
+  if (!E) {
+    const W = watchReason();
+    box.append(el('div', { class: 'sl-moon-top' }, moonSvg(null, 132, 'Luna vacía: aún no hay datos de anoche', true),
+      el('div', {}, el('span', { class: 'sl-k' }, 'Tu energía de hoy'), el('b', { class: 'sl-moon-name' }, W.lead), el('p', { class: 'sl-note' }, W.note))));
+    return box;
+  }
+  const tiles = [['Dormido', hShort(E.slept)], E.nC ? ['Ciclos', String(E.nC)] : null,
+    ['Recuperación', E.band ? { ok: 'Alta', mid: 'Media', low: 'Baja' }[E.band.c] : E.rc && E.rc.nBase != null ? `${E.rc.nBase || 0}/${SLP.recMin} noches` : '—', E.band ? E.band.c : null]].filter(Boolean);
+  box.append(el('div', { class: 'sl-moon-top' }, moonSvg(E.f, 132, `${E.name}: energía al ${Math.round(E.f * 100)} %`, true),
+      el('div', {}, el('span', { class: 'sl-k' }, 'Tu energía de hoy'), el('b', { class: 'sl-moon-name' }, E.name), el('p', { class: 'sl-note' }, `${E.why} ${E.what}`))),
+    el('div', { class: 'sl-tiles' }, tiles.map(([k, v, c]) => el('div', {}, el('span', {}, k), el('b', { class: c ? `num ${c}` : 'num' }, v)))));
+  return box;
+}
+// Hora de dormirse en minutos (las de la madrugada, después de las 24:00), para comparar noches
+const onsetMin = r => { const d = new Date(r.hk.t0), m = d.getHours() * 60 + d.getMinutes(); return m < 720 ? m + 1440 : m; };
+// Racha: noches seguidas durmiéndote a menos de 30 min de tu hora habitual
+function sleepStreak() {
+  const list = hkNights(14);
+  if (list.length < 4) return null;
+  const ms = list.map(x => onsetMin(x.r)).sort((a, b) => a - b), med = ms[Math.floor(ms.length / 2)];
+  const ok = i => { const r = hkNight(ymd(addDays(new Date(), -i))); return r ? Math.abs(onsetMin(r) - med) <= 30 : false; };
+  let cur = 0, best = 0, run = 0;
+  for (let i = hkNight(ymd(new Date())) ? 0 : 1; i < 14 && ok(i); i++) cur++;
+  for (let i = 0; i < 14; i++) { if (ok(i)) { run++; best = Math.max(best, run); } else run = 0; }
+  return { cur, best, med };
+}
+function moonsCard() {
+  const need = sleepNeed(), pick = el('span', { class: 'sl-k', 'aria-live': 'polite' }, 'Toca una luna'), row = el('div', { class: 'sl-moons' });
+  for (let i = 13; i >= 0; i--) {
+    const day = ymd(addDays(new Date(), -i)), r = hkNight(day), slept = r ? sleptOf(r, day) : null, f = r ? Math.min(1, slept / need) : null;
+    const nC = r ? cycOf(r.hk).length : 0, lbl = `${dayName(day)}: ${r ? `${hShort(slept)}${nC ? `, ${nC} ciclos` : ''}` : 'sin datos'}`;
+    row.append(el('button', { type: 'button', class: i === 0 ? 'on' : null, 'aria-label': lbl, onclick: () => { pick.textContent = lbl.replace(/^./, c => c.toUpperCase()); } },
+      moonSvg(f, 30, ''), el('span', {}, 'LMXJVSD'[(parse(day).getDay() + 6) % 7])));
+  }
+  const D = sleepDebt(), st = sleepStreak();
+  const box = el('section', { class: 'sl-night' }, el('div', { class: 'sl-row2' }, el('b', {}, 'Tus 14 noches'), pick), row, el('i', { class: 'sl-hr' }));
+  if (D.debt == null) box.append(el('div', { class: 'sl-row2' }, el('span', {}, 'Deuda de sueño'), el('span', { class: 'sl-k' }, `en ${SLP.debtMinNights - D.n} ${SLP.debtMinNights - D.n === 1 ? 'noche' : 'noches'} más`)));
+  else box.append(el('div', { class: 'sl-row2' }, el('span', {}, 'Deuda de sueño'), el('b', { class: `sl-debtn${D.debt < 15 ? ' ok' : ''}` }, D.debt < 15 ? 'Al día' : hShort(D.debt))),
+    el('p', { class: 'sl-note' }, D.nights ? `Acuéstate ${D.extra} min antes durante ${D.nights} ${D.nights === 1 ? 'noche' : 'noches'} y la saldas.` : `Vas al día con tus ${durText(need)}. Sigue así.`));
+  if (st) box.append(el('p', { class: `sl-streak${st.cur >= 3 ? ' hot' : ''}` }, st.cur >= 2
+    ? `${st.cur} noches seguidas durmiéndote a tu hora (hacia las ${dayMin(st.med - 1440)}).${st.cur >= st.best && st.cur >= 3 ? ' Tu mejor racha.' : ` Tu récord: ${st.best}.`}`
+    : `Tu hora habitual de dormirte: las ${dayMin(st.med - 1440)}. Acércate a ella esta noche para empezar una racha.`));
+  return box;
+}
+// Esta noche: a qué hora acostarte y cuándo sonará la alarma
 function tonightCard() {
-  const P = bedPlan(), D = sleepDebt(), last = hkNight(ymd(new Date()));
-  if (!P) return null;
-  const tips = [el('li', {}, `Para dormir ${P.n} ciclos (${durText(P.sleep)}) y despertarte a las ${dayMin(P.wake)}, acuéstate hacia las `, el('b', {}, dayMin(P.bed)), '.')];
-  if (new Date().getHours() < 20) tips.push(el('li', {}, 'Último café antes de las ', el('b', {}, dayMin(P.coffee)), ' (9 h antes de acostarte; un pre-entreno, 13 h).'));
-  const tired = (D.debt || 0) >= 120 || (last && last.hk.asleep < 360);
-  if (tired && new Date().getHours() < 15) tips.push(el('li', {}, 'Si puedes, una siesta de ', el('b', {}, '20 min'), ' antes de las 15:30. Más larga te dejaría espeso y te quitaría sueño por la noche.'));
-  return el('section', { class: 'panel ds-sec sl-card' }, el('header', {}, el('h2', {}, 'Para esta noche')), el('ul', { class: 'sl-tips' }, tips));
+  const now = new Date(), day = nextWakeDay(now), L = wakeLimit(day), rec = sleepOf(day), slot = bedSlot(now), P = bedPlan(day);
+  const box = el('section', { class: 'sl-tonight' }), small = t => el('p', { class: 'sl-t-small' }, t);
+  const lateNow = (slot.m >= 18 * 60 || slot.m < 5 * 60) && P && slot.bed > P.bed + 20;
+  if (rec && rec.alarm) box.append(small(`Te acostaste a las ${bedText(rec.bed)}`), el('b', { class: 'sl-t-big' }, `Alarma a las ${rec.alarm}`), small('Buenas noches.'));
+  else if (L.off) box.append(small(L.chosenOff ? 'Has quitado la alarma de ese día' : 'Mañana no tienes nada con hora'), el('b', { class: 'sl-t-big' }, 'Sin alarma'),
+    small(`Para no desajustarte, acuéstate hacia las ${dayMin(usualBed())}.`));
+  else if (P) {
+    const bed = lateNow ? slot.bed : P.bed, a = alarmFor(day, bed, L), left = bed - slot.bed;
+    box.append(small(lateNow ? `Ya es tarde: si te acuestas ahora (${dayMin(slot.m)})` : a.manual ? `Para levantarte a las ${dayMin(a.wake)}` : a.n ? `Para despertarte a las ${dayMin(a.wake)} con ${a.n} ciclos` : `Para despertarte a las ${dayMin(a.wake)}`),
+      el('b', { class: 'sl-t-big' }, lateNow ? `Alarma a las ${dayMin(a.wake)}` : `Acuéstate a las ${dayMin(bed)}`),
+      ...(!lateNow && left > 0 && left <= 12 * 60 ? [small(`Faltan ${durText(left)}.`)] : []));
+    if (now.getHours() < 20 && !lateNow) box.append(small(`Último café: ${dayMin(P.coffee)}. Un pre-entreno, antes de las ${dayMin(P.bed - 13 * 60)}.`));
+  }
+  const D = sleepDebt(), last = hkNight(ymd(now));
+  if (((D.debt || 0) >= 120 || (last && last.hk.asleep < 360)) && now.getHours() < 15) box.append(small('Si puedes, una siesta de 20 min antes de las 15:30.'));
+  box.append(el('p', { class: 'sl-t-foot' }, 'La alarma se pone sola en el iPhone cuando se activa el modo Dormir.'));
+  return box;
 }
 
 function sleepSummaryLine() {
@@ -7815,25 +7921,6 @@ function sleepSummaryLine() {
 }
 
 /* --- guía del atajo «Mi Agenda Noche» --- */
-// Sin noche del reloj: qué ha llegado la última vez, para saber si falla el atajo o los datos
-function watchStatusCard() {
-  const L = (S.priv || {}).hkLast, box = el('section', { class: 'sl-night' });
-  box.append(el('span', { class: 'sl-k' }, 'Tu noche'));
-  if (!L) {
-    box.append(el('p', { class: 'sl-lead' }, 'Todavía no ha llegado ninguna noche del reloj.'),
-      el('p', { class: 'sl-note' }, 'Ejecuta el atajo «Mi Agenda Noche» por la mañana (o ponle una automatización a las 9:00) y abre la app: aquí verás tus fases y tus ciclos.'));
-    return box;
-  }
-  const when = new Date(L.at), ago = ymd(when) === ymd(new Date()) ? `hoy a las ${hm(L.at)}` : `el ${dayName(ymd(when))} a las ${hm(L.at)}`;
-  const why = !L.n ? 'El atajo no mandó ninguna fase del sueño. Revisa que la búsqueda sea del tipo «Análisis del sueño» y de los últimos 1 días.'
-    : L.stages < L.n ? `De ${L.n} fases, entendí ${L.stages}. Ejemplo de lo que llegó: «${L.ex}».`
-    : L.dates < L.n ? `No entendí las horas de las fases (llegó «${L.ex}»). En FASEINI y FASEFIN, toca la variable y pon Formato de fecha › ISO 8601.`
-    : L.res === 'siesta' ? 'Solo encontré siestas: la noche no estaba en las últimas 24 h. Ejecuta el atajo por la mañana, después de despertarte.'
-    : L.res === 'nada' ? 'Llegaron datos pero no había 2 horas seguidas de sueño.'
-    : 'La noche llegó bien. Si no la ves, es de hace más de un día.';
-  box.append(el('p', { class: 'sl-lead' }, `Último envío del reloj: ${ago}.`), el('p', { class: 'sl-note' }, why));
-  return box;
-}
 function nightShortcutGuide(hk) {
   const cfg = window.FIREBASE_CONFIG || {}, B = t => el('b', {}, t);
   const url = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${authUser ? authUser.uid : ''}/inbox?key=${cfg.apiKey}`;
