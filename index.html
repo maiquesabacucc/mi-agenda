@@ -1245,6 +1245,77 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
   background:var(--surface);color:var(--ink);border-color:transparent}
 #v-despertar .panel > header h2,#v-despertar .panel h2{color:var(--ink)}
 .ds-warn{margin:6px 0 0;width:100%;font-size:.85rem;color:var(--warn)}
+
+/* ===== Estructura nueva: barra de 5, áreas y Hoy según la hora ===== */
+:root{--c-agenda:#2E49D8;--c-estudios:#0E7C96;--c-progreso:#2E49D8;--c-yo:#2E49D8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-agenda:#8EA2FF;--c-estudios:#4CC3E0;--c-progreso:#8EA2FF;--c-yo:#8EA2FF}}
+:root[data-theme="dark"]{--c-agenda:#8EA2FF;--c-estudios:#4CC3E0;--c-progreso:#8EA2FF;--c-yo:#8EA2FF}
+#v-estudios{--sec:var(--c-estudios)}#v-progreso{--sec:var(--c-progreso)}#v-yo{--sec:var(--c-yo)}
+.tabs button[data-tab="progreso"][aria-selected="true"],.tabs button[data-tab="yo"][aria-selected="true"]{color:var(--c-hoy)}
+.fx-fab{display:none!important}
+.tabs .tab-add{flex:none;align-self:center;width:52px;height:52px;min-height:0;margin:-6px 4px 0;padding:0;border-radius:50%;border:0;background:#F3E9C8;color:#0E1630;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tabs .tab-add svg{width:26px;height:26px}
+.tabs .tab-add:active{transform:scale(.95)}
+.pg-back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:2px 0;margin:0 0 2px -4px;min-height:0;color:var(--accent);font-weight:700;font-size:.95rem}
+.pg-back svg{width:20px;height:20px}
+.pg-back[hidden]{display:none}
+.hoy-areas{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -16px 4px;padding:0 16px 4px;scroll-snap-type:x proximity;scroll-padding-inline:16px}
+.hoy-areas::-webkit-scrollbar{display:none}
+.hoy-areas.wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));overflow:visible;margin:0;padding:0}
+.area-card{flex:none;width:124px;min-height:96px;display:grid;align-content:start;justify-items:start;gap:4px;padding:12px;border:0;border-radius:16px;text-align:left;scroll-snap-align:start;
+  background:color-mix(in srgb,var(--ac) 20%,var(--surface0));color:var(--ink)}
+.hoy-areas.wrap .area-card{width:auto}
+.area-card .ui-ico{color:var(--ac);width:20px;height:20px}
+.area-card b{font-size:.95rem}
+.area-card span{font-size:.78rem;line-height:1.3;color:color-mix(in srgb,var(--ac) 45%,var(--ink))}
+@media (hover:hover){.area-card:hover{background:color-mix(in srgb,var(--ac) 28%,var(--surface0))}}
+.hoy-moment{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:14px;border:0;border-radius:18px;text-align:left;color:#E8ECFA;background:#0E1630}
+.hoy-moment[hidden]{display:none}
+.hoy-moment.eve{background:#16243F}
+.hoy-moment .ui-ico{color:#A5A6FF}
+.hoy-moment .sl-moonsvg{flex:none}
+.hm-t{display:grid;gap:2px;min-width:0}
+.hm-k{font-size:.78rem;color:#A9B3DA;font-weight:600}
+.hoy-moment b{font-size:1.15rem}
+.hm-s{font-size:.82rem;color:#A9B3DA;line-height:1.35}
+.pr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pr-tile{display:grid;justify-items:start;gap:2px;padding:12px;border:0;border-radius:14px;text-align:left;background:color-mix(in srgb,var(--ac,var(--accent)) 16%,var(--surface0));color:var(--ink)}
+.pr-tile b{font-size:1.35rem}
+.pr-tile span{font-size:.8rem;color:var(--muted)}
+.yo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;text-align:left;color:var(--ink)}
+.yo-row:first-of-type{border-top:0}
+.yo-row > span{display:grid;gap:2px;min-width:0}
+.yo-row small{color:var(--muted);font-size:.8rem;font-weight:500;overflow-wrap:anywhere}
+.yo-row .ui-ico{color:var(--muted)}
+
+/* ===== Metas ===== */
+.goal-list{display:grid;gap:8px}
+.goal-card{position:relative;display:flex;align-items:stretch;gap:8px;border-radius:14px;background:color-mix(in srgb,var(--ac) 12%,var(--surface0))}
+.goal-main{flex:1;min-width:0;display:grid;gap:8px;padding:12px;border:0;border-radius:14px;background:none;text-align:left;color:var(--ink)}
+.goal-top{display:flex;align-items:center;gap:8px;min-width:0}
+.goal-top .ui-ico{color:var(--ac)}
+.goal-top b{flex:1;min-width:0;font-size:.95rem;overflow-wrap:anywhere}
+.goal-pct{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;font-weight:700;color:var(--ac);white-space:nowrap}
+.goal-bar{display:block;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 13%,transparent);overflow:hidden}
+.goal-bar i{display:block;height:100%;border-radius:4px;background:var(--ac);transition:width .4s}
+.goal-sub{font-size:.82rem;color:var(--muted);line-height:1.35}
+.goal-card.done .goal-bar i{background:var(--fit)}
+.goal-card.done .goal-pct{color:var(--fit)}
+.goal-card.compact .goal-main{padding:10px 12px;gap:6px}
+.mt-plus{align-self:center;margin-right:10px;min-height:0;padding:8px 12px;border-radius:999px;border:0;background:var(--ac);color:var(--sec-ink,#121417);font-weight:800}
+.goal-empty p{margin:0 0 10px;color:var(--muted);font-size:.9rem;line-height:1.45}
+.goal-ideas{display:flex;flex-wrap:wrap;gap:8px}
+.goal-ideas button{border-radius:999px}
+.fx-metas{display:grid;gap:8px;padding:12px 14px}
+.fx-metas[hidden]{display:none}
+.mt-types{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.mt-types .pd-tile{white-space:normal;gap:6px}
+.mt-types .pd-tile .ui-ico{color:var(--ac)}
+.mt-types .pd-tile[aria-checked="true"]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--bg));box-shadow:inset 0 0 0 1px var(--ac)}
+.mt-fields{display:grid;gap:12px}
+.mt-fields:empty{display:none}
+.mt-note{margin:0;font-size:.85rem;color:var(--muted);line-height:1.4}
+@media (prefers-reduced-motion:reduce){.goal-bar i{transition:none}}
 </style>
 </head>
 <body>
@@ -1320,7 +1391,7 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 
 <header class="top">
   <div class="wrap">
-    <div class="pg-head"><div style="min-width:0"><h1 id="pgTitle">Hoy</h1><div class="pg-sub" id="pgSub"></div></div><div class="pg-right"><button type="button" class="pg-search" id="srBtn" aria-label="Buscar" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button><div class="pg-date" id="pgDate"></div></div></div>
+    <div class="pg-head"><div style="min-width:0"><button type="button" class="pg-back" id="pgBack" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hoy</button><h1 id="pgTitle">Hoy</h1><div class="pg-sub" id="pgSub"></div></div><div class="pg-right"><button type="button" class="pg-search" id="srBtn" aria-label="Buscar" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg></button><div class="pg-date" id="pgDate"></div></div></div>
     <div id="status" role="status"></div>
     <button type="button" class="sess-banner num" id="sessBanner" hidden></button>
   </div>
@@ -1328,11 +1399,9 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 <nav class="tabs" role="tablist" aria-label="Secciones">
   <button role="tab" data-tab="hoy" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span>Hoy</span><span class="badge"></span></button>
   <button role="tab" data-tab="agenda" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M3.5 10h17M8 3v4M16 3v4"></path></svg><span>Agenda</span></button>
-  <button role="tab" data-tab="notas" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M13.5 6.5l4 4"></path></svg><span>Notas</span></button>
-  <button role="tab" data-tab="entrenos" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"></path></svg><span>Entrenos</span></button>
-  <button role="tab" data-tab="menus" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3 5-3 8h3"></path></svg><span>Menús</span></button>
-  <button role="tab" data-tab="despertar" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"></circle><path d="M12 9.5V13l2.5 1.5M5 4.5 3 6.5M19 4.5l2 2"></path></svg><span>Sueño</span></button>
-  <button role="tab" data-tab="compra" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg><span>Compra</span></button>
+  <button type="button" class="tab-add" id="tabAdd" aria-label="Añadir algo" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button role="tab" data-tab="progreso" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-6M3 20h18"/></svg><span>Progreso</span></button>
+  <button role="tab" data-tab="yo" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Yo</span></button>
 </nav>
 
 <!-- Entrada: cada persona ve solo sus datos -->
@@ -1398,9 +1467,12 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
   <!-- HOY -->
   <section class="view" id="v-hoy">
     <button type="button" class="fx-daybtn" id="fxDay" aria-label="Abrir el día en la agenda"></button>
+    <button type="button" class="hoy-moment" id="hoyMoment" hidden></button>
+    <div class="hoy-areas" id="hoyAreas" role="list" aria-label="Tus áreas"></div>
     <div class="fx-now" id="fxNow"></div>
     <button type="button" class="fx-exam" id="fxExam" hidden></button>
     <div class="panel fx-pend" id="fxPend" hidden></div>
+    <div class="panel fx-metas" id="fxMetas" hidden></div>
     <div class="panel checkin" id="hoyAsk" hidden>
       <header><h2>¿Has ido?</h2></header>
       <ul class="items" id="hoyAskList"></ul>
@@ -1539,40 +1611,12 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
       </div>
     </div>
 
-    <div class="panel">
-      <header><h2>Exámenes y entregas</h2></header>
-      <div id="exList" style="display:grid;gap:14px"></div>
-      <details class="ex-add">
-        <summary>+ Añadir examen o entrega</summary>
-        <form class="grid" id="exForm" style="margin-top:10px">
-          <label>Qué es
-            <select id="exType"><option value="examen">Examen</option><option value="entrega">Entrega</option></select>
-          </label>
-          <label>Asignatura <select id="exSubject"></select></label>
-          <label class="full">Nombre <input id="exTitle" maxlength="120" placeholder="Opcional: si lo dejas vacío, se pone solo"></label>
-          <label>Día <input type="date" id="exDate" required></label>
-          <label>Hora <input type="time" id="exTime"></label>
-          <div class="full"><button class="primary" type="submit">Añadir</button></div>
-        </form>
-      </details>
-    </div>
-
     <details class="gym">
       <summary>Próximos 7 días</summary>
       <div class="gym-in">
         <div class="panel">
           <ul class="items" id="upcoming"></ul>
           <p class="muted" style="font-size:.85rem;margin:12px 0 0">Para que el móvil te avise, pulsa <b>Avisarme en el móvil</b>: se abre Google Calendar con la cita ya rellena y solo tienes que guardarla.</p>
-        </div>
-      </div>
-    </details>
-
-    <details class="gym" id="uniPanel" hidden>
-      <summary>Asignaturas</summary>
-      <div class="gym-in">
-        <div class="panel">
-          <ul class="cats" id="uniList"></ul>
-          <p class="muted" style="font-size:.85rem;margin:0">Oculta las asignaturas a las que no vas y desaparecerán todas sus clases. Para quitar una clase suelta, pulsa Borrar en la vista Lista del día.</p>
         </div>
       </div>
     </details>
@@ -1593,6 +1637,48 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
       </div>
       </div>
     </details>
+  </section>
+
+  <!-- ESTUDIOS (área): exámenes, entregas y asignaturas -->
+  <section class="view" id="v-estudios" hidden>
+    <div class="panel" id="exPanel">
+      <header><h2>Exámenes y entregas</h2></header>
+      <div id="exList" style="display:grid;gap:14px"></div>
+      <details class="ex-add">
+        <summary>+ Añadir examen o entrega</summary>
+        <form class="grid" id="exForm" style="margin-top:10px">
+          <label>Qué es
+            <select id="exType"><option value="examen">Examen</option><option value="entrega">Entrega</option></select>
+          </label>
+          <label>Asignatura <select id="exSubject"></select></label>
+          <label class="full">Nombre <input id="exTitle" maxlength="120" placeholder="Opcional: si lo dejas vacío, se pone solo"></label>
+          <label>Día <input type="date" id="exDate" required></label>
+          <label>Hora <input type="time" id="exTime"></label>
+          <div class="full"><button class="primary" type="submit">Añadir</button></div>
+        </form>
+      </details>
+    </div>
+
+    <details class="gym" id="uniPanel" hidden>
+      <summary>Asignaturas</summary>
+      <div class="gym-in">
+        <div class="panel">
+          <ul class="cats" id="uniList"></ul>
+          <p class="muted" style="font-size:.85rem;margin:0">Oculta las asignaturas a las que no vas y desaparecerán todas sus clases. Para quitar una clase suelta, pulsa Borrar en la vista Lista del día.</p>
+        </div>
+      </div>
+    </details>
+
+  </section>
+
+  <!-- PROGRESO -->
+  <section class="view" id="v-progreso" hidden>
+    <div id="prBody" style="display:grid;gap:12px"></div>
+  </section>
+
+  <!-- YO -->
+  <section class="view" id="v-yo" hidden>
+    <div id="yoBody" style="display:grid;gap:12px"></div>
   </section>
 
   <!-- ENTRENOS -->
@@ -1991,6 +2077,17 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
   </footer>
 </main>
 <!-- Nota de esfuerzo al acabar un entreno -->
+<div class="sheet" id="metaSheet" hidden>
+  <div class="panel sheet-in pd-sheet" role="dialog" aria-modal="true" aria-labelledby="metaTitle">
+    <div class="sheet-grip"></div>
+    <div class="pd-sh-head"><h2 id="metaTitle">Nueva meta</h2><button type="button" class="ghost pd-del" id="metaDel" hidden>Borrar</button></div>
+    <div><span class="pd-lab" id="metaTypeL">Qué quieres conseguir</span><div class="pd-dates mt-types" id="metaTypes" role="radiogroup" aria-labelledby="metaTypeL"></div></div>
+    <div class="mt-fields" id="metaFields"></div>
+    <label class="pd-field"><span class="pd-lab" style="margin:0">Nombre de la meta</span><input id="metaName" maxlength="60" autocomplete="off"></label>
+    <p class="pd-err" id="metaErr" role="alert"></p>
+    <div class="pd-foot"><button type="button" class="ghost" id="metaCancel">Cancelar</button><button type="button" class="primary" id="metaSave">Guardar</button></div>
+  </div>
+</div>
 <div class="sheet" id="pendSheet" hidden>
   <div class="panel sheet-in pd-sheet" role="dialog" aria-modal="true" aria-labelledby="pendTitle">
     <div class="sheet-grip"></div>
@@ -5507,6 +5604,7 @@ function renderHead() {
   $('#pgTitle').textContent = hoy ? `${DAYS[(d.getDay() + 6) % 7]} ${d.getDate()}` : TAB_NAMES[S.tab || 'hoy'];
   $('#pgSub').textContent = hoy ? `${MONTHS[d.getMonth()][0].toUpperCase()}${MONTHS[d.getMonth()].slice(1)}, semana ${weekNum(d)}` : '';
   $('#pgSub').hidden = !hoy;
+  $('#pgBack').hidden = !AREA_TABS.has(S.tab);
   if (hoy) $('#pgDate').replaceChildren(el('b', { class: 'num' }, String(S.todo ?? 0)), el('span', {}, S.todo === 1 ? 'por hacer hoy' : 'por hacer hoy'));
   else $('#pgDate').replaceChildren(el('span', {}, `${DAYS[(d.getDay() + 6) % 7].slice(0, 3)} ${d.getDate()} de ${MONTHS[d.getMonth()]}`));
 }
@@ -5529,7 +5627,7 @@ function renderHoy() {
     const n = daysUntil(ex.date), pr = studyProgress(ex);
     $('#fxExam').replaceChildren(el('span', {}, el('b', {}, `${ex.title} ${n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`}.`), ' ',
       pr.total ? `Llevas ${pr.done} de ${pr.total} bloques de estudio.` : 'Aún no has planificado el estudio.'), el('span', { class: 'go' }, 'Ver'));
-    $('#fxExam').onclick = () => { showTab('agenda'); $('#exList').scrollIntoView({ block: 'start' }); };
+    $('#fxExam').onclick = () => { showTab('estudios'); window.scrollTo(0, 0); };
   }
 
   const asks = pendingCheckins();
@@ -6211,7 +6309,17 @@ const UI_ICONS = {
   alarm: '<circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 3L2 6M19 3l3 3"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
+  sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  school: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+  barbell: '<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
+  food: '<path d="M7 3v18M4.5 3v5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2.5 1.5-3 4-3 7h3"/>',
+  bag: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  chevron: '<path d="M9 5l7 7-7 7"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+  scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.5-2"/>'
 };
 function uiIcon(name, size = 18) {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -6857,34 +6965,390 @@ $('#bkBtn').addEventListener('click', async () => {
   }
 });
 
+/* ---------- metas: quién quieres ser ---------- */
+// Se guardan en private/metas { items: [...] }. El progreso NO se apunta a mano: sale de lo que ya registras
+// (estudio planificado, entrenos hechos, noches del reloj, comidas, pesajes y hábitos). Solo «Otra» se cuenta con +1.
+const GOAL_TYPES = {
+  estudio: { n: 'Aprobar un examen', tab: 'estudios', ico: 'school' },
+  entreno: { n: 'Entrenar', tab: 'entrenos', ico: 'barbell' },
+  sueno: { n: 'Dormir bien', tab: 'despertar', ico: 'moon' },
+  comida: { n: 'Comer en mi objetivo', tab: 'menus', ico: 'food' },
+  peso: { n: 'Llegar a un peso', tab: 'compra', ico: 'scale' },
+  habito: { n: 'Un hábito', tab: 'notas', ico: 'check' },
+  libre: { n: 'Otra', tab: 'progreso', ico: 'target' }
+};
+const metasList = () => ((((S.priv || {}).metas) || {}).items || []);
+function saveMetas(items) {
+  S.priv = S.priv || {};
+  S.priv.metas = { ...(S.priv.metas || {}), id: 'metas', items };
+  renderAll();
+  if (db) db.collection('private').doc('metas').set({ items }).catch(e => toast(errMsg(e)));
+}
+// Los días de esta semana que ya han empezado (de lunes a hoy)
+function weekDays() {
+  const out = [], today = ymd(new Date());
+  for (let d = mondayOf(new Date()); ymd(d) <= today; d = addDays(d, 1)) out.push(ymd(d));
+  return out;
+}
+// Calorías de un día: lo comido si lo marcaste; si no, lo decidido en el menú
+function dayKcal(day) {
+  let kcal = 0, n = 0;
+  MEALS.forEach(([m]) => {
+    const doc = S.nutri[nuKey(day, m)] || {}, p = doc.plan;
+    if (doc.skip) { n++; return; }
+    const t = eatenTotals(p) || (p && p.saved ? planTotals(p.items) : null);
+    if (t) { kcal += t.kcal; n++; }
+  });
+  return { kcal, n };
+}
+// Progreso de una meta: { cur, max, pct, sub, done }
+function goalProgress(g) {
+  const W = weekDays(), pct = (c, m) => m ? Math.max(0, Math.min(1, c / m)) : 0;
+  try {
+    if (g.type === 'estudio') {
+      const ex = (S.events || []).find(e => e.id === g.examId);
+      if (!ex) return { cur: 0, max: 1, pct: 0, sub: 'El examen ya no está en Estudios.' };
+      const sp = studyProgress(ex), n = daysUntil(ex.date);
+      const when = n > 1 ? `examen en ${n} días` : n === 1 ? 'examen mañana' : n === 0 ? 'examen hoy' : 'examen hecho';
+      if (!sp.total) return { cur: 0, max: 1, pct: 0, sub: `Planifica el estudio en Estudios · ${when}` };
+      return { cur: sp.done, max: sp.total, pct: pct(sp.done, sp.total), sub: `${sp.done} de ${sp.total} bloques de estudio · ${when}`, done: sp.done >= sp.total };
+    }
+    if (g.type === 'entreno') {
+      const cur = W.flatMap(d => eventsOn(d)).filter(e => { const sp = sportOfEv(e); return sp && e.done && (!g.sport || sp.id === g.sport); }).length;
+      return { cur, max: g.target, pct: pct(cur, g.target), sub: `${cur} de ${g.target} entrenos esta semana`, done: cur >= g.target, week: true };
+    }
+    if (g.type === 'sueno') {
+      const cur = W.filter(d => { const r = hkNight(d); return r && sleptOf(r, d) >= g.hours * 60; }).length;
+      return { cur, max: g.target, pct: pct(cur, g.target), sub: `${cur} de ${g.target} noches con ${hoursText(g.hours)} h o más esta semana`, done: cur >= g.target, week: true };
+    }
+    if (g.type === 'comida') {
+      const cur = W.filter(d => { const goal = dayGoalTotals(d).kcal, k = dayKcal(d); return goal && k.n >= 3 && Math.abs(k.kcal - goal) <= goal * 0.12; }).length;
+      return { cur, max: g.target, pct: pct(cur, g.target), sub: `${cur} de ${g.target} días en tu objetivo esta semana`, done: cur >= g.target, week: true };
+    }
+    if (g.type === 'peso') {
+      const ws = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)), last = ws[ws.length - 1];
+      if (!last) return { cur: 0, max: 1, pct: 0, sub: 'Pésate para empezar a medirla.' };
+      const start = Number(g.startKg) || last.kg, left = Math.round(Math.abs(last.kg - g.kg) * 10) / 10;
+      const span = Math.abs(start - g.kg) || 1, moved = (start - last.kg) * Math.sign(start - g.kg);
+      const done = start >= g.kg ? last.kg <= g.kg : last.kg >= g.kg;
+      return { cur: moved, max: span, pct: done ? 1 : pct(moved, span), sub: done ? `Conseguido: pesas ${kgText(last.kg)} kg` : `Quedan ${kgText(left)} kg · ahora ${kgText(last.kg)} kg`, done };
+    }
+    if (g.type === 'habito') {
+      const h = (S.habits || []).find(x => x.id === g.habitId);
+      if (!h) return { cur: 0, max: 1, pct: 0, sub: 'Ese hábito ya no existe.' };
+      const cur = W.filter(d => habDone(h, habVal(d, h.id))).length;
+      return { cur, max: g.target, pct: pct(cur, g.target), sub: `${cur} de ${g.target} días esta semana`, done: cur >= g.target, week: true };
+    }
+    const cur = Number(g.count) || 0;
+    return { cur, max: g.target, pct: pct(cur, g.target), sub: `${nuFmt(cur)} de ${nuFmt(g.target)}${g.unit ? ' ' + g.unit : ''}`, done: cur >= g.target, manual: true };
+  } catch { return { cur: 0, max: 1, pct: 0, sub: '' }; }
+}
+function goalCard(g, compact) {
+  const t = GOAL_TYPES[g.type] || GOAL_TYPES.libre, pr = goalProgress(g);
+  const plus = pr.manual && !pr.done ? el('button', { type: 'button', class: 'mt-plus', 'aria-label': `Sumar 1 a ${g.name}`,
+    onclick: ev => { ev.stopPropagation(); saveMetas(metasList().map(x => x.id === g.id ? { ...x, count: (Number(x.count) || 0) + 1 } : x)); } }, '+1') : null;
+  return el('div', { class: 'goal-card' + (pr.done ? ' done' : '') + (compact ? ' compact' : ''), style: `--ac:var(--c-${t.tab})` },
+    el('button', { type: 'button', class: 'goal-main', 'aria-label': `${g.name}: ${pr.sub}. Editar`, onclick: () => metaOpen(g) },
+      el('span', { class: 'goal-top' }, uiIcon(t.ico, 18), el('b', {}, g.name),
+        el('span', { class: 'goal-pct' }, pr.done ? [uiIcon('check', 16), pr.week ? 'Esta semana, sí' : 'Conseguida'] : `${Math.round(pr.pct * 100)} %`)),
+      el('span', { class: 'goal-bar', role: 'img', 'aria-label': `${Math.round(pr.pct * 100)} %` }, el('i', { style: `width:${(pr.pct * 100).toFixed(1)}%` })),
+      compact ? null : el('span', { class: 'goal-sub' }, pr.sub)),
+    plus);
+}
+// Ideas para empezar cuando no hay ninguna
+const GOAL_IDEAS = [
+  { type: 'entreno', target: 3, name: 'Entrenar 3 veces por semana' },
+  { type: 'sueno', target: 5, hours: 8, name: 'Dormir 8 h' },
+  { type: 'comida', target: 5, name: 'Comer en mi objetivo' }
+];
+function metasPanel() {
+  const list = metasList();
+  return el('section', { class: 'panel' },
+    el('header', {}, el('h2', {}, 'Tus metas'), el('button', { type: 'button', class: 'pd-add', onclick: () => metaOpen() }, uiIcon('plus', 14), 'Nueva')),
+    list.length ? el('div', { class: 'goal-list' }, list.map(g => goalCard(g)))
+      : el('div', { class: 'goal-empty' }, el('p', {}, 'Decide quién quieres ser. Las metas se rellenan solas con lo que ya apuntas en la app.'),
+        el('div', { class: 'goal-ideas' }, GOAL_IDEAS.map(x => el('button', { type: 'button', onclick: () => saveMetas([...metasList(), { ...x, id: 'g' + Date.now().toString(36), created: new Date().toISOString() }]) }, '+ ' + x.name)),
+          el('button', { type: 'button', onclick: () => metaOpen() }, 'Otra…'))));
+}
+// En Hoy: las metas de la semana, en pequeño
+function renderFxMetas() {
+  const box = $('#fxMetas');
+  if (!box) return;
+  const list = metasList();
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.replaceChildren(el('div', { class: 'fx-pend-h' }, el('b', {}, 'Tus metas'),
+    el('button', { type: 'button', class: 'ghost', onclick: () => { showTab('progreso'); window.scrollTo(0, 0); } }, 'Ver')),
+    el('div', { class: 'goal-list' }, list.slice(0, 3).map(g => goalCard(g, true))));
+}
+
+// La hoja de crear y editar
+let meta = null;
+const optSel = (id, opts, val) => { const s = el('select', { id }, opts.map(([v, t]) => el('option', { value: v }, t))); s.value = String(val); return s; };
+const fieldRow = (label, ctl) => el('label', { class: 'pd-field' }, el('span', { class: 'pd-lab', style: 'margin:0' }, label), ctl);
+const range = (a, b, f) => Array.from({ length: b - a + 1 }, (_, i) => [a + i, f(a + i)]);
+function metaAutoName() {
+  const v = id => ($('#' + id) || {}).value;
+  const t = meta.type;
+  if (t === 'estudio') { const ex = (S.events || []).find(e => e.id === v('mtExam')); return ex ? `Aprobar ${ex.subject || ex.title}` : 'Aprobar un examen'; }
+  if (t === 'entreno') { const a = (S.acts || []).find(x => x.id === v('mtSport')); return `${a ? a.name : 'Entrenar'} ${v('mtTarget')} ${v('mtTarget') === '1' ? 'vez' : 'veces'} por semana`; }
+  if (t === 'sueno') return `Dormir ${String(v('mtHours')).replace('.', ',')} h`;
+  if (t === 'comida') return 'Comer en mi objetivo';
+  if (t === 'peso') return v('mtKg') ? `Llegar a ${String(v('mtKg')).replace('.', ',')} kg` : 'Llegar a mi peso';
+  if (t === 'habito') { const h = (S.habits || []).find(x => x.id === v('mtHabit')); return h ? `${h.name} ${v('mtTarget')} días por semana` : 'Un hábito'; }
+  return '';
+}
+function metaFields() {
+  const g = meta.edit || {}, t = meta.type, box = $('#metaFields');
+  const kids = [];
+  if (t === 'estudio') {
+    const exs = upcomingExams();
+    kids.push(exs.length ? fieldRow('Examen', optSel('mtExam', exs.map(e => [e.id, `${e.title} · ${shortDate(e.date)}`]), g.examId || exs[0].id))
+      : el('p', { class: 'mt-note' }, 'Primero añade el examen en Estudios; luego vuelve aquí.'));
+  }
+  if (t === 'entreno') kids.push(fieldRow('Cuántas veces por semana', optSel('mtTarget', range(1, 7, n => String(n)), g.target || 3)),
+    fieldRow('De qué', optSel('mtSport', [['', 'Cualquier deporte'], ...(S.acts || []).map(a => [a.id, a.name])], g.sport || '')));
+  if (t === 'sueno') kids.push(fieldRow('Horas por noche', optSel('mtHours', [6.5, 7, 7.5, 8, 8.5, 9].map(h => [h, `${hoursText(h)} h`]), g.hours || Math.round(((typeof sleepNeed === 'function' ? sleepNeed() : 480) / 60) * 2) / 2)),
+    fieldRow('Cuántas noches por semana', optSel('mtTarget', range(1, 7, n => String(n)), g.target || 5)));
+  if (t === 'comida') kids.push(fieldRow('Cuántos días por semana', optSel('mtTarget', range(1, 7, n => String(n)), g.target || 5)),
+    el('p', { class: 'mt-note' }, 'Cuenta un día si lo que comes (o decides en el menú) se queda a menos de un 12 % de tus kcal.'));
+  if (t === 'peso') {
+    const ws = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)), last = ws[ws.length - 1];
+    kids.push(fieldRow('Peso al que quieres llegar (kg)', el('input', { id: 'mtKg', type: 'number', inputmode: 'decimal', step: '0.1', min: 30, max: 250, value: g.kg || '' })),
+      el('p', { class: 'mt-note' }, last ? `Ahora pesas ${kgText(last.kg)} kg.` : 'Aún no tienes pesajes: pésate en Hoy para empezar a medirla.'));
+  }
+  if (t === 'habito') kids.push((S.habits || []).length ? fieldRow('Hábito', optSel('mtHabit', S.habits.map(h => [h.id, h.name]), g.habitId || S.habits[0].id)) : el('p', { class: 'mt-note' }, 'Primero crea el hábito en Hoy › Hábitos.'),
+    fieldRow('Cuántos días por semana', optSel('mtTarget', range(1, 7, n => String(n)), g.target || 5)));
+  if (t === 'libre') kids.push(fieldRow('Cuántos', el('input', { id: 'mtTarget', type: 'number', inputmode: 'numeric', min: 1, max: 100000, value: g.target || 10 })),
+    fieldRow('De qué (opcional)', el('input', { id: 'mtUnit', maxlength: 20, placeholder: 'libros, km, euros…', value: g.unit || '' })));
+  box.replaceChildren(...kids);
+  box.querySelectorAll('select,input').forEach(c => c.addEventListener('change', () => { if (!meta.nameTouched) $('#metaName').value = metaAutoName(); }));
+  if (!meta.nameTouched) $('#metaName').value = metaAutoName() || $('#metaName').value;
+}
+function metaTypes() {
+  $('#metaTypes').replaceChildren(...Object.entries(GOAL_TYPES).map(([k, t]) => el('button', { type: 'button', class: 'pd-tile', role: 'radio', 'aria-checked': String(meta.type === k), style: `--ac:var(--c-${t.tab})`,
+    onclick: () => { meta.type = k; if (!meta.edit) meta.nameTouched = false; metaTypes(); metaFields(); } }, uiIcon(t.ico, 18), el('b', {}, t.n))));
+}
+function metaOpen(g) {
+  meta = { edit: g || null, type: g ? g.type : 'entreno', nameTouched: !!g };
+  $('#metaTitle').textContent = g ? 'Editar meta' : 'Nueva meta';
+  $('#metaName').value = g ? g.name : '';
+  $('#metaDel').hidden = !g;
+  $('#metaErr').textContent = '';
+  metaTypes(); metaFields();
+  $('#metaSheet').hidden = false;
+  document.documentElement.classList.add('sheet-open');
+}
+function metaClose() { $('#metaSheet').hidden = true; document.documentElement.classList.remove('sheet-open'); meta = null; }
+function metaSave() {
+  if (!meta) return;
+  const v = id => ($('#' + id) || {}).value, t = meta.type, name = $('#metaName').value.trim().slice(0, 60);
+  const err = m => { $('#metaErr').textContent = m; };
+  const g = { ...(meta.edit || {}), id: meta.edit ? meta.edit.id : 'g' + Date.now().toString(36), type: t, created: (meta.edit || {}).created || new Date().toISOString() };
+  ['examId', 'sport', 'hours', 'kg', 'startKg', 'habitId', 'unit', 'target'].forEach(k => { if (!meta.edit || meta.edit.type !== t) delete g[k]; });
+  if (t === 'estudio') { if (!v('mtExam')) return err('Primero añade el examen en Estudios.'); g.examId = v('mtExam'); }
+  if (t === 'entreno') { g.target = Number(v('mtTarget')); g.sport = v('mtSport') || ''; }
+  if (t === 'sueno') { g.hours = Number(v('mtHours')); g.target = Number(v('mtTarget')); }
+  if (t === 'comida') g.target = Number(v('mtTarget'));
+  if (t === 'peso') {
+    const kg = Number(String(v('mtKg') || '').replace(',', '.'));
+    if (!(kg >= 30 && kg <= 250)) return err('Pon un peso entre 30 y 250 kg.');
+    const ws = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)), last = ws[ws.length - 1];
+    if (!meta.edit || meta.edit.type !== 'peso' || meta.edit.kg !== kg) g.startKg = last ? last.kg : null;
+    g.kg = kg;
+  }
+  if (t === 'habito') { if (!v('mtHabit')) return err('Primero crea el hábito en Hoy › Hábitos.'); g.habitId = v('mtHabit'); g.target = Number(v('mtTarget')); }
+  if (t === 'libre') { const n = Number(v('mtTarget')); if (!(n >= 1)) return err('Pon cuántos quieres conseguir.'); g.target = n; g.unit = (v('mtUnit') || '').trim().slice(0, 20); }
+  g.name = name || metaAutoName() || GOAL_TYPES[t].n;
+  if (!g.name) return err('Ponle un nombre a la meta.');
+  const list = metasList(), i = list.findIndex(x => x.id === g.id);
+  const editing = !!meta.edit;
+  saveMetas(i >= 0 ? list.map(x => x.id === g.id ? g : x) : [...list, g]);
+  metaClose();
+  toast(editing ? 'Meta cambiada' : 'Meta guardada');
+}
+$('#metaSave').addEventListener('click', metaSave);
+$('#metaCancel').addEventListener('click', metaClose);
+$('#metaName').addEventListener('input', () => { if (meta) meta.nameTouched = true; });
+$('#metaDel').addEventListener('click', () => {
+  const g = meta && meta.edit;
+  if (!g) return;
+  metaClose();
+  const before = metasList();
+  saveMetas(before.filter(x => x.id !== g.id));
+  toast('Meta borrada', () => saveMetas(before));
+});
+$('#metaSheet').addEventListener('click', e => { if (e.target === e.currentTarget) metaClose(); });
+$('#metaSheet').addEventListener('keydown', e => { if (e.key === 'Escape') metaClose(); });
+
+/* ---------- áreas de tu vida ---------- */
+// Cada área es una de las pantallas de siempre, con su color del logo y un dato vivo para la franja de Hoy
+const AREAS = [
+  { tab: 'estudios', n: 'Estudios', ico: 'school' },
+  { tab: 'entrenos', n: 'Cuerpo', ico: 'barbell' },
+  { tab: 'menus', n: 'Comida', ico: 'food' },
+  { tab: 'despertar', n: 'Descanso', ico: 'moon' },
+  { tab: 'compra', n: 'Casa', ico: 'bag' },
+  { tab: 'notas', n: 'Mente', ico: 'notes' }
+];
+// Lo que dice cada área ahora mismo (si algo aún no ha cargado, una frase neutra)
+function areaNow(tab) {
+  const today = ymd(new Date());
+  try {
+    if (tab === 'estudios') {
+      const ex = upcomingExams()[0], n = ex ? daysUntil(ex.date) : 0, cls = eventsOn(today).filter(e => e.src === 'uni').length;
+      if (ex) return `${ex.title} ${n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`}`;
+      return cls ? `${cls} ${cls === 1 ? 'clase' : 'clases'} hoy` : 'Sin clases hoy';
+    }
+    if (tab === 'entrenos') {
+      const sp = eventsOn(today).filter(e => sportOfEv(e) && !e.missed).sort(byTime)[0];
+      return sp ? `${sp.done ? 'Hecho: ' : ''}${sp.title}${sp.time && !sp.done ? ' ' + sp.time : ''}` : 'Sin entreno hoy';
+    }
+    if (tab === 'menus') {
+      const g = dayGoalTotals(today).kcal;
+      let dec = 0;
+      MEALS.forEach(([m]) => { const p = (S.nutri[nuKey(today, m)] || {}).plan; if (p && p.saved) dec += planTotals(p.items).kcal; });
+      return g ? `${nuFmt(dec)} de ${nuFmt(g)} kcal` : 'Pon tus objetivos';
+    }
+    if (tab === 'despertar') {
+      const E = energyToday();
+      if (E) return `Energía: ${E.name.toLowerCase()}`;
+      const P = bedPlan();
+      return P ? `A la cama a las ${dayMin(P.bed)}` : 'Tu sueño y tu alarma';
+    }
+    if (tab === 'compra') {
+      const { sh, all } = shopAll(), n = all.filter(it => !sh.have[it.key] && !sh.checked[it.key]).length;
+      return n ? `${n} por comprar` : 'Lista al día';
+    }
+    if (tab === 'notas') {
+      const ps = openPends(), u = ps.filter(e => e.prio === 'u').length;
+      return u ? `${u} ${u === 1 ? 'pendiente urgente' : 'pendientes urgentes'}` : ps.length ? `${ps.length} ${ps.length === 1 ? 'pendiente' : 'pendientes'}` : 'Nada pendiente';
+    }
+  } catch { }
+  return '';
+}
+function areaCard(a) {
+  return el('button', { type: 'button', class: 'area-card', role: 'listitem', style: `--ac:var(--c-${a.tab})`, onclick: () => { showTab(a.tab); window.scrollTo(0, 0); } },
+    uiIcon(a.ico, 20), el('b', {}, a.n), el('span', {}, areaNow(a.tab) || ' '));
+}
+function renderHoyAreas() { const box = $('#hoyAreas'); if (box) box.replaceChildren(...AREAS.map(areaCard)); }
+
+// Hoy cambia con la hora: por la mañana tu energía, por la noche el repaso del día
+function renderHoyMoment() {
+  const box = $('#hoyMoment');
+  if (!box) return;
+  const now = new Date(), h = now.getHours(), today = ymd(now);
+  let kids = null, go = null, cls = '';
+  try {
+    if (h >= 5 && h < 12) {
+      const E = energyToday();
+      cls = 'night';
+      go = () => { showTab('despertar'); window.scrollTo(0, 0); };
+      kids = [moonSvg(E ? E.f : null, 46, E ? E.name : 'Sin datos de anoche'),
+        el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, 'Buenos días · tu energía'), el('b', {}, E ? E.name : 'Sin datos de anoche'),
+          el('span', { class: 'hm-s' }, E ? E.why : 'Se llenará cuando llegue tu noche del reloj.'))];
+    } else if (h >= 21 || h < 5) {
+      const day = h < 5 ? ymd(addDays(now, -1)) : today;
+      const evs = eventsOn(day).filter(e => !isPend(e) && (e.kind === 'tarea' || e.time));
+      const done = evs.filter(e => e.done).length;
+      let kcal = 0, any = false;
+      MEALS.forEach(([m]) => { const t = eatenTotals((S.nutri[nuKey(day, m)] || {}).plan); if (t) { kcal += t.kcal; any = true; } });
+      cls = 'eve';
+      go = () => { showTab('agenda'); openDay(day); window.scrollTo(0, 0); };
+      kids = [uiIcon('moon', 26), el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, 'Buenas noches · así ha ido tu día'),
+        el('b', {}, evs.length ? `${done} de ${evs.length} hechas` : 'Día tranquilo'),
+        el('span', { class: 'hm-s' }, any ? `Has comido ${nuFmt(kcal)} kcal. Mira abajo lo que tienes mañana.` : 'Mira abajo lo que tienes mañana.'))];
+    }
+  } catch { kids = null; }
+  box.hidden = !kids;
+  if (!kids) return;
+  box.className = 'hoy-moment ' + cls;
+  box.onclick = go;
+  box.replaceChildren(...kids);
+}
+
+// Progreso: cómo va tu semana en cada parte de tu vida
+function renderProgreso() {
+  const box = $('#prBody');
+  if (!box) return;
+  const now = new Date(), today = ymd(now), days = [];
+  for (let d = mondayOf(now); ymd(d) <= today; d = addDays(d, 1)) days.push(ymd(d));
+  const evs = days.flatMap(d => eventsOn(d));
+  const workouts = evs.filter(e => sportOfEv(e) && e.done).length;
+  const tasks = evs.filter(e => e.kind === 'tarea'), tasksDone = tasks.filter(e => e.done).length;
+  let sleepAvg = null;
+  try { const ns = hkNights(7); if (ns.length) sleepAvg = ns.reduce((a, x) => a + x.r.hk.asleep, 0) / ns.length; } catch { }
+  const ws = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)), last = ws[ws.length - 1];
+  const before = last ? [...ws].reverse().find(w => w.date <= ymd(addDays(parse(last.date), -7))) : null;
+  const dw = last && before ? last.kg - before.kg : null;
+  const tile = (v, t, tab) => el('button', { type: 'button', class: 'pr-tile', style: tab ? `--ac:var(--c-${tab})` : null, onclick: tab ? () => { showTab(tab); window.scrollTo(0, 0); } : null },
+    el('b', { class: 'num' }, v), el('span', {}, t));
+  box.replaceChildren(
+    metasPanel(),
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Esta semana')),
+      el('div', { class: 'pr-grid' },
+        tile(sleepAvg != null ? hShort(sleepAvg) : '—', 'Sueño medio', 'despertar'),
+        tile(String(workouts), workouts === 1 ? 'Entreno hecho' : 'Entrenos hechos', 'entrenos'),
+        tile(`${tasksDone}/${tasks.length}`, 'Tareas hechas', 'notas'),
+        tile(last ? `${kgText(last.kg)} kg` : '—', dw == null ? 'Tu peso' : `${dw > 0 ? '+' : dw < 0 ? '−' : ''}${kgText(Math.abs(Math.round(dw * 10) / 10))} kg en 7 días`, 'menus'))),
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tus áreas')),
+      el('div', { class: 'hoy-areas wrap' }, AREAS.map(areaCard))));
+}
+
+// Yo: tu cuenta, tus áreas y los ajustes
+function renderYo() {
+  const box = $('#yoBody');
+  if (!box) return;
+  const row = (t, sub, fn) => el('button', { type: 'button', class: 'yo-row', onclick: fn }, el('span', {}, el('b', {}, t), sub ? el('small', {}, sub) : null), uiIcon('chevron', 18));
+  const go = (tab, sel) => () => { showTab(tab); if (sel) { const x = document.querySelector(sel); if (x) { if (x.tagName === 'DETAILS') x.open = true; x.scrollIntoView({ block: 'start' }); return; } } window.scrollTo(0, 0); };
+  box.replaceChildren(
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tu cuenta')),
+      row('Cuenta, avisos y copias de seguridad', authUser ? authUser.email : 'Entra para guardar tus datos', () => acctOpen())),
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tus áreas')),
+      el('div', { class: 'hoy-areas wrap' }, AREAS.map(areaCard))),
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Ajustes')),
+      row('Despertador, bombilla y atajos', 'En Descanso', go('despertar')),
+      row('Objetivos de comida', 'En Comida', go('menus', '#v-menus details')),
+      row('Tipos de tarea y asignaturas', 'En Agenda y Estudios', go('agenda'))));
+}
+
 /* ---------- pestañas ---------- */
-const TAB_NAMES = { hoy: 'Hoy', agenda: 'Agenda', notas: 'Notas', entrenos: 'Entrenos', menus: 'Menús', compra: 'Compra', despertar: 'Sueño' };
+const TAB_NAMES = { hoy: 'Hoy', agenda: 'Agenda', progreso: 'Progreso', yo: 'Yo', estudios: 'Estudios', entrenos: 'Cuerpo', menus: 'Comida', despertar: 'Descanso', compra: 'Casa', notas: 'Mente' };
+// Las áreas se abren desde Hoy (y desde Yo) y tienen botón de volver; abajo solo están Hoy, Agenda, +, Progreso y Yo
+const ALL_VIEWS = ['hoy', 'agenda', 'progreso', 'yo', 'estudios', 'entrenos', 'menus', 'despertar', 'compra', 'notas'];
+const AREA_TABS = new Set(['estudios', 'entrenos', 'menus', 'despertar', 'compra', 'notas']);
 function renderPgDate() {
   const d = new Date();
   $('#pgDate').replaceChildren(`${DAYS[(d.getDay() + 6) % 7].slice(0, 3)} ${d.getDate()}`, el('br'), MONTHS[d.getMonth()]);
 }
 function showTab(name) {
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  const navTab = AREA_TABS.has(name) ? 'hoy' : name;
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === navTab)));
   S.tab = name;
   renderHead();
   renderTab(name);
-  ['hoy', 'agenda', 'notas', 'entrenos', 'menus', 'compra', 'despertar'].forEach(v => $('#v-' + v).hidden = v !== name);
+  ALL_VIEWS.forEach(v => $('#v-' + v).hidden = v !== name);
   // La semana solo se puede colocar en el día de hoy cuando está visible
   if (name === 'agenda') { wkShown = null; renderWeekView(); }
   if (name === 'entrenos') renderProgress();
 }
 // Al cambiar de pestaña (o tocar la que ya está) se vuelve arriba, como en las apps del móvil
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); window.scrollTo(0, 0); }));
+document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); window.scrollTo(0, 0); }));
+$('#tabAdd').addEventListener('click', () => qaOpen());
+$('#pgBack').addEventListener('click', () => { showTab('hoy'); window.scrollTo(0, 0); });
 
 // Solo se pinta la pestaña que estás viendo; las demás quedan pendientes y se pintan al abrirlas
 const TAB_RENDER = {
-  hoy: () => { renderHoy(); renderHabits(); renderWeekSum(); renderHoyWatch(); renderFxAlarm(); },
+  hoy: () => { renderHoy(); renderHabits(); renderWeekSum(); renderHoyWatch(); renderFxAlarm(); renderHoyMoment(); renderHoyAreas(); renderFxMetas(); },
   despertar: () => renderDespertar(),
   agenda: () => { renderCats(); renderUni(); renderAgenda(); renderExams(); },
   notas: () => renderNotes(),
   entrenos: () => { renderActForm(); renderActs(); renderGymNext(); renderProgress(); renderDiary(); },
   menus: () => { renderMenus(); renderNu(); renderMyFoods(); },
-  compra: () => renderCompra()
+  compra: () => renderCompra(),
+  estudios: () => { renderUni(); renderExams(); },
+  progreso: () => renderProgreso(),
+  yo: () => renderYo()
 };
 const staleTabs = new Set(Object.keys(TAB_RENDER));
 function renderTab(t) {
@@ -7023,6 +7487,8 @@ renderSwatches();
 showTab('hoy');
 try { const v = localStorage.getItem('agenda.view'); if (v === 'semana') setAgView(v); } catch {}
 renderAll();
+// La franja de áreas y el momento del día usan cosas que se definen más abajo: se repintan al acabar de cargar
+setTimeout(() => { if (S.tab === 'hoy') { renderHoyMoment(); renderHoyAreas(); } }, 0);
 
 /* ---------- cuenta ---------- */
 const AUTH_ERR = {
