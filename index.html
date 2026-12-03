@@ -1213,6 +1213,38 @@ details > summary::-webkit-details-marker{display:none}
 details > summary::before{content:'';flex:none;width:7px;height:7px;margin:0 4px 2px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
 details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 @media (prefers-reduced-motion:reduce){button,.btn,input,select,textarea{transition:none}}
+
+/* ===== Cada apartado, su color: el de su sección en el anillo del logo =====
+   Las tarjetas se tiñen un poco de ese color, y botones principales, casillas y títulos lo usan. Sueño va entero en azul noche. */
+:root{--c-hoy:#2E49D8;--c-agenda:#0E7C96;--c-notas:#9A7300;--c-entrenos:#B0650A;--c-menus:#1E8A5A;--c-compra:#C2512E;--c-despertar:#4B4DD9;--sec-ink:#FFFFFF;--surface0:var(--surface);--line0:var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-hoy:#8EA2FF;--c-agenda:#4CC3E0;--c-notas:#F2C94C;--c-entrenos:#FFC46B;--c-menus:#7FE0B5;--c-compra:#F0997B;--c-despertar:#A5A6FF;--sec-ink:#121417}}
+:root[data-theme="dark"]{--c-hoy:#8EA2FF;--c-agenda:#4CC3E0;--c-notas:#F2C94C;--c-entrenos:#FFC46B;--c-menus:#7FE0B5;--c-compra:#F0997B;--c-despertar:#A5A6FF;--sec-ink:#121417}
+#v-hoy{--sec:var(--c-hoy)}
+#v-agenda{--sec:var(--c-agenda)}
+#v-notas{--sec:var(--c-notas)}
+#v-entrenos{--sec:var(--c-entrenos)}
+#v-menus{--sec:var(--c-menus)}
+#v-compra{--sec:var(--c-compra)}
+#v-despertar{--sec:var(--c-despertar)}
+.tabs button[data-tab="hoy"][aria-selected="true"]{color:var(--c-hoy)}
+.tabs button[data-tab="agenda"][aria-selected="true"]{color:var(--c-agenda)}
+.tabs button[data-tab="notas"][aria-selected="true"]{color:var(--c-notas)}
+.tabs button[data-tab="entrenos"][aria-selected="true"]{color:var(--c-entrenos)}
+.tabs button[data-tab="menus"][aria-selected="true"]{color:var(--c-menus)}
+.tabs button[data-tab="compra"][aria-selected="true"]{color:var(--c-compra)}
+.tabs button[data-tab="despertar"][aria-selected="true"]{color:var(--c-despertar)}
+.view:not(#v-despertar){--accent:var(--sec);--accent-ink:var(--sec-ink);--accent-soft:color-mix(in srgb,var(--sec) 18%,var(--surface0));
+  --surface:color-mix(in srgb,var(--sec) 10%,var(--surface0));--line:color-mix(in srgb,var(--sec) 22%,var(--line0));
+  --btn:color-mix(in srgb,var(--sec) 14%,var(--surface0));--btn-h:color-mix(in srgb,var(--sec) 22%,var(--surface0))}
+.view:not(#v-despertar) .panel > header h2{color:var(--sec)}
+.view:not(#v-despertar) input[type=checkbox]:checked{background-color:var(--sec);border-color:var(--sec)}
+/* Sueño: todas sus tarjetas en azul noche, como la luna */
+#v-despertar .panel{--surface:#131C3B;--bg:#0B1229;--ink:#E8ECFA;--muted:#A9B3DA;--line:#24315F;--edge:#3A4780;
+  --accent:#A5A6FF;--accent-ink:#0E1630;--accent-soft:#232E63;--btn:#1F2A56;--btn-h:#28356B;
+  --hot:#FF8A8A;--food:#FFC46B;--fit:#7FE0B5;--warn:#FF9A9A;--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%230E1630' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background:var(--surface);color:var(--ink);border-color:transparent}
+#v-despertar .panel > header h2,#v-despertar .panel h2{color:var(--ink)}
+.ds-warn{margin:6px 0 0;width:100%;font-size:.85rem;color:var(--warn)}
 </style>
 </head>
 <body>
@@ -7329,14 +7361,23 @@ function renderDespertar() {
   const B = t => el('b', {}, t);
 
   // 2. Mañana: lo primero, la hora límite y los cambios para ese día
-  const wakeIn = el('input', { type: 'time', value: L.fixed != null ? dayMin(L.fixed) : '', 'aria-label': 'Hora fija para ese día',
-    onchange: e => { if (e.target.value) setNight(day, { wake: e.target.value }); } });
+  // El iPhone pone la hora actual en cuanto tocas el campo: por eso no se guarda sola, sino al pulsar «Usar esta hora»
+  const wakeNow = L.fixed != null ? dayMin(L.fixed) : '';
+  const wakeSave = el('button', { type: 'button', class: 'primary', hidden: true, onclick: () => { if (wakeIn.value) setNight(day, { wake: wakeIn.value }); } }, 'Usar esta hora');
+  const wakeWarn = el('p', { class: 'ds-warn', hidden: true });
+  const wakeCheck = () => {
+    const v = wakeIn.value, late = v && L.first && toMin(v) > L.first.s;
+    wakeSave.hidden = !v || v === wakeNow;
+    wakeWarn.hidden = !late || wakeSave.hidden;
+    if (late) wakeWarn.textContent = `Ojo: es después de ${L.first.e.title} (${L.first.e.time}).`;
+  };
+  const wakeIn = el('input', { type: 'time', value: wakeNow, 'aria-label': 'Hora fija para ese día', oninput: () => wakeCheck(), onchange: () => wakeCheck() });
   const morning = el('section', { class: 'panel ds-sec' },
     el('header', {}, el('h2', {}, `Para ${when}`)),
     el('p', { style: 'margin:0' }, L.first ? ['Lo primero: ', B(`${L.first.e.time} ${L.first.e.title}`), L.latest != null ? ['. En pie antes de las ', B(dayMin(L.latest)), ` (${sl.margin} min antes).`] : '.']
       : L.free ? ['Día sin nada con hora: te despierto como muy tarde a las ', B(dayMin(L.latest)), '.'] : 'No tienes nada con hora.'),
     !L.off || L.chosenOff || L.fixed != null ? el('div', { class: 'wk-row' },
-      el('label', { class: 'wk-row' }, 'Quiero levantarme a las', wakeIn),
+      el('label', { class: 'wk-row' }, 'Quiero levantarme a las', wakeIn), wakeSave, wakeWarn,
       L.chosenOff ? null : el('button', { type: 'button', class: 'ghost', onclick: () => setNight(day, { off: true }) }, 'Ese día sin alarma'),
       L.fixed != null || L.chosenOff ? el('button', { type: 'button', onclick: () => clearNight(day) }, 'Volver a lo automático') : null) : null,
     !L.off ? el('div', { class: 'ds-table' }, el('span', { class: 'label' }, 'Según a qué hora te acuestes'),
@@ -8375,7 +8416,8 @@ function watchReason() {
   const when = new Date(L.at), ago = ymd(when) === ymd(new Date()) ? `hoy a las ${hm(L.at)}` : `el ${dayName(ymd(when))} a las ${hm(L.at)}`;
   const note = !L.n ? 'El atajo no mandó ninguna fase del sueño. Revisa que la búsqueda sea del tipo «Análisis del sueño» y de los últimos 1 días.'
     : L.stages < L.n ? `De ${L.n} fases, entendí ${L.stages}. Llegó esto: «${L.ex}».`
-    : L.dates < L.n ? `No entendí las horas de las fases (llegó «${L.ex}»). En FASEINI y FASEFIN, toca la variable y pon Formato de fecha › ISO 8601.`
+    : L.dates < L.n && /\d{4}-\d{2}-\d{2}(?!T)\s*$/.test(L.ex) ? `Las fases llegan solo con la fecha, sin la hora (llegó «${L.ex}»). En el atajo, toca «Fecha de inicio» y las dos «Fecha de fin», y activa «Incluir hora ISO 8601».`
+    : L.dates < L.n ? `No entendí las horas de las fases (llegó «${L.ex}»). En FASEINI y FASEFIN, toca la variable, pon Formato de fecha › ISO 8601 y activa «Incluir hora ISO 8601».`
     : L.res === 'siesta' ? 'Solo encontré siestas: la noche no estaba en las últimas 24 h. Ejecuta el atajo por la mañana, después de despertarte.'
     : L.res === 'nada' ? 'Llegaron datos, pero no había 2 horas seguidas de sueño.'
     : 'La última noche que llegó es de hace más de un día. Ejecuta el atajo esta mañana.';
