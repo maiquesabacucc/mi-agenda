@@ -1316,6 +1316,66 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 .mt-fields:empty{display:none}
 .mt-note{margin:0;font-size:.85rem;color:var(--muted);line-height:1.4}
 @media (prefers-reduced-motion:reduce){.goal-bar i{transition:none}}
+
+/* ===== Bienvenida y perfil ===== */
+.onb{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg);overflow-y:auto}
+.onb[hidden]{display:none}
+.onb-in{width:100%;max-width:440px;display:grid;gap:14px}
+.onb-dots{display:flex;gap:6px}
+.onb-dots i{width:28px;height:4px;border-radius:2px;background:var(--line)}
+.onb-dots i.past{background:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.onb-dots i.on{background:var(--accent)}
+.onb-title{margin:6px 0 0;font:800 1.8rem var(--display);font-stretch:105%;line-height:1.1}
+.onb-sub{margin:0;color:var(--muted);line-height:1.45}
+.onb-body{display:grid;gap:12px;margin-top:6px}
+.onb-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.onb-tile{white-space:normal;min-height:76px;gap:8px}
+.onb-tile .ui-ico{color:var(--ac,var(--accent))}
+.onb-tile[aria-checked="true"]{border-color:var(--ac,var(--accent));background:color-mix(in srgb,var(--ac,var(--accent)) 16%,var(--bg));box-shadow:inset 0 0 0 1px var(--ac,var(--accent))}
+.onb-times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.onb-foot{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:6px}
+.onb-foot button{justify-content:center;padding:13px;font-size:1rem;border-radius:12px}
+.onb-foot button[hidden]{display:inline-flex;visibility:hidden}
+.onb-later{justify-self:center}
+.yo-field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.yo-field > span:first-child{font-weight:600}
+.yo-field select{width:auto;max-width:60%}
+.yo-seg{flex:1;max-width:280px}
+.yo-seg button{padding:8px 4px;font-size:.85rem}
+.yo-times{display:flex;align-items:center;gap:6px}
+.yo-times input{width:auto;min-height:40px;padding:6px 10px}
+.yo-areas{display:grid}
+.yo-area{padding:10px 0;border-top:1px solid var(--line)}
+.yo-area:first-child{border-top:0}
+.yo-area-n{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.yo-area-n .ui-ico{color:var(--ac)}
+.area-card.mode{box-shadow:inset 0 0 0 2px var(--ac)}
+
+/* ===== Calculadora de PR ===== */
+.rm-panel{display:grid;gap:12px}
+.rm-panel > header{margin-bottom:0}
+.rm-ex{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rm-ex button{font-size:.82rem;padding:9px 2px}
+.rm-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rm-in .rm-rpe{grid-column:1/-1}
+.rm-in .pd-field[hidden]{display:none}
+.rm-best{justify-self:start;padding-left:0;color:var(--accent)}
+.rm-best[hidden]{display:none}
+.rm-out{display:grid;gap:10px}
+.rm-head{display:grid;gap:2px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--sec) 14%,var(--surface0))}
+.rm-k{font-size:.8rem;font-weight:600;color:var(--muted)}
+.rm-big{font-family:var(--display);font-size:2.2rem;font-weight:800;font-stretch:105%;line-height:1.05}
+.rm-conf{font-size:.82rem;font-weight:600}
+.rm-conf.alta{color:var(--fit)}.rm-conf.media{color:var(--sec)}.rm-conf.baja{color:var(--muted)}
+.rm-line{margin:0;font-weight:600}
+.rm-warn{margin:0;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--warn) 12%,var(--surface0));line-height:1.45}
+.rm-sub{margin:4px 0 0;font-size:.8rem;font-weight:600;color:var(--muted)}
+.rm-plan{list-style:none;margin:0;padding:0;display:grid}
+.rm-plan li{display:grid;grid-template-columns:58px auto minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.rm-plan li:first-child{border-top:0}
+.rm-n{color:var(--muted);font-size:.85rem}
+.rm-pl{font-size:.8rem;text-align:right}
+.rm-est{display:block;font-size:.78rem;color:var(--sec);font-weight:600}
 </style>
 </head>
 <body>
@@ -1832,6 +1892,19 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
         <header><h2>Mis PR</h2></header>
         <ul class="records" id="records"></ul>
       </div>
+      <div class="panel rm-panel" id="rmPanel">
+        <header><h2>Calculadora de PR</h2></header>
+        <div class="pd-seg rm-ex" id="rmEx" role="radiogroup" aria-label="Ejercicio"></div>
+        <div class="rm-in">
+          <label class="pd-field"><span class="pd-lab" id="rmLoadL">Peso en la barra (kg)</span><input id="rmLoad" type="number" inputmode="decimal" step="0.5" placeholder="100"></label>
+          <label class="pd-field"><span class="pd-lab">Repeticiones</span><input id="rmReps" type="number" inputmode="numeric" min="1" max="60" step="1" placeholder="5"></label>
+          <label class="pd-field rm-rpe"><span class="pd-lab">¿Cuántas más podías hacer?</span><select id="rmRpe">
+            <option value="10">Ninguna, al fallo</option><option value="9.5">Quizá 1</option><option value="9">1 más</option><option value="8.5">1 o 2</option><option value="8">2 más</option><option value="7.5">2 o 3</option><option value="7">3 más</option><option value="6">4 o más</option></select></label>
+          <label class="pd-field" id="rmBwRow" hidden><span class="pd-lab">Tu peso (kg)</span><input id="rmBw" type="number" inputmode="decimal" step="0.1" placeholder="75"></label>
+        </div>
+        <button type="button" class="ghost rm-best" id="rmBest">Usar mi mejor serie</button>
+        <div class="rm-out" id="rmOut" aria-live="polite"></div>
+      </div>
     </div>
 
     <div class="panel">
@@ -2077,6 +2150,17 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
   </footer>
 </main>
 <!-- Nota de esfuerzo al acabar un entreno -->
+<div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-labelledby="onbTitle">
+  <div class="onb-in">
+    <div class="onb-dots" id="onbDots" aria-hidden="true"></div>
+    <h2 class="onb-title" id="onbTitle"></h2>
+    <p class="onb-sub" id="onbSub"></p>
+    <div class="onb-body" id="onbBody"></div>
+    <p class="pd-err" id="onbErr" role="alert"></p>
+    <div class="onb-foot"><button type="button" class="ghost" id="onbBack">Atrás</button><button type="button" class="primary" id="onbNext">Siguiente</button></div>
+    <button type="button" class="ghost onb-later" id="onbLater">Ahora no</button>
+  </div>
+</div>
 <div class="sheet" id="metaSheet" hidden>
   <div class="panel sheet-in pd-sheet" role="dialog" aria-modal="true" aria-labelledby="metaTitle">
     <div class="sheet-grip"></div>
@@ -3588,6 +3672,143 @@ $('#spEditDone').addEventListener('click', async () => {
 });
 $('#spNew').addEventListener('click', () => { openActSheet(''); openNewSport(); });
 
+/* ---------- calculadora de PR (1RM estimado) ----------
+   Todo sale del informe reports/Calculadora de 1RM por ejercicio.md:
+   - una sola curva de %1RM según las repeticiones efectivas n = reps + (10 − RPE): fila RPE 10 de Tuchscherer
+     hasta 10, puente en 11 y Epley inversa de 12 a 20 (más realista según Nuzzo 2024);
+   - sentadilla: de 7 a 10 repeticiones, media de Epley y Lombardi (las series largas inflan el 1RM);
+   - dominadas: se calcula con tu peso + el lastre (asistencia = lastre negativo);
+   - peso muerto rumano: no hay 1RM validado, así que el dato es orientativo y mandan los récords por repeticiones;
+   - con RPE < 7 o más repeticiones del tope no se estima: solo récord de repeticiones. */
+const RM_PCT = { 1: 100, 2: 95.5, 3: 92.2, 4: 89.2, 5: 86.3, 6: 83.7, 7: 81.1, 8: 78.6, 9: 76.2, 10: 73.9,
+  11: 72.7, 12: 71.4, 13: 69.8, 14: 68.2, 15: 66.7, 16: 65.2, 17: 63.8, 18: 62.5, 19: 61.2, 20: 60 };
+const RM_PCT_SQ = { ...RM_PCT, 7: 81.7, 8: 80.1, 9: 78.6, 10: 77.2 };
+const RM_EX = {
+  banca: { n: 'Press banca', short: 'Banca', max: 12, names: ['press banca', 'press banca con barra'] },
+  sentadilla: { n: 'Sentadilla', short: 'Sentadilla', max: 10, names: ['sentadilla', 'sentadilla con barra'] },
+  dominadas: { n: 'Dominadas', short: 'Dominadas', max: 20, bw: true, names: ['dominadas'] },
+  rumano: { n: 'Peso muerto rumano', short: 'Rumano', max: 10, names: ['peso muerto rumano'] }
+};
+const RM_MARGIN = { alta: 0.04, media: 0.07, baja: 0.10 };
+const RM_CONF_T = { alta: 'Fiable', media: 'Aproximado', baja: 'Orientativo' };
+function rmPct(n, ex) {
+  const t = ex === 'sentadilla' ? RM_PCT_SQ : RM_PCT, a = Math.floor(n), b = Math.ceil(n);
+  return (a === b ? t[a] : t[a] + (t[b] - t[a]) * (n - a)) / 100;
+}
+function rmConf(ex, n, rpe) {
+  if (rpe < 8) return 'baja';
+  if (ex === 'rumano') return n <= 8 ? 'media' : 'baja';
+  if (n <= 6 && rpe >= 9) return 'alta';
+  if (ex === 'sentadilla') return n <= 6 ? 'media' : 'baja';
+  return n <= 10 ? 'media' : 'baja';
+}
+// load: kg en la barra; en dominadas, el lastre (negativo si es asistida). bw: tu peso (solo dominadas)
+function rmEstimate({ ex, load, reps, rpe = 10, bw = 0 }) {
+  const E = RM_EX[ex], n = reps + (10 - rpe);
+  if (!(reps >= 1) || rpe < 7 || n > E.max) return { onlyReps: true, n };
+  const sys = E.bw ? bw + load : load;
+  if (!(sys > 0)) return { onlyReps: true, n };
+  const base = reps === 1 && rpe >= 9.5 ? sys : sys / rmPct(Math.max(1, n), ex);
+  const e1rm = Math.round(base * 2) / 2, conf = rmConf(ex, n, rpe);
+  const r = { e1rm, conf, n, range: [Math.round(e1rm * (1 - RM_MARGIN[conf])), Math.round(e1rm * (1 + RM_MARGIN[conf]))] };
+  if (E.bw) { r.added = Math.round((e1rm - bw) * 10) / 10; r.rel = Math.round(e1rm / bw * 100) / 100; }
+  return r;
+}
+const rmRound = (x, step, down) => (down ? Math.floor(x / step + 1e-9) : Math.round(x / step)) * step;
+// Carga para hacer `reps` dejando (10 − rpe) en reserva; a partir del 90 % se redondea hacia abajo
+function rmTarget({ ex, e1rm, reps, rpe, bw = 0, bar = 20, step = 2.5 }) {
+  const pc = rmPct(Math.min(20, reps + (10 - rpe)), ex), down = pc >= 0.9, total = e1rm * pc;
+  if (RM_EX[ex].bw) return { added: rmRound(total - bw, step, down) };
+  return { total: Math.max(bar, bar + rmRound(total - bar, step, down)) };
+}
+function rmPlates(total, bar = 20, discs = [25, 20, 15, 10, 5, 2.5, 1.25]) {
+  let rest = (total - bar) / 2;
+  const side = [];
+  for (const d of discs) while (rest >= d - 1e-9) { side.push(d); rest -= d; }
+  return side;
+}
+// Peso corporal del último pesaje en o antes de un día
+function bwOn(day) {
+  const ws = [...(S.weights || [])].filter(w => !day || w.date <= day).sort((a, b) => a.date.localeCompare(b.date));
+  return ws.length ? Number(ws[ws.length - 1].kg) : null;
+}
+// Todas tus series de un ejercicio (de las sesiones de gimnasio)
+function rmSets(ex) {
+  const names = RM_EX[ex].names, out = [];
+  (S.events || []).forEach(ev => (ev.ex || []).forEach(x => {
+    if (!names.includes((x.name || '').trim().toLowerCase())) return;
+    (x.sets || []).forEach(st => { const reps = Number(st.reps) || 0; if (reps) out.push({ kg: Number(st.kg) || 0, reps, rpe: Number(st.rpe) || 10, date: ev.date }); });
+  }));
+  return out;
+}
+// La serie con el mejor 1RM estimado (fiable o aproximado si hay; si no, la que haya)
+function rmBestSet(ex) {
+  let best = null;
+  rmSets(ex).forEach(st => {
+    // Tu peso de ese día; si aún no te habías pesado, el primero que tengas
+    const bw = RM_EX[ex].bw ? (bwOn(st.date) || [...(S.weights || [])].sort((x, y) => x.date.localeCompare(y.date)).map(w => Number(w.kg))[0] || 0) : 0;
+    if (RM_EX[ex].bw && !bw) return;
+    const r = rmEstimate({ ex, load: st.kg, reps: st.reps, rpe: st.rpe, bw });
+    if (r.onlyReps) return;
+    const score = r.e1rm - (r.conf === 'baja' ? 1000 : 0);
+    if (!best || score > best.score) best = { ...st, bw, r, score };
+  });
+  return best;
+}
+let rmEx = 'banca';
+function renderRmCalc() {
+  const E = RM_EX[rmEx];
+  $('#rmEx').replaceChildren(...Object.entries(RM_EX).map(([k, x]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(rmEx === k), onclick: () => { rmEx = k; renderRmCalc(); } }, x.short)));
+  $('#rmLoadL').textContent = E.bw ? 'Lastre (kg)' : 'Peso en la barra (kg)';
+  $('#rmLoad').placeholder = E.bw ? '0 (asistida: −20)' : '100';
+  $('#rmBwRow').hidden = !E.bw;
+  if (E.bw && !$('#rmBw').value) { const b = bwOn(); if (b) $('#rmBw').value = b; }
+  $('#rmBest').hidden = !rmBestSet(rmEx);
+  renderRmOut();
+}
+function renderRmOut() {
+  const E = RM_EX[rmEx], out = $('#rmOut');
+  const num = id => Number(String($('#' + id).value).replace(',', '.'));
+  const load = num('rmLoad') || 0, reps = Math.round(num('rmReps')), rpe = Number($('#rmRpe').value), bw = num('rmBw');
+  if (!reps || (!E.bw && !(load > 0))) { out.replaceChildren(el('p', { class: 'mt-note' }, E.bw ? 'Pon cuántas hiciste y con qué lastre (0 si fueron sin peso).' : 'Pon el peso y las repeticiones de una serie que hayas hecho.')); return; }
+  if (E.bw && !(bw > 0)) { out.replaceChildren(el('p', { class: 'mt-note' }, 'En las dominadas levantas tu cuerpo entero: pon tu peso para calcularlo.')); return; }
+  const r = rmEstimate({ ex: rmEx, load, reps, rpe, bw });
+  if (r.onlyReps) {
+    out.replaceChildren(el('p', { class: 'rm-warn' }, rpe < 7 ? 'Con tantas repeticiones en reserva no se puede estimar bien el máximo. Prueba con una serie más cerca del fallo.'
+      : `Con más de ${E.max} repeticiones el 1RM ya no es fiable. Guárdalo como récord de repeticiones y, para medir fuerza, ${E.bw ? 'añade lastre' : 'sube el peso'}.`));
+    return;
+  }
+  const kg = v => `${kgText(v)} kg`;
+  const head = el('div', { class: 'rm-head' },
+    el('span', { class: 'rm-k' }, rmEx === 'rumano' ? 'Tu 1RM orientativo' : E.bw ? 'Tu 1RM (tú + lastre)' : 'Tu 1RM estimado'),
+    el('b', { class: 'rm-big num' }, kg(r.e1rm)),
+    el('span', { class: `rm-conf ${r.conf}` }, `${RM_CONF_T[r.conf]} · entre ${r.range[0]} y ${r.range[1]} kg`));
+  const extra = [];
+  if (E.bw) extra.push(el('p', { class: 'rm-line' }, r.added >= 0 ? `Una dominada con +${kgText(r.added)} kg de lastre` : `Una dominada con ${kgText(-r.added)} kg de asistencia`, el('span', { class: 'muted' }, ` · ${String(r.rel).replace('.', ',')} × tu peso`)));
+  if (rmEx === 'rumano') extra.push(el('p', { class: 'mt-note' }, 'En el rumano no hay fórmulas validadas: fíate más de tus récords por repeticiones que de este número.'));
+  if (rmEx === 'sentadilla' && r.n > 6) extra.push(el('p', { class: 'mt-note' }, 'En sentadilla, con series largas el cálculo tiende a pasarse: ya lo he ajustado a la baja.'));
+  // Cargas para planificar: siempre dejando 2 en reserva (RPE 8)
+  const repsList = E.bw ? [3, 5, 8, 10, 12] : rmEx === 'rumano' ? [5, 8, 10, 12] : [1, 3, 5, 8, 10];
+  const rows = repsList.map(n => {
+    const rpeT = n === 1 ? 9 : 8, t = rmTarget({ ex: rmEx, e1rm: r.e1rm, reps: n, rpe: rpeT, bw });
+    const what = E.bw ? (t.added > 0 ? `+${kgText(t.added)} kg` : t.added < 0 ? `${kgText(-t.added)} kg de asistencia` : 'Sin lastre') : kg(t.total);
+    const plates = !E.bw && t.total > 20 ? rmPlates(t.total) : null;
+    return el('li', {}, el('span', { class: 'rm-n' }, `${n} ${n === 1 ? 'rep' : 'reps'}`), el('b', { class: 'num' }, what),
+      el('span', { class: 'muted rm-pl' }, plates ? `${plates.map(kgText).join(' + ')} por lado` : n === 1 ? 'dejando 1' : 'dejando 2'));
+  });
+  out.replaceChildren(head, ...extra, el('p', { class: 'rm-sub' }, 'Cargas para tus series (dejando 2 en reserva; la individual, 1)'), el('ul', { class: 'rm-plan' }, rows));
+}
+['rmLoad', 'rmReps', 'rmBw'].forEach(id => $('#' + id).addEventListener('input', renderRmOut));
+$('#rmRpe').addEventListener('change', renderRmOut);
+$('#rmBest').addEventListener('click', () => {
+  const b = rmBestSet(rmEx);
+  if (!b) return;
+  $('#rmLoad').value = b.kg; $('#rmReps').value = b.reps; $('#rmRpe').value = String(b.rpe >= 7 ? b.rpe : 10);
+  if (RM_EX[rmEx].bw && b.bw) $('#rmBw').value = b.bw;
+  renderRmOut();
+  toast(`Tu mejor serie: ${kgText(b.kg)} kg × ${b.reps} (${shortDate(b.date)})`);
+});
+
 const PR_LIFTS = [
   { label: 'Dominadas', names: ['dominadas'] },
   { label: 'Press banca', names: ['press banca', 'press banca con barra'] },
@@ -3659,9 +3880,16 @@ function renderActs() {
     }));
     return { label: lift.label, best };
   });
-  $('#records').replaceChildren(...pr.map(({ label, best }) => el('li', {},
-    el('span', {}, label, best ? el('span', { class: 'muted', style: 'font-size:.8rem' }, ' · ' + shortDate(best.date)) : null),
-    el('span', { class: 'num' }, !best ? '—' : best.kg ? `${kgText(best.kg)} kg × ${best.reps}` : `${best.reps} reps`))));
+  const exOf = { 'Dominadas': 'dominadas', 'Press banca': 'banca', 'Sentadilla': 'sentadilla', 'Peso muerto rumano': 'rumano' };
+  $('#records').replaceChildren(...pr.map(({ label, best }) => {
+    const ex = exOf[label], b = ex ? rmBestSet(ex) : null;
+    const est = b ? (ex === 'dominadas' ? `1RM ≈ ${b.r.added >= 0 ? '+' : ''}${kgText(b.r.added)} kg de lastre` : `1RM ≈ ${kgText(b.r.e1rm)} kg${ex === 'rumano' ? ' (orientativo)' : ''}`) : '';
+    return el('li', {},
+      el('span', {}, label, best ? el('span', { class: 'muted', style: 'font-size:.8rem' }, ' · ' + shortDate(best.date)) : null,
+        est ? el('span', { class: 'rm-est' }, est) : null),
+      el('span', { class: 'num' }, !best ? '—' : best.kg ? `${kgText(best.kg)} kg × ${best.reps}` : `${best.reps} reps`));
+  }));
+  renderRmCalc();
 }
 
 /* pantalla de entreno: va aparte y solo se cierra cuando la terminas, aunque pase la hora programada */
@@ -6317,6 +6545,8 @@ const UI_ICONS = {
   notes: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   chevron: '<path d="M9 5l7 7-7 7"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
   scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.5-2"/>'
@@ -7181,6 +7411,120 @@ $('#metaDel').addEventListener('click', () => {
 $('#metaSheet').addEventListener('click', e => { if (e.target === e.currentTarget) metaClose(); });
 $('#metaSheet').addEventListener('keydown', e => { if (e.key === 'Escape') metaClose(); });
 
+/* ---------- tu perfil: quién eres, qué quieres mejorar y tu modo ---------- */
+// private/perfil { name, role, areas: [pestañas visibles], wake, bed, mode, onboarded }
+const ROLES = [['estudio', 'Estudio', 'school'], ['trabajo', 'Trabajo', 'briefcase'], ['ambos', 'Estudio y trabajo', 'layers'], ['otro', 'Otra cosa', 'target']];
+const MODES = [['normal', 'Normal'], ['examenes', 'Exámenes'], ['vacaciones', 'Vacaciones']];
+const perfil = () => ({ name: '', role: '', areas: null, wake: '07:30', bed: '23:30', mode: 'normal', ...(((S.priv || {}).perfil) || {}) });
+function savePerfil(fields) {
+  const next = { ...perfil(), ...fields };
+  delete next.id;
+  S.priv = S.priv || {};
+  S.priv.perfil = { id: 'perfil', ...next };
+  renderAll();
+  if (db) db.collection('private').doc('perfil').set(next).catch(e => toast(errMsg(e)));
+}
+// Áreas que se ven, según lo que elegiste y el modo: en vacaciones no hay Estudios; en exámenes, Estudios va primero
+function visibleAreas() {
+  const P = perfil(), keep = P.areas && P.areas.length ? new Set(P.areas) : null;
+  let list = AREAS.filter(a => !keep || keep.has(a.tab));
+  if (P.mode === 'vacaciones') list = list.filter(a => a.tab !== 'estudios');
+  if (P.mode === 'examenes') list = [...list.filter(a => a.tab === 'estudios'), ...list.filter(a => a.tab !== 'estudios')];
+  if (P.mode === 'examenes' && !list.some(a => a.tab === 'estudios')) list.unshift(AREAS[0]);
+  return list;
+}
+const hhmmMin = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+// Mañana: desde 1 h antes de levantarte hasta 4 h después. Noche: desde 2 h antes de acostarte
+function dayMoment(now = new Date()) {
+  const P = perfil(), m = now.getHours() * 60 + now.getMinutes(), w = hhmmMin(P.wake) ?? 450, b = hhmmMin(P.bed) ?? 1410;
+  const inRange = (a, z) => a <= z ? m >= a && m < z : m >= a || m < z;
+  if (inRange((w - 60 + 1440) % 1440, (w + 240) % 1440)) return 'manana';
+  if (inRange((b - 120 + 1440) % 1440, (w - 60 + 1440) % 1440)) return 'noche';
+  return 'dia';
+}
+
+// La bienvenida: 5 preguntas cortas
+let onb = null;
+const ONB_STEPS = ['nombre', 'rol', 'areas', 'horario', 'meta'];
+function onbOpen() {
+  const P = perfil();
+  onb = { i: 0, name: P.name || '', role: P.role || '', areas: P.areas ? [...P.areas] : null, wake: P.wake, bed: P.bed, goal: null };
+  $('#onb').hidden = false;
+  document.documentElement.classList.add('sheet-open');
+  onbRender();
+}
+function onbClose() { $('#onb').hidden = true; document.documentElement.classList.remove('sheet-open'); onb = null; }
+const onbTile = (label, ico, on, fn, tab) => el('button', { type: 'button', class: 'pd-tile onb-tile', role: 'radio', 'aria-checked': String(!!on), style: tab ? `--ac:var(--c-${tab})` : null, onclick: fn }, ico ? uiIcon(ico, 20) : null, el('b', {}, label));
+function onbDefaultAreas(role) {
+  const all = AREAS.map(a => a.tab);
+  return role === 'trabajo' || role === 'otro' ? all.filter(t => t !== 'estudios') : all;
+}
+function onbRender() {
+  const step = ONB_STEPS[onb.i], body = $('#onbBody');
+  $('#onbDots').replaceChildren(...ONB_STEPS.map((_, i) => el('i', { class: i === onb.i ? 'on' : i < onb.i ? 'past' : '' })));
+  $('#onbBack').hidden = onb.i === 0;
+  $('#onbNext').textContent = onb.i === ONB_STEPS.length - 1 ? 'Empezar' : 'Siguiente';
+  $('#onbErr').textContent = '';
+  const T = (t, sub) => { $('#onbTitle').textContent = t; $('#onbSub').textContent = sub; };
+  if (step === 'nombre') {
+    T('¡Hola! ¿Cómo te llamas?', 'Así te saludo cada mañana.');
+    const inp = el('input', { id: 'onbName', class: 'pd-title-in', maxlength: 30, autocomplete: 'given-name', placeholder: 'Tu nombre', value: onb.name, oninput: e => { onb.name = e.target.value; } });
+    body.replaceChildren(inp);
+    setTimeout(() => inp.focus(), 60);
+  }
+  if (step === 'rol') {
+    T('¿A qué te dedicas?', 'Para enseñarte lo que te sirve.');
+    body.replaceChildren(el('div', { class: 'pd-dates onb-grid' }, ROLES.map(([k, t, ico]) => onbTile(t, ico, onb.role === k, () => { onb.role = k; onb.areas = onbDefaultAreas(k); onbRender(); }))));
+  }
+  if (step === 'areas') {
+    T('¿Qué quieres mejorar?', 'Elige las partes de tu vida que quieres ver. Puedes cambiarlo cuando quieras en Yo.');
+    const sel = new Set(onb.areas || onbDefaultAreas(onb.role));
+    body.replaceChildren(el('div', { class: 'pd-dates onb-grid' }, AREAS.map(a => el('button', { type: 'button', class: 'pd-tile onb-tile', role: 'checkbox', 'aria-checked': String(sel.has(a.tab)), style: `--ac:var(--c-${a.tab})`,
+      onclick: () => { sel.has(a.tab) ? sel.delete(a.tab) : sel.add(a.tab); onb.areas = AREAS.map(x => x.tab).filter(t => sel.has(t)); onbRender(); } }, uiIcon(a.ico, 20), el('b', {}, a.n)))));
+  }
+  if (step === 'horario') {
+    T('¿Cuál es tu horario normal?', 'Por la mañana verás tu energía y el plan; por la noche, el repaso del día.');
+    body.replaceChildren(el('div', { class: 'onb-times' },
+      el('label', { class: 'pd-field' }, el('span', { class: 'pd-lab', style: 'margin:0' }, 'Me levanto a las'), el('input', { type: 'time', value: onb.wake, onchange: e => { onb.wake = e.target.value || onb.wake; } })),
+      el('label', { class: 'pd-field' }, el('span', { class: 'pd-lab', style: 'margin:0' }, 'Me acuesto a las'), el('input', { type: 'time', value: onb.bed, onchange: e => { onb.bed = e.target.value || onb.bed; } }))));
+  }
+  if (step === 'meta') {
+    T('Elige tu primera meta', 'Se rellena sola con lo que apuntes. Puedes añadir más en Progreso.');
+    const sel = new Set(onb.areas || onbDefaultAreas(onb.role)), ideas = [];
+    if (sel.has('entrenos')) ideas.push({ type: 'entreno', target: 3, sport: '', name: 'Entrenar 3 veces por semana', tab: 'entrenos', ico: 'barbell' });
+    if (sel.has('despertar')) ideas.push({ type: 'sueno', target: 5, hours: 8, name: 'Dormir 8 h', tab: 'despertar', ico: 'moon' });
+    if (sel.has('menus')) ideas.push({ type: 'comida', target: 5, name: 'Comer en mi objetivo', tab: 'menus', ico: 'food' });
+    const ex = sel.has('estudios') ? upcomingExams()[0] : null;
+    if (ex) ideas.unshift({ type: 'estudio', examId: ex.id, name: `Aprobar ${ex.subject || ex.title}`, tab: 'estudios', ico: 'school' });
+    body.replaceChildren(el('div', { class: 'pd-dates onb-grid' }, [...ideas.map(g => onbTile(g.name, g.ico, onb.goal && onb.goal.name === g.name, () => { onb.goal = g; onbRender(); }, g.tab)),
+      onbTile('Ahora no', null, onb.goal === false, () => { onb.goal = false; onbRender(); })]));
+  }
+}
+function onbNext() {
+  const step = ONB_STEPS[onb.i];
+  if (step === 'nombre' && !onb.name.trim()) { $('#onbErr').textContent = 'Escribe tu nombre (o pulsa «Ahora no»).'; return; }
+  if (step === 'rol' && !onb.role) { $('#onbErr').textContent = 'Elige una opción.'; return; }
+  if (step === 'areas' && onb.areas && !onb.areas.length) { $('#onbErr').textContent = 'Elige al menos un área.'; return; }
+  if (onb.i < ONB_STEPS.length - 1) { onb.i++; onbRender(); return; }
+  const o = onb;
+  onbClose();
+  savePerfil({ name: o.name.trim().slice(0, 30), role: o.role, areas: o.areas || onbDefaultAreas(o.role), wake: o.wake, bed: o.bed, onboarded: true });
+  if (o.goal) { const { tab: _t, ico: _i, ...g } = o.goal; saveMetas([...metasList(), { ...g, id: 'g' + Date.now().toString(36), created: new Date().toISOString() }]); }
+  toast(o.name.trim() ? `¡Listo, ${o.name.trim()}! Tu orbital ya está a tu medida` : '¡Listo! Tu orbital ya está a tu medida');
+  showTab('hoy'); window.scrollTo(0, 0);
+}
+$('#onbNext').addEventListener('click', onbNext);
+$('#onbBack').addEventListener('click', () => { if (onb && onb.i > 0) { onb.i--; onbRender(); } });
+$('#onbLater').addEventListener('click', () => { onbClose(); savePerfil({ onboarded: true }); });
+$('#onb').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); onbNext(); } });
+// Se pregunta una vez, cuando ya han llegado tus datos y has entrado con tu cuenta
+let onbAsked = false;
+function maybeOnboard() {
+  if (onbAsked || !db || !authUser || !S.privLoaded || perfil().onboarded) return;
+  onbAsked = true;
+  setTimeout(onbOpen, 600);
+}
+
 /* ---------- áreas de tu vida ---------- */
 // Cada área es una de las pantallas de siempre, con su color del logo y un dato vivo para la franja de Hoy
 const AREAS = [
@@ -7231,7 +7575,14 @@ function areaCard(a) {
   return el('button', { type: 'button', class: 'area-card', role: 'listitem', style: `--ac:var(--c-${a.tab})`, onclick: () => { showTab(a.tab); window.scrollTo(0, 0); } },
     uiIcon(a.ico, 20), el('b', {}, a.n), el('span', {}, areaNow(a.tab) || ' '));
 }
-function renderHoyAreas() { const box = $('#hoyAreas'); if (box) box.replaceChildren(...AREAS.map(areaCard)); }
+function renderHoyAreas() {
+  const box = $('#hoyAreas');
+  if (!box) return;
+  const P = perfil(), kids = visibleAreas().map(areaCard);
+  // En época de exámenes, un aviso delante con lo que falta
+  if (P.mode === 'examenes') { try { const ex = upcomingExams()[0]; if (ex) { const n = daysUntil(ex.date); kids.unshift(el('button', { type: 'button', class: 'area-card mode', role: 'listitem', style: '--ac:var(--c-estudios)', onclick: () => { showTab('estudios'); window.scrollTo(0, 0); } }, uiIcon('school', 20), el('b', {}, 'Modo exámenes'), el('span', {}, `${ex.title} ${n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`}`))); } } catch { } }
+  box.replaceChildren(...kids);
+}
 
 // Hoy cambia con la hora: por la mañana tu energía, por la noche el repaso del día
 function renderHoyMoment() {
@@ -7240,22 +7591,23 @@ function renderHoyMoment() {
   const now = new Date(), h = now.getHours(), today = ymd(now);
   let kids = null, go = null, cls = '';
   try {
-    if (h >= 5 && h < 12) {
+    const moment = dayMoment(now), nm = perfil().name ? `, ${perfil().name}` : '';
+    if (moment === 'manana') {
       const E = energyToday();
       cls = 'night';
       go = () => { showTab('despertar'); window.scrollTo(0, 0); };
       kids = [moonSvg(E ? E.f : null, 46, E ? E.name : 'Sin datos de anoche'),
-        el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, 'Buenos días · tu energía'), el('b', {}, E ? E.name : 'Sin datos de anoche'),
+        el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, `Buenos días${nm} · tu energía`), el('b', {}, E ? E.name : 'Sin datos de anoche'),
           el('span', { class: 'hm-s' }, E ? E.why : 'Se llenará cuando llegue tu noche del reloj.'))];
-    } else if (h >= 21 || h < 5) {
-      const day = h < 5 ? ymd(addDays(now, -1)) : today;
+    } else if (moment === 'noche') {
+      const day = h < 12 ? ymd(addDays(now, -1)) : today;
       const evs = eventsOn(day).filter(e => !isPend(e) && (e.kind === 'tarea' || e.time));
       const done = evs.filter(e => e.done).length;
       let kcal = 0, any = false;
       MEALS.forEach(([m]) => { const t = eatenTotals((S.nutri[nuKey(day, m)] || {}).plan); if (t) { kcal += t.kcal; any = true; } });
       cls = 'eve';
       go = () => { showTab('agenda'); openDay(day); window.scrollTo(0, 0); };
-      kids = [uiIcon('moon', 26), el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, 'Buenas noches · así ha ido tu día'),
+      kids = [uiIcon('moon', 26), el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, `Buenas noches${nm} · así ha ido tu día`),
         el('b', {}, evs.length ? `${done} de ${evs.length} hechas` : 'Día tranquilo'),
         el('span', { class: 'hm-s' }, any ? `Has comido ${nuFmt(kcal)} kcal. Mira abajo lo que tienes mañana.` : 'Mira abajo lo que tienes mañana.'))];
     }
@@ -7292,7 +7644,7 @@ function renderProgreso() {
         tile(`${tasksDone}/${tasks.length}`, 'Tareas hechas', 'notas'),
         tile(last ? `${kgText(last.kg)} kg` : '—', dw == null ? 'Tu peso' : `${dw > 0 ? '+' : dw < 0 ? '−' : ''}${kgText(Math.abs(Math.round(dw * 10) / 10))} kg en 7 días`, 'menus'))),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tus áreas')),
-      el('div', { class: 'hoy-areas wrap' }, AREAS.map(areaCard))));
+      el('div', { class: 'hoy-areas wrap' }, visibleAreas().map(areaCard))));
 }
 
 // Yo: tu cuenta, tus áreas y los ajustes
@@ -7301,11 +7653,27 @@ function renderYo() {
   if (!box) return;
   const row = (t, sub, fn) => el('button', { type: 'button', class: 'yo-row', onclick: fn }, el('span', {}, el('b', {}, t), sub ? el('small', {}, sub) : null), uiIcon('chevron', 18));
   const go = (tab, sel) => () => { showTab(tab); if (sel) { const x = document.querySelector(sel); if (x) { if (x.tagName === 'DETAILS') x.open = true; x.scrollIntoView({ block: 'start' }); return; } } window.scrollTo(0, 0); };
+  const P = perfil(), keep = new Set(P.areas && P.areas.length ? P.areas : AREAS.map(a => a.tab));
+  const roleSel = el('select', { 'aria-label': 'A qué te dedicas', onchange: e => savePerfil({ role: e.target.value }) }, [['', 'Sin elegir'], ...ROLES.map(r => [r[0], r[1]])].map(([v, t]) => el('option', { value: v }, t)));
+  roleSel.value = P.role || '';
+  const timeIn = (k, label) => el('input', { type: 'time', value: P[k], 'aria-label': label, onchange: e => { if (e.target.value) savePerfil({ [k]: e.target.value }); } });
   box.replaceChildren(
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, P.name ? `Hola, ${P.name}` : 'Tú')),
+      el('div', { class: 'yo-field' }, el('span', {}, 'Tu modo'),
+        el('div', { class: 'pd-seg yo-seg', role: 'radiogroup', 'aria-label': 'Modo' }, MODES.map(([k, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(P.mode === k), onclick: () => savePerfil({ mode: k }) }, t)))),
+      el('p', { class: 'mt-note' }, P.mode === 'examenes' ? 'Estudios va primero y Hoy te recuerda tu próximo examen.' : P.mode === 'vacaciones' ? 'Estudios queda oculto mientras estés de vacaciones.' : 'Todo como siempre.'),
+      el('label', { class: 'yo-field' }, el('span', {}, 'A qué te dedicas'), roleSel),
+      el('div', { class: 'yo-field' }, el('span', {}, 'Tu horario'), el('span', { class: 'yo-times' }, timeIn('wake', 'Me levanto a las'), el('span', { class: 'muted' }, 'a'), timeIn('bed', 'Me acuesto a las'))),
+      row('Repetir las preguntas de bienvenida', 'Nombre, áreas, horario y primera meta', () => onbOpen())),
+    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Áreas que ves')),
+      el('div', { class: 'yo-areas' }, AREAS.map(a => el('label', { class: 'acct-check yo-area', style: `--ac:var(--c-${a.tab})` },
+        el('input', { type: 'checkbox', checked: keep.has(a.tab), onchange: e => {
+          const next = AREAS.map(x => x.tab).filter(t => t === a.tab ? e.target.checked : keep.has(t));
+          if (!next.length) { e.target.checked = true; toast('Deja al menos un área'); return; }
+          savePerfil({ areas: next });
+        } }), el('span', { class: 'yo-area-n' }, uiIcon(a.ico, 18), a.n))))),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tu cuenta')),
       row('Cuenta, avisos y copias de seguridad', authUser ? authUser.email : 'Entra para guardar tus datos', () => acctOpen())),
-    el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tus áreas')),
-      el('div', { class: 'hoy-areas wrap' }, AREAS.map(areaCard))),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Ajustes')),
       row('Despertador, bombilla y atajos', 'En Descanso', go('despertar')),
       row('Objetivos de comida', 'En Comida', go('menus', '#v-menus details')),
@@ -9087,7 +9455,7 @@ $('#imFile').addEventListener('change', async e => {
   sub('events', rows => S.events = rows);
   sub('workouts', rows => S.workouts = rows);
   sub('menus', rows => { S.menus = Object.fromEntries(rows.map(r => [r.id, r])); });
-  sub('private', rows => { S.priv = Object.fromEntries(rows.map(r => [r.id, r])); });
+  sub('private', rows => { S.priv = Object.fromEntries(rows.map(r => [r.id, r])); S.privLoaded = true; setTimeout(maybeOnboard, 0); });
   sub('push', rows => { S.pushSubs = rows; });
   sub('health', rows => { S.health = Object.fromEntries(rows.map(r => [r.id, r])); });
   sub('exercises', rows => { S.exFichas = Object.fromEntries(rows.map(r => [r.id, r])); });
