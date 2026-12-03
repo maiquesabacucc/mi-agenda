@@ -1253,7 +1253,9 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 #v-estudios{--sec:var(--c-estudios)}#v-progreso{--sec:var(--c-progreso)}#v-yo{--sec:var(--c-yo)}
 .tabs button[data-tab="progreso"][aria-selected="true"],.tabs button[data-tab="yo"][aria-selected="true"]{color:var(--c-hoy)}
 .fx-fab{display:none!important}
-.tabs .tab-add{flex:none;align-self:center;width:52px;height:52px;min-height:0;margin:-6px 4px 0;padding:0;border-radius:50%;border:0;background:#F3E9C8;color:#0E1630;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+/* Cinco huecos iguales: Hoy, Agenda, +, Progreso y Yo (antes eran 7) */
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+.tabs .tab-add{flex:none;align-self:center;justify-self:center;width:52px;height:52px;min-height:0;margin:-6px 0 0;padding:0;border-radius:50%;border:0;background:#F3E9C8;color:#0E1630;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .tabs .tab-add svg{width:26px;height:26px}
 .tabs .tab-add:active{transform:scale(.95)}
 .pg-back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;padding:2px 0;margin:0 0 2px -4px;min-height:0;color:var(--accent);font-weight:700;font-size:.95rem}
