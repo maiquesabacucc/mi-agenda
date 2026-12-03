@@ -1,6 +1,34 @@
 [
  {
   "mode": "redesign",
+  "depth": "restyle",
+  "scope": "app",
+  "theme": "ribbon",
+  "axes": "light/grotesk-sans/chromatic-teal",
+  "shape": "app screen",
+  "prompt": "orbital: versión de día (dawn) que cambia sola con el horario; Yo › Aspecto",
+  "date": "2026-12-03"
+ },
+ {
+  "mode": "redesign",
+  "depth": "restyle",
+  "scope": "app",
+  "theme": "ribbon",
+  "axes": "dark/grotesk-sans/warm",
+  "shape": "app screen",
+  "prompt": "orbital: app personal para organizarse la vida; tema Noche elegido entre cuatro",
+  "waived": [
+   "24b"
+  ],
+  "dismissed": [
+   "56",
+   "F7 pill"
+  ],
+  "kept": "every screen, control and handler; one colour per section; logo, moon and Sueño night",
+  "date": "2026-12-03"
+ },
+ {
+  "mode": "redesign",
   "depth": "polish",
   "scope": "app",
   "prompt": "orbital, agenda personal: polish",

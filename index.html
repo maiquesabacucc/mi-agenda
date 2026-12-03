@@ -6,8 +6,22 @@
 <title>orbital</title>
 <meta name="description" content="Agenda personal: día, clases, entrenos, comidas y hábitos.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#F1F2EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121417" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#040810">
+<script>
+/* Día o noche antes de pintar nada: lo que elegiste en Yo, o tu horario (guardado la última vez que se abrió).
+   Noche desde 2 h antes de acostarte hasta 1 h antes de levantarte, como en «Hoy». */
+(function () {
+  try {
+    var pref = localStorage.getItem('orbital-look') || 'auto', h = JSON.parse(localStorage.getItem('orbital-hours') || 'null') || { w: 450, b: 1410 };
+    var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), a = (h.b - 120 + 1440) % 1440, z = (h.w - 60 + 1440) % 1440;
+    var night = a <= z ? (m >= a && m < z) : (m >= a || m < z);
+    if (pref === 'dia' || (pref === 'auto' && !night)) {
+      document.documentElement.setAttribute('data-scheme', 'day');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F5F1E9');
+    }
+  } catch (e) {}
+})();
+</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,48 +30,64 @@
 <meta name="apple-mobile-web-app-title" content="orbital">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
 <style>
-/* Hallmark · checked: 2026-12-03 · genre: editorial (inferred) · shape: app screen
- * floor: 0 FAIL · fixed: 11 (7a, 10a, 34, 39a, 48, 55a, 63, 67, 38iii, 40, 3) · structural: printed (F7)
- * waive 24b: hand-tuned app density; re-spacing 323 values would shift every screen the owner keeps
+/* Hallmark · checked: 2026-12-03 · genre: atmospheric · theme: ribbon (by request) · ribbon: two-in-the-morning at night, dawn by day (by the owner's hours) · shape: app screen
+ * floor: 0 FAIL · kept: every screen, control and handler; one colour per section, the logo, the moon and the night of Sueño · structural: printed (F7)
  * dismissed 56 (false positive): .sess-top sticks inside the fixed session overlay, its own scroller; it never meets the week header
- * built: the project · redesign: polish · v2.0.0 */
-/* Diseño "a la vista": gris claro, tinta, cobalto para lo que se toca y amarillo subrayador solo para "ahora".
-   Una sola familia (Archivo); las horas y cifras, en su versión ancha. */
+ * dismissed F7 pill: .seg is a segmented control and the bars are meters; Ribbon sets every control as a pill
+ * dismissed 41 (false positive): .goal-bar i is the filled part of a progress bar and holds no text
+ * built: the project · redesign: restyle · v2.0.0 */
+/* Hallmark · waive 24b · 323 hand-tuned spacing values across every screen · the restyle keeps each screen's spacing exactly as the owner uses it every day */
+/* Diseño "Noche" (Hallmark · Ribbon, de madrugada): azul casi negro hasta los bordes, tinta crema,
+   un solo ámbar encendido para lo que se toca y un color suave por apartado.
+   Instrument Sans fina para títulos y cifras; Figtree para leer. Piezas iluminadas desde arriba. */
 :root{
-  --bg:#F1F2EE; --surface:#FFFFFF; --ink:#16191D; --muted:#5F6670; --line:#E3E5E0; --edge:#C9CDC6;
-  --accent:#2E49D8; --accent-ink:#FFFFFF; --accent-soft:#E3E8FB;
-  --hot:#D6423A; --hot-ink:#FFFFFF; --brand:#16191D; --brand-ink:#FFFFFF; --tile-lbl:#F3E04B; --hl:#F3E04B;
-  --bar:#FFFFFF; --bar-ink:#5F6670; --bar-on:#2E49D8;
-  --fit:#1E8A5A; --fit-soft:#DDF1E6; --food:#A15C0B; --food-soft:#F6E7D2; --warn:#C2362E;
-  --display:'Archivo', 'Segoe UI', system-ui, sans-serif;
-  --body:'Archivo', 'Segoe UI', system-ui, sans-serif;
-  --mono:'Archivo', 'Segoe UI', system-ui, sans-serif;
-  --r:14px;
+  --bg:oklch(13.2% .022 258); --surface:oklch(16.4% .022 258); --ink:oklch(93.5% .012 85); --muted:oklch(72% .02 255); --line:oklch(25% .022 258); --edge:oklch(36% .02 258);
+  --accent:oklch(82% .095 68); --accent-ink:oklch(20% .03 62); --accent-soft:oklch(27% .04 68);
+  --hot:oklch(74% .13 25); --hot-ink:oklch(18% .03 25); --brand:oklch(93.5% .012 85); --brand-ink:oklch(13.2% .022 258); --tile-lbl:oklch(58% .1 90); --hl:oklch(86% .12 88);
+  --bar:oklch(11.5% .02 258); --bar-ink:oklch(64% .02 255); --bar-on:oklch(82% .095 68);
+  --fit:oklch(80% .1 160); --fit-soft:oklch(25% .04 160); --food:oklch(80% .1 70); --food-soft:oklch(26% .04 70); --warn:oklch(76% .13 25);
+  --display:'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --body:'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --mono:'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
+  --r:20px;
+  /* Noche: piezas iluminadas desde arriba, pozos hundidos y un resplandor de horizonte al fondo */
+  --edge-light:inset 0 1px 0 oklch(100% 0 0 / .07); --lit-top:oklch(100% 0 0 / .35);
+  --sheen:linear-gradient(oklch(100% 0 0 / .06),oklch(0% 0 0 / .12)); --sheen-lit:linear-gradient(oklch(100% 0 0 / .2),oklch(0% 0 0 / .06));
+  --panel-light:linear-gradient(oklch(100% 0 0 / .035),transparent 45%);
+  --shadow-part:0 1px 0 oklch(0% 0 0 / .4),0 10px 18px -6px oklch(0% 0 0 / .5); --shadow-panel:0 1px 0 oklch(0% 0 0 / .35),0 24px 48px -16px oklch(0% 0 0 / .6);
+  --glow-low:oklch(30% .05 240 / .55); --glow-high:oklch(45% .07 68 / .16);
+  --well:oklch(11% .02 258); --well-shade:oklch(0% 0 0 / .5); --day:oklch(15% .022 258); --toast:oklch(22% .022 258);
   /* Colores fijos de la app, con nombre: sombras, la noche y la luna de Sueño, señales */
   --shade-10:rgba(0,0,0,.1); --shade-12:rgba(0,0,0,.12); --shade-18:rgba(0,0,0,.18); --shade-25:rgba(0,0,0,.25); --shade-30:rgba(0,0,0,.3); --shade-fab:rgba(22,25,29,.28);
-  --paper:#FBFBF8; --fit-ink:#F7FBF8; --scrim-base:#11141A; --ink-deep:#16191D; --ink-night:#121417; --hl-yellow:#F3E04B; --undo-dark:#6B5B00; --crater:#0B0D12;
+  --paper:#FBFBF8; --fit-ink:oklch(18% .03 160); --scrim-base:#11141A; --ink-deep:#16191D; --ink-night:#121417; --hl-yellow:#F3E04B; --undo-dark:#6B5B00; --crater:#0B0D12;
   --night:#0E1630; --night-ink:#E8ECFA; --night-dim:#A9B3DA; --night-line:#22305E; --night-line-2:#24315F; --night-edge:#3A4780; --night-tick:#7F8AC4;
   --night-tile:#18234A; --night-moon:#1B2547; --night-panel:#131C3B; --night-deep:#0B1229; --night-eve:#16243F;
   --night-accent:#A5A6FF; --night-accent-soft:#232E63; --night-btn:#1F2A56; --night-btn-h:#28356B;
   --moon:#F3E9C8; --moon-2:#D9CFAE; --moon-3:#9E9478; --moon-ink:#26215C; --moon-ink-2:#4A4290; --moon-ink-3:#655FA0;
   --sig-amber:#FFC46B; --sig-mint:#7FE0B5; --sig-red:#FF8A8A; --sig-rose:#FF9A9A; --sl-minus:#D6623A;
+  color-scheme:dark;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#121417; --surface:#1B1E23; --ink:#ECEEF0; --muted:#9AA1AB; --line:#2A2E35; --edge:#3A3F47;
-  --accent:#8EA2FF; --accent-ink:#0D1230; --accent-soft:#1E2647;
-  --hot:#FF6B60; --hot-ink:#1A0605; --brand:#ECEEF0; --brand-ink:#121417; --tile-lbl:#8A7A00; --hl:#E8D53A;
-  --bar:#16191D; --bar-ink:#8A919B; --bar-on:#9DB0FF;
-  --fit:#4FCB93; --fit-soft:#15352A; --food:#E5A54B; --food-soft:#3A2A14; --warn:#FF7A7F;
-  color-scheme:dark; } }
-:root[data-theme="dark"]{
-  --bg:#121417; --surface:#1B1E23; --ink:#ECEEF0; --muted:#9AA1AB; --line:#2A2E35; --edge:#3A3F47;
-  --accent:#8EA2FF; --accent-ink:#0D1230; --accent-soft:#1E2647;
-  --hot:#FF6B60; --hot-ink:#1A0605; --brand:#ECEEF0; --brand-ink:#121417; --tile-lbl:#8A7A00; --hl:#E8D53A;
-  --bar:#16191D; --bar-ink:#8A919B; --bar-on:#9DB0FF;
-  --fit:#4FCB93; --fit-soft:#15352A; --food:#E5A54B; --food-soft:#3A2A14; --warn:#FF7A7F;
-  color-scheme:dark; }
+/* De día (Ribbon «dawn»): papel cálido, tinta casi negra y un verde azulado para lo que se toca.
+   La app cambia sola a Noche con tu horario, o como elijas en Yo › Aspecto. */
+:root[data-scheme="day"]{
+  --bg:oklch(95.8% .011 82); --surface:oklch(98.2% .008 82); --ink:oklch(18% .006 80); --muted:oklch(47% .012 80); --line:oklch(89.5% .011 82); --edge:oklch(80% .012 82);
+  --accent:oklch(44% .075 190); --accent-ink:oklch(98% .006 85); --accent-soft:oklch(92% .028 190);
+  --hot:oklch(54% .15 28); --hot-ink:oklch(98% .006 85); --brand:oklch(18% .006 80); --brand-ink:oklch(98.2% .008 82); --tile-lbl:oklch(50% .1 90); --hl:oklch(88% .13 95);
+  --bar:oklch(98.2% .008 82); --bar-ink:oklch(47% .012 80); --bar-on:oklch(44% .075 190);
+  --fit:oklch(48% .1 160); --fit-soft:oklch(92% .04 160); --fit-ink:oklch(98% .006 85); --food:oklch(50% .11 65); --food-soft:oklch(93% .035 75); --warn:oklch(52% .16 28);
+  --edge-light:inset 0 1px 0 oklch(100% 0 0 / .6); --lit-top:oklch(100% 0 0 / .4);
+  --sheen:linear-gradient(oklch(100% 0 0 / .5),oklch(0% 0 0 / .03)); --sheen-lit:linear-gradient(oklch(100% 0 0 / .18),oklch(0% 0 0 / .08));
+  --panel-light:linear-gradient(oklch(100% 0 0 / .5),transparent 45%);
+  --shadow-part:0 1px 0 oklch(20% .01 80 / .16),0 8px 16px -8px oklch(20% .01 80 / .28); --shadow-panel:0 1px 0 oklch(20% .01 80 / .08),0 20px 40px -20px oklch(20% .02 80 / .3);
+  --glow-low:oklch(90% .035 190 / .55); --glow-high:oklch(92% .06 75 / .45);
+  --well:oklch(92.3% .014 82); --well-shade:oklch(20% .01 80 / .12); --day:oklch(95.8% .011 82); --toast:oklch(99% .005 85);
+  --c-hoy:oklch(44% .075 190); --c-agenda:oklch(48% .11 260); --c-estudios:oklch(50% .09 225); --c-entrenos:oklch(50% .13 55); --c-menus:oklch(48% .1 155);
+  --c-compra:oklch(52% .14 30); --c-notas:oklch(50% .08 90); --c-progreso:oklch(44% .075 190); --c-yo:oklch(48% .08 300); --c-despertar:#4B4DD9; --sec-ink:oklch(98% .006 85);
+  --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%235F6670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  color-scheme:light;
+}
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
@@ -921,9 +951,7 @@ button.qa-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border
 /* Deshacer en el aviso */
 #toast{display:flex;align-items:center;gap:12px;max-width:calc(100vw - 32px)}
 #toast[hidden]{display:none}
-.toast-undo{border:0;background:transparent;color:var(--hl);font-weight:800;padding:2px 4px;font-size:.9rem}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .toast-undo{color:var(--undo-dark)} }
-:root[data-theme="dark"] .toast-undo{color:var(--undo-dark)}
+.toast-undo{border:0;background:transparent;color:var(--accent);font-weight:700;padding:2px 4px;font-size:.9rem}
 /* Deslizar filas */
 .fx-row.swipe{position:relative;touch-action:pan-y;transform:translateX(var(--dx,0px));transition:transform .18s ease-out;background:var(--surface)}
 .fx-row.swipe.drag{transition:none}
@@ -1184,9 +1212,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:var(--ho
    Botones con relleno suave (sin bordes), campos de 16 px (el iPhone no hace zoom al escribir),
    desplegables con su flecha, casillas propias: cuadradas en formularios, redondas en tareas y compra,
    e interruptores en los ajustes. Va al final para que mande sobre las capas anteriores. */
-:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%235F6670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--knob:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23FFFFFF'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 7%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 12%,var(--surface))}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 9%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 14%,var(--surface))}}
-:root[data-theme="dark"]{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 9%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 14%,var(--surface))}
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--knob:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23FFFFFF'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 9%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 14%,var(--surface))}
 
 button,.btn{border:1px solid transparent;background:var(--btn);color:var(--ink);border-radius:10px;padding:9px 14px;font:600 .92rem var(--body);letter-spacing:0;transition:background-color .15s,color .15s,border-color .15s}
 @media (hover:hover){button:hover,.btn:hover{background:var(--btn-h)}}
@@ -1230,9 +1256,7 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 
 /* ===== Cada apartado, su color: el de su sección en el anillo del logo =====
    Las tarjetas se tiñen un poco de ese color, y botones principales, casillas y títulos lo usan. Sueño va entero en azul noche. */
-:root{--c-hoy:#2E49D8;--c-agenda:#0E7C96;--c-notas:#9A7300;--c-entrenos:#B0650A;--c-menus:#1E8A5A;--c-compra:#C2512E;--c-despertar:#4B4DD9;--sec-ink:#FFFFFF;--surface0:var(--surface);--line0:var(--line)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-hoy:#8EA2FF;--c-agenda:#4CC3E0;--c-notas:#F2C94C;--c-entrenos:#FFC46B;--c-menus:#7FE0B5;--c-compra:#F0997B;--c-despertar:#A5A6FF;--sec-ink:#121417}}
-:root[data-theme="dark"]{--c-hoy:#8EA2FF;--c-agenda:#4CC3E0;--c-notas:#F2C94C;--c-entrenos:#FFC46B;--c-menus:#7FE0B5;--c-compra:#F0997B;--c-despertar:#A5A6FF;--sec-ink:#121417}
+:root{--c-hoy:oklch(82% .095 68);--c-agenda:oklch(80% .075 235);--c-notas:oklch(86% .09 95);--c-entrenos:oklch(79% .1 40);--c-menus:oklch(82% .09 150);--c-compra:oklch(77% .1 15);--c-despertar:#A5A6FF;--sec-ink:oklch(18% .03 62);--surface0:var(--surface);--line0:var(--line)}
 #v-hoy{--sec:var(--c-hoy)}
 #v-agenda{--sec:var(--c-agenda)}
 #v-notas{--sec:var(--c-notas)}
@@ -1261,9 +1285,7 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 .ds-warn{margin:6px 0 0;width:100%;font-size:.85rem;color:var(--warn)}
 
 /* ===== Estructura nueva: barra de 5, áreas y Hoy según la hora ===== */
-:root{--c-agenda:#2E49D8;--c-estudios:#0E7C96;--c-progreso:#2E49D8;--c-yo:#2E49D8}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--c-agenda:#8EA2FF;--c-estudios:#4CC3E0;--c-progreso:#8EA2FF;--c-yo:#8EA2FF}}
-:root[data-theme="dark"]{--c-agenda:#8EA2FF;--c-estudios:#4CC3E0;--c-progreso:#8EA2FF;--c-yo:#8EA2FF}
+:root{--c-agenda:oklch(80% .075 235);--c-estudios:oklch(80% .07 195);--c-progreso:oklch(82% .095 68);--c-yo:oklch(80% .06 300)}
 #v-estudios{--sec:var(--c-estudios)}#v-progreso{--sec:var(--c-progreso)}#v-yo{--sec:var(--c-yo)}
 .tabs button[data-tab="progreso"][aria-selected="true"],.tabs button[data-tab="yo"][aria-selected="true"]{color:var(--c-hoy)}
 .fx-fab{display:none!important}
@@ -1393,9 +1415,42 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 .rm-pl{font-size:.8rem;text-align:right}
 .rm-est{display:block;font-size:.78rem;color:var(--sec);font-weight:600}
 
-/* Hallmark · el texto sobre verde, legible también en oscuro */
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fit-ink:#08261A}}
-:root[data-theme="dark"]{--fit-ink:#08261A}
+
+/* ===== Tema Noche (Hallmark · Ribbon, de madrugada) =====
+   Fondo casi negro con un resplandor de horizonte, letra fina (Instrument Sans 400 y 500, nunca gruesa),
+   tarjetas y botones como piezas iluminadas desde arriba y un solo ámbar encendido.
+   Las pantallas, los botones y lo que hace cada uno no cambian. Va al final para que mande. */
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(140% 60% at 50% 112%,var(--glow-low),transparent 62%),radial-gradient(80% 36% at 85% -8%,var(--glow-high),transparent 70%)}
+h1,h2,h3{font-weight:500;letter-spacing:-.025em}
+.pg-head h1{font-weight:400;font-stretch:100%;letter-spacing:-.035em;font-size:clamp(2rem,9.5vw,2.5rem);line-height:1.04}
+header h1,.sheet-head h2,.auth-in h1,.acct-sec h3{font-weight:500;font-stretch:100%}
+details.gym > summary,details.add summary,.hab-manage summary,.ex-add summary,details.fx-more > summary,.ds-fold summary,.acct-danger summary{font-weight:500}
+.tile b,.tile .big,.stat b,.pf-tiles b,.mac-tiles b,.ex-count b,.pl-total b,.pl-qty b,.ent-week b,.sp-info b,.ac-type b,.ws-head b,.wk-head b,.mday .dn,.hoy-meal b,.hr-time b,
+.goal-pct,.rm-big,.sl-num > b,.sl-t-big,.sl-moon-name,.wk-time,.ds-time,.sess-clock,#acPace{font-weight:500}
+.splash-wm{font-weight:500;font-stretch:100%;letter-spacing:-.035em}
+.sl-big,.ws-tile b,.ew-main b,.ew-side b,.onb-title,.pd-sh-head h2,.qa-cls b{font-weight:500}
+/* Instrument Sans va siempre a su ancho normal: sin versiones estrechas ni anchas */
+h2,.num,details.gym > summary,.pg-date b,.pd-sh-head h2,.fx-t,.fx-hab b,.qa-cls b,.mac-tiles b,.stat b,.ex-count b,.pf-tiles b,.ew-main b,.ew-side b,.sp-info b,.wk-head b,.pl-qty b,.pl-total b,.sess-clock,.hr-time b,
+.ws-head b,.ws-tile b,.wk-time,.ds-time,.sl-big,.sl-num > b,.sl-moon-name,.sl-t-big,.onb-title,.rm-big{font-stretch:100%}
+.panel{border:0;background:var(--panel-light),var(--surface);box-shadow:var(--edge-light),var(--shadow-panel)}
+#v-despertar .panel{box-shadow:var(--edge-light),var(--shadow-panel)}
+button:where(:not(.ghost,.day,.area-card,.pg-back,.tab-add,.pr-tile,.hoy-moment,.fx-daybtn,.fx-body,.fx-check,.fx-alarm,.hoy-meal,.wk-chip,.tl-ev,.mday,#v-despertar button,.tabs button,.seg button)){
+  border-radius:999px;background-image:var(--sheen);box-shadow:var(--edge-light),var(--shadow-part)}
+button.primary,.btn.primary{background-image:var(--sheen-lit);box-shadow:inset 0 1px 0 var(--lit-top),0 0 20px -4px color-mix(in oklab,var(--accent) 55%,transparent),var(--shadow-part)}
+button:disabled,button[disabled]{background-image:none;box-shadow:none}
+button:where(:not(.tabs button)):active{transform:translateY(1px)}
+.seg{border-radius:999px;background:var(--well);box-shadow:inset 0 1px 3px var(--well-shade)}
+.seg button{border-radius:999px}
+.day{background:var(--day);border-radius:12px}
+.tabs{background:color-mix(in oklab,var(--bar) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.area-card{border-radius:18px;background:var(--panel-light),color-mix(in oklab,var(--ac) 13%,var(--surface0));box-shadow:var(--edge-light),var(--shadow-part)}
+@media (hover:hover){.area-card:hover{background:var(--panel-light),color-mix(in oklab,var(--ac) 20%,var(--surface0))}}
+.area-card b{font-family:var(--display);font-weight:500}
+.pr-tile{border-radius:18px;box-shadow:var(--edge-light),var(--shadow-part)}
+.pr-tile b{font-family:var(--display);font-weight:400;font-size:2rem;letter-spacing:-.03em}
+#toast{background:var(--panel-light),var(--toast);color:var(--ink);box-shadow:var(--edge-light),var(--shadow-panel)}
+:root[data-scheme="day"] .tabs .tab-add{background:var(--night);color:var(--moon)}
 </style>
 </head>
 <body>
@@ -7462,6 +7517,30 @@ function dayMoment(now = new Date()) {
   if (inRange((b - 120 + 1440) % 1440, (w - 60 + 1440) % 1440)) return 'noche';
   return 'dia';
 }
+// Aspecto: claro de día y Noche desde 2 h antes de acostarte (lo mismo que «Hoy»), o siempre uno, como elijas en Yo
+const LOOKS = [['auto', 'Automático'], ['dia', 'Día'], ['noche', 'Noche']];
+function lookPref() { try { return localStorage.getItem('orbital-look') || 'auto'; } catch (e) { return 'auto'; } }
+function applyLook() {
+  let night;
+  try {
+    const pref = lookPref();
+    if (pref === 'auto' && !S.privLoaded) return; // hasta que llega tu horario, manda lo que se decidió al abrir
+    const P = perfil();
+    try { localStorage.setItem('orbital-hours', JSON.stringify({ w: hhmmMin(P.wake) ?? 450, b: hhmmMin(P.bed) ?? 1410 })); } catch (e) {}
+    night = pref === 'noche' || (pref === 'auto' && dayMoment() === 'noche');
+  } catch (e) { return; }
+  const root = document.documentElement;
+  if (night) root.removeAttribute('data-scheme'); else root.setAttribute('data-scheme', 'day');
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', night ? '#040810' : '#F5F1E9');
+}
+function setLook(k) {
+  try { localStorage.setItem('orbital-look', k); } catch (e) {}
+  applyLook();
+  renderYo();
+}
+setInterval(applyLook, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) applyLook(); });
 
 // La bienvenida: 5 preguntas cortas
 let onb = null;
@@ -7673,7 +7752,8 @@ function renderYo() {
   if (!box) return;
   const row = (t, sub, fn) => el('button', { type: 'button', class: 'yo-row', onclick: fn }, el('span', {}, el('b', {}, t), sub ? el('small', {}, sub) : null), uiIcon('chevron', 18));
   const go = (tab, sel) => () => { showTab(tab); if (sel) { const x = document.querySelector(sel); if (x) { if (x.tagName === 'DETAILS') x.open = true; x.scrollIntoView({ block: 'start' }); return; } } window.scrollTo(0, 0); };
-  const P = perfil(), keep = new Set(P.areas && P.areas.length ? P.areas : AREAS.map(a => a.tab));
+  const P = perfil(), keep = new Set(P.areas && P.areas.length ? P.areas : AREAS.map(a => a.tab)), look = lookPref();
+  const clock = (m, d) => { const x = ((m + d) % 1440 + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
   const roleSel = el('select', { 'aria-label': 'A qué te dedicas', onchange: e => savePerfil({ role: e.target.value }) }, [['', 'Sin elegir'], ...ROLES.map(r => [r[0], r[1]])].map(([v, t]) => el('option', { value: v }, t)));
   roleSel.value = P.role || '';
   const timeIn = (k, label) => el('input', { type: 'time', value: P[k], 'aria-label': label, onchange: e => { if (e.target.value) savePerfil({ [k]: e.target.value }); } });
@@ -7695,6 +7775,9 @@ function renderYo() {
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tu cuenta')),
       row('Cuenta, avisos y copias de seguridad', authUser ? authUser.email : 'Entra para guardar tus datos', () => acctOpen())),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Ajustes')),
+      el('div', { class: 'yo-field' }, el('span', {}, 'Aspecto'),
+        el('div', { class: 'pd-seg yo-seg', role: 'radiogroup', 'aria-label': 'Aspecto' }, LOOKS.map(([k, t]) => el('button', { type: 'button', role: 'radio', 'aria-checked': String(look === k), onclick: () => setLook(k) }, t)))),
+      el('p', { class: 'mt-note' }, look === 'auto' ? `Claro de día y Noche de ${clock(hhmmMin(P.bed) ?? 1410, -120)} a ${clock(hhmmMin(P.wake) ?? 450, -60)}, según tu horario.` : look === 'dia' ? 'Siempre claro.' : 'Siempre Noche.'),
       row('Despertador, bombilla y atajos', 'En Descanso', go('despertar')),
       row('Objetivos de comida', 'En Comida', go('menus', '#v-menus details')),
       row('Tipos de tarea y asignaturas', 'En Agenda y Estudios', go('agenda'))));
@@ -7745,6 +7828,7 @@ function renderTab(t) {
   TAB_RENDER[t]();
 }
 function renderAll() {
+  applyLook();
   dayCache.clear();
   indexUni();
   renderCheckins();
