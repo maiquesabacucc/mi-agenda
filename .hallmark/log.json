@@ -1,5 +1,24 @@
 [
  {
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "ribbon",
+  "signature": "three layouts of Hoy: the line, the deck, the orbit dial",
+  "sections": [
+   "Hoy A",
+   "Hoy B",
+   "Hoy C",
+   "comparison bench"
+  ],
+  "prompt": "la app más interactiva posible con un estilo limpio, innovador y claro",
+  "waived": [
+   "24b"
+  ],
+  "entry": "ideas/hoy.html",
+  "date": "2026-12-03",
+  "mode": "build"
+ },
+ {
   "mode": "redesign",
   "depth": "restyle",
   "scope": "app",

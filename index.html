@@ -6374,7 +6374,7 @@ function renderHoy() {
     try {
       const P = bedPlan(), txt = alarmText(), dm = dimOf('despertar');
       if (P && now.getHours() < 18) { const c = todayM(P.coffee); if (c > nowMin && c < 1440) marks.push({ s: c, li: () => lnMark(dayMin(P.coffee), 'Último café', `Para dormirte a las ${dayMin(P.bed)}`, dm) }); }
-      if (P || txt) marks.push({ s: P ? Math.max(todayM(P.bed), nowMin + 1) : 1439, li: () => lnMark(P ? dayMin(P.bed) : '', 'A dormir', txt, dm) });
+      if (P || txt) marks.push({ s: P ? Math.max(todayM(P.bed), nowMin + 1) : 1439, bed: true, li: () => lnMark(P ? dayMin(P.bed) : '', 'A dormir', txt, dm) });
     } catch (e) { }
   }
   const entries = [...rest.map(t => ({ s: t.s, t })), ...marks].sort((a, b) => a.s - b.s || (a.t ? 0 : 1) - (b.t ? 0 : 1));
@@ -6402,9 +6402,10 @@ function renderHoy() {
     ol.push(el('li', { class: 'ln-grp' }, el('span', {}, 'Cuando puedas'),
       pends.length > 3 ? el('button', { type: 'button', class: 'ghost', 'data-f': 'pends', onclick: () => { showTab('notas'); window.scrollTo(0, 0); } }, `Ver los ${pends.length} pendientes`) : null), ...items, habs);
   };
+  // «Cuando puedas» va al final de lo que tiene hora, justo antes de «A dormir»: la línea se lee seguida
   entries.forEach(x => {
     if (!nowPut && (x.t ? x.t.f : x.s) > nowMin) putNow();
-    if (!x.t) { ol.push(x.li()); return; }
+    if (!x.t) { if (x.bed && !grpPut) putGroup(); ol.push(x.li()); return; }
     if (fil === 'todo' && prevEnd != null) {
       const g0 = ceil15(Math.max(prevEnd, nowMin)), g1 = x.t.s;
       if (g1 - g0 >= 45) ol.push(el('li', {}, el('button', { type: 'button', class: 'ln-gap', 'data-f': 'gap:' + g0, onclick: () => openWizard({ date: today, slot: [g0, g1] }) },
@@ -6413,7 +6414,6 @@ function renderHoy() {
     const isF = x.t === focus, more = current.slice(1).map(t => t.e.title).join(', ');
     ol.push(lnRow(x.t.e, { ...o, focus: isF, cur: isF && x.t === cur, done: !isF && !!(x.t.e.done || x.t.e.missed), dim: dimOf(areaOfEv(x.t.e)),
       when: !isF ? null : x.t === cur ? `Ahora, quedan ${waitText(x.t.f - nowMin)}${more ? `. A la vez: ${more}` : ''}` : `Empieza en ${waitText(x.t.s - nowMin)}` }));
-    if (isF) putGroup();
     if (x.t.f > nowMin) prevEnd = Math.max(prevEnd ?? 0, x.t.f);
   });
   if (!nowPut) putNow();
