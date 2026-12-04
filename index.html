@@ -32,13 +32,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
 <style>
-/* Hallmark · checked: 2026-12-03 · genre: atmospheric · theme: ribbon (by request) · ribbon: two-in-the-morning at night, dawn by day (by the owner's hours) · shape: app screen
+/* Hallmark · checked: 2026-12-04 · genre: atmospheric · theme: ribbon (by request) · ribbon: two-in-the-morning at night, dawn by day (by the owner's hours) · shape: app screen
  * floor: 0 FAIL · kept: every screen, control and handler; one colour per section, the logo, the moon and the night of Sueño · structural: printed (F7)
  * dismissed 56 (false positive): .sess-top sticks inside the fixed session overlay, its own scroller; it never meets the week header
  * dismissed F7 pill: .seg is a segmented control and the bars are meters; Ribbon sets every control as a pill
  * dismissed 41 (false positive): .goal-bar i is the filled part of a progress bar and holds no text
+ * dismissed F4 (false positive): the filled «Hoy» is the back button, hidden on Hoy itself; its neighbour is the search icon
+ * dismissed F7 pill on .ln-cap-box: it is the text field of the capture bar, a control
  * built: the project · redesign: restyle · v2.0.0 */
-/* Hallmark · waive 24b · 323 hand-tuned spacing values across every screen · the restyle keeps each screen's spacing exactly as the owner uses it every day */
+/* Hallmark · waive 24b · 366 hand-tuned spacing values across every screen · the restyle keeps each screen's spacing exactly as the owner uses it every day; the day line aligns its rows to a 66px time column */
 /* Diseño "Noche" (Hallmark · Ribbon, de madrugada): azul casi negro hasta los bordes, tinta crema,
    un solo ámbar encendido para lo que se toca y un color suave por apartado.
    Instrument Sans fina para títulos y cifras; Figtree para leer. Piezas iluminadas desde arriba. */
@@ -1451,6 +1453,172 @@ button:where(:not(.tabs button)):active{transform:translateY(1px)}
 .pr-tile b{font-family:var(--display);font-weight:400;font-size:2rem;letter-spacing:-.03em}
 #toast{background:var(--panel-light),var(--toast);color:var(--ink);box-shadow:var(--edge-light),var(--shadow-panel)}
 :root[data-scheme="day"] .tabs .tab-add{background:var(--night);color:var(--moon)}
+/* ===== Hoy en una línea (A + B): filtro por área, la tira de la semana, el día por horas y la barra de escribir =====
+   Las piezas que se tocan son píldoras iluminadas desde arriba, como en el resto de la app. El movimiento solo dice qué ha cambiado. */
+#v-hoy{padding-bottom:64px}
+.ln-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px -16px -6px;padding:2px 16px 6px}
+.ln-chips::-webkit-scrollbar{display:none}
+.ln-chip{flex:none;position:relative;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px 0 11px;border:1px solid var(--line);border-radius:999px;background:transparent;box-shadow:none;color:var(--muted);font:500 .88rem var(--body)}
+.ln-chip::before{content:"";position:absolute;inset:-4px 0}
+.ln-chip .ui-ico{color:var(--ac)}
+.ln-chip.all{padding-left:14px}
+.ln-chip[aria-pressed="true"]{background:var(--ac);border-color:transparent;color:var(--sec-ink)}
+.ln-chip[aria-pressed="true"] .ui-ico{color:var(--sec-ink)}
+.ln-chip.all[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+@media (hover:hover){.ln-chip:hover{background:color-mix(in oklab,var(--ac,var(--ink)) 12%,transparent);color:var(--ink)}.ln-chip[aria-pressed="true"]:hover{background:var(--ac);color:var(--sec-ink)}.ln-chip.all[aria-pressed="true"]:hover{background:var(--ink);color:var(--bg)}}
+.ln-note{display:flex;align-items:center;gap:12px;margin:0;padding:10px 10px 10px 14px;border-radius:16px;background:color-mix(in oklab,var(--ac) 13%,var(--surface0));font-size:.9rem}
+.ln-note[hidden]{display:none}
+.ln-note > .ui-ico{flex:none;color:var(--ac)}
+.ln-note p{flex:1;min-width:0;margin:0}
+.ln-note button{flex:none;min-height:40px}
+
+.ln-rail{display:grid;grid-auto-flow:column;grid-auto-columns:max-content;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px -8px;padding:2px 16px 10px}
+.ln-rail:empty{display:none}
+.ln-rail::-webkit-scrollbar{display:none}
+.ln-rail:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ln-rail > *{scroll-snap-align:start}
+.ln-wk{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;width:164px;min-height:128px;padding:12px;border-radius:18px;background:radial-gradient(120% 90% at 0 0,color-mix(in oklab,var(--ac) 16%,transparent),transparent 70%),var(--panel-light),var(--surface0);box-shadow:var(--edge-light),var(--shadow-part);color:var(--ink)}
+.ln-wk-hit{position:absolute;inset:0;z-index:1;min-height:0;padding:0;border:0;border-radius:inherit;background:transparent;box-shadow:none}
+@media (hover:hover){.ln-wk-hit:hover{background:color-mix(in oklab,var(--ink) 5%,transparent)}}
+.ln-wk-hit:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ln-wk-top{display:flex;align-items:flex-start;gap:6px;font-size:.84rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.ln-wk-top .ui-ico{flex:none;margin-top:1px;color:var(--ac)}
+.ln-wk.has-plus .ln-wk-top{padding-right:46px}
+.ln-wk .fig{display:block;font:500 1.44rem/1.05 var(--display);font-variant-numeric:tabular-nums}
+.ln-wk small{display:block;margin-top:3px;color:var(--muted);font-size:.74rem;line-height:1.3}
+.ln-wk.ok .fig{color:var(--fit)}
+.ln-bar{height:4px;margin-top:8px;border-radius:4px;background:var(--well);overflow:hidden}
+.ln-bar i{display:block;height:100%;background:var(--ac);transform-origin:0 50%;transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.ln-plus{position:absolute;top:10px;right:10px;z-index:2;min-width:44px;min-height:34px;padding:0 10px;border:0;border-radius:999px;background:color-mix(in oklab,var(--ac) 24%,transparent);box-shadow:none;color:var(--ink);font-weight:700;font-size:.85rem;justify-content:center}
+@media (hover:hover){.ln-plus:hover{background:color-mix(in oklab,var(--ac) 36%,transparent)}}
+.ln-wk.moment{width:264px;background:radial-gradient(90% 80% at 100% 0,var(--night-line),transparent 70%),var(--night);color:var(--night-ink);box-shadow:inset 0 1px 0 var(--night-line),var(--shadow-part)}
+.ln-wk.moment small{color:var(--night-dim);font-size:.8rem}
+.ln-wk.moment .row-m{display:flex;align-items:center;gap:12px}
+.ln-wk.moment .row-m > span{min-width:0}
+.ln-wk.moment .ui-ico{flex:none;color:var(--night-accent)}
+.ln-moon-btn{position:relative;z-index:2;align-self:flex-start;min-height:38px;padding:0 14px;border:0;border-radius:999px;background:var(--sheen-lit),var(--moon);box-shadow:var(--shadow-part);color:var(--night);font-weight:700;font-size:.85rem}
+@media (hover:hover){.ln-moon-btn:hover{background:var(--sheen-lit),var(--moon-2)}}
+.ln-moon-btn:focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+
+.ln{list-style:none;margin:0;padding:0;position:relative}
+.ln::before{content:"";position:absolute;left:61px;top:18px;bottom:18px;width:2px;border-radius:2px;background:var(--line)}
+.ln > li{position:relative;margin:0 0 4px}
+.ln-row{border-radius:16px;touch-action:pan-y}
+.ln-under{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-radius:16px;font-weight:700;font-size:.85rem;opacity:0}
+.ln-row[data-swipe="right"] .ln-under{opacity:1;background:var(--fit);color:var(--fit-ink)}
+.ln-row[data-swipe="left"] .ln-under{opacity:1;background:var(--accent-soft);color:var(--ink);justify-content:flex-end}
+.ln-row[data-swipe="right"] .ln-under span:last-child,.ln-row[data-swipe="left"] .ln-under span:first-child{display:none}
+.ln-row[data-swipe] .ln-card{background:var(--bg)}
+.ln-card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;display:grid;grid-template-columns:44px 12px minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:56px;padding:4px 8px 4px 2px;border-radius:16px;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.ln-row.dragging .ln-card{transition:none}
+.ln-tm{display:grid;justify-items:end;font:500 .9rem/1.2 var(--display);font-variant-numeric:tabular-nums}
+.ln-tm small{font:400 .72rem/1.2 var(--body);color:var(--muted)}
+.ln-tm.none{font:400 .72rem/1.25 var(--body);color:var(--muted);text-align:right}
+.ln-dot{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;border:2px solid var(--ac);background:var(--bg);justify-self:center}
+.ln-body{display:grid;gap:1px;justify-items:start;min-width:0;min-height:44px;align-content:center;padding:2px 0;border:0;border-radius:8px;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+span.ln-body{cursor:default}
+.ln-body .t{font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.ln-body small{color:var(--muted);font-size:.8rem;line-height:1.3}
+.ln-body em{font-style:normal;color:var(--accent);font-weight:600;font-size:.82rem}
+@media (hover:hover){button.ln-body:hover{background:none}button.ln-body:hover .t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}}
+.ln-row.late small{color:var(--hot);font-weight:600}
+.ln-row.done .t{color:var(--muted);text-decoration:line-through}
+.ln-row.done .ln-dot{background:var(--ac)}
+.ln-row.dim,.ln-mark.dim,.fx-hab.dim{opacity:.32}
+.ln-row.lift .ln-card{background:var(--surface);box-shadow:var(--edge-light),var(--shadow-panel);z-index:3}
+.ln-row.lift .ln-tm{color:var(--accent)}
+.ln-row.focus .ln-card{padding:12px 10px 12px 2px;background:radial-gradient(120% 90% at 100% 0,color-mix(in oklab,var(--ac) 16%,transparent),transparent 60%),var(--panel-light),var(--surface);box-shadow:var(--edge-light),var(--shadow-panel)}
+.ln-row.focus .t{font:500 1.3rem/1.15 var(--display)}
+.ln-row.focus .ln-dot{width:14px;height:14px;background:var(--ac)}
+.ln-row.flash .ln-card{animation:lnFlash 1.4s cubic-bezier(.2,.8,.2,1)}
+@keyframes lnFlash{0%{box-shadow:0 0 0 2px var(--accent)}100%{box-shadow:0 0 0 2px transparent}}
+.ln-acts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 6px 66px}
+.ln-acts button{min-height:40px;padding:0 14px;font-size:.88rem}
+.ln-acts button.quiet{background:transparent;box-shadow:none;color:var(--accent)}
+.ln-card button.ln-del{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0 8px;border-radius:999px;background:transparent;box-shadow:none;color:var(--muted);font-size:.82rem;font-weight:600}
+.ln-card button.ln-del[data-armed]{color:var(--hot)}
+@media (hover:hover){.ln-card button.ln-del:hover{background:var(--btn)}}
+@media (hover:hover){.ln-acts button.quiet:hover{background:var(--btn)}}
+.ln-chk{position:relative;display:grid;place-items:center;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--edge);background:transparent;box-shadow:none;color:var(--fit-ink)}
+.ln-chk::before{content:"";position:absolute;inset:-7px}
+.ln-chk .ui-ico{opacity:0;transition:opacity .15s}
+.ln-chk[aria-pressed="true"]{background:var(--fit);border-color:var(--fit)}
+.ln-chk[aria-pressed="true"] .ui-ico{opacity:1}
+@media (hover:hover){.ln-chk:hover{background:color-mix(in oklab,var(--fit) 18%,transparent);border-color:var(--fit)}.ln-chk[aria-pressed="true"]:hover{background:var(--fit)}}
+.ln-go{min-height:36px;padding:0 14px;border:0;background:var(--sheen-lit),var(--fit);color:var(--fit-ink);font-weight:700;font-size:.85rem}
+.ln-mark .ln-dot{border-style:dashed;border-color:var(--edge)}
+.ln-mark .t{font-weight:500}
+.ln-fold,.ln-gap{display:grid;grid-template-columns:44px 12px minmax(0,1fr);align-items:center;gap:0 10px;width:100%;min-height:44px;padding:0 0 0 2px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--muted);font:400 .88rem var(--body);text-align:left}
+.ln-fold .knot{position:relative;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--edge);justify-self:center}
+.ln-fold b{font-weight:500;color:var(--ink)}
+.ln-gap .box{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px dashed var(--edge);border-radius:14px;transition:border-color .22s cubic-bezier(.2,.8,.2,1),color .22s cubic-bezier(.2,.8,.2,1)}
+.ln-gap .box b{font-weight:600;color:var(--accent)}
+@media (hover:hover){.ln-fold:hover,.ln-gap:hover{background:none;color:var(--ink)}.ln-gap:hover .box{border-color:var(--accent)}}
+.ln > li.ln-now{display:grid;grid-template-columns:44px 12px minmax(0,1fr);align-items:center;gap:0 10px;padding:0 0 0 2px;margin:6px 0 10px;color:var(--accent);font:600 .88rem/1 var(--display);font-variant-numeric:tabular-nums}
+.ln-now .tmn{text-align:right}
+.ln-now .knob{position:relative;z-index:1;width:14px;height:14px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px color-mix(in oklab,var(--accent) 22%,transparent);justify-self:center}
+.ln-now .rule{height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),transparent)}
+.ln > li.ln-sug{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px 66px;padding:10px 10px 10px 14px;border-radius:14px;background:var(--accent-soft);font-size:.88rem}
+.ln-sug p{margin:0;min-width:0}
+.ln-sug button{flex:none;min-height:40px}
+.ln > li.ln-grp:first-child{margin-top:0}
+.ln > li.ln-grp{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;margin:16px 0 6px 66px;color:var(--muted);font-size:.88rem}
+.ln-grp button{min-height:36px;padding:0 12px;font-size:.85rem}
+.ln > li.ln-empty{margin:4px 0 10px 66px;color:var(--muted);font-size:.9rem}
+.ln > li.ln-habs{margin:6px 0 8px 66px}
+.ln-hint{margin:-6px 0 0 66px;color:var(--muted);font-size:.82rem}
+.ln-hint[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){.ln-card,.ln-bar i,.ln-chk .ui-ico,.ln-gap .box{transition:none}.ln-row.flash .ln-card{animation:none}}
+
+/* La barra de escribir, encima de la barra de abajo; solo en Hoy y nunca encima de una hoja abierta */
+.ln-cap{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100% - 24px));z-index:19}
+.ln-cap[hidden],html.sheet-open .ln-cap,body:has(.sess:not([hidden])) .ln-cap,body:has(#authGate:not([hidden])) .ln-cap,body:has(#moveDlg:not([hidden])) .ln-cap{display:none}
+.ln-cap-box{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 16px;border:1px solid var(--line);border-radius:999px;background:var(--panel-light),var(--toast);box-shadow:var(--edge-light),var(--shadow-panel)}
+.ln-cap-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow-panel)}
+#lnCapIn{flex:1;min-width:0;min-height:44px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink)}
+#lnCapIn:focus{border:0;box-shadow:none;outline:none}
+.ln-cap-go{display:grid;place-items:center;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--sheen-lit),var(--accent);color:var(--accent-ink);box-shadow:var(--shadow-part)}
+.ln-cap-go:disabled{background:var(--line);color:var(--muted);box-shadow:none}
+.ln-cap-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 8px}
+.ln-cap-chips:empty{display:none}
+.ln-cchip{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px 0 9px;border:0;border-radius:999px;background:var(--panel-light),var(--toast);box-shadow:var(--edge-light),var(--shadow-part);color:var(--ink);font:600 .84rem var(--body)}
+.ln-cchip::before{content:"";position:absolute;inset:-5px -2px}
+.ln-cchip .ui-ico{color:var(--ac,var(--accent))}
+.ln-cchip:disabled{background:var(--panel-light),var(--toast);color:var(--muted);box-shadow:var(--edge-light),var(--shadow-part);cursor:default}
+@media (hover:hover){.ln-cchip:not(:disabled):hover{background:var(--panel-light),var(--btn)}}
+
+/* El + en tres toques */
+.wz-head{display:flex;align-items:center;gap:8px}
+.wz-head h2{flex:1;min-width:0;font:500 1.6rem/1.1 var(--display);letter-spacing:-.01em}
+.wz-step{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wz-back{display:grid;place-items:center;flex:none;width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--bg);box-shadow:none;color:var(--ink)}
+.wz-back[hidden]{display:none}
+.wz-hint{margin:-6px 0 0}
+.wz-hint[hidden]{display:none}
+.wz-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wz-tile{display:grid;justify-items:start;align-content:space-between;gap:14px;min-height:96px;padding:14px;border:0;border-radius:18px;background:radial-gradient(120% 90% at 0 0,color-mix(in oklab,var(--ac) 26%,transparent),transparent 70%),var(--btn);box-shadow:var(--edge-light),var(--shadow-part);color:var(--ink);text-align:left;font-weight:600}
+.wz-tile .ui-ico{color:var(--ac)}
+@media (hover:hover){.wz-tile:hover{background:radial-gradient(120% 90% at 0 0,color-mix(in oklab,var(--ac) 36%,transparent),transparent 70%),var(--btn-h)}}
+.wz-sec{display:grid;gap:12px}
+.wz-opts{display:grid;gap:8px}
+.wz-opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 16px;border:1px solid var(--line);border-radius:16px;background:transparent;box-shadow:none;color:var(--ink);text-align:left;font:inherit}
+.wz-opt > span{display:grid;gap:2px;min-width:0}
+.wz-opt b{font-weight:600;overflow-wrap:anywhere}
+.wz-opt small{color:var(--muted);font-size:.84rem}
+.wz-opt .ui-ico{flex:none;color:var(--ac,var(--accent))}
+@media (hover:hover){.wz-opt:hover{background:var(--btn)}}
+.wz-days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:2px 20px 4px}
+.wz-days::-webkit-scrollbar{display:none}
+.wz-days button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;box-shadow:none;color:var(--muted);font-weight:600}
+.wz-days button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media (hover:hover){.wz-days button:hover{background:var(--btn);color:var(--ink)}.wz-days button[aria-pressed="true"]:hover{background:var(--ink);color:var(--bg)}}
+.wz-field{display:grid;gap:6px}
+.wz-field > span{font-size:.85rem;color:var(--muted)}
+.wz-go{justify-content:center;min-height:48px}
+.wz-empty{margin:0;color:var(--muted);font-size:.9rem}
+.wz-other{display:flex;gap:8px}
+.wz-other input{flex:1}
+@media (max-width:360px){.wz-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1597,30 +1765,29 @@ button:where(:not(.tabs button)):active{transform:translateY(1px)}
     <button type="button" class="primary qa-add" id="qaAdd">Añadir</button>
   </div>
 </div>
+<!-- El + en tres toques, sin escribir: qué es, qué vas a hacer y cuándo (con tus huecos libres) -->
+<div class="sheet" id="wzSheet" hidden>
+  <div class="panel sheet-in wz" id="wzPanel" role="dialog" aria-modal="true" aria-labelledby="wzTitle">
+    <span class="sheet-grip" aria-hidden="true"></span>
+    <header class="sheet-head wz-head">
+      <button type="button" class="wz-back" id="wzBack" aria-label="Atrás" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2 id="wzTitle">¿Qué es?</h2><span class="wz-step" id="wzStep"></span>
+      <button type="button" class="sheet-x" id="wzClose" aria-label="Cerrar">×</button>
+    </header>
+    <p class="qa-hint wz-hint" id="wzHint" hidden></p>
+    <div class="wz-body" id="wzBody"></div>
+  </div>
+</div>
 
 <main class="wrap">
   <!-- HOY -->
   <section class="view" id="v-hoy">
-    <button type="button" class="fx-daybtn" id="fxDay" aria-label="Abrir el día en la agenda"></button>
-    <button type="button" class="hoy-moment" id="hoyMoment" hidden></button>
-    <div class="hoy-areas" id="hoyAreas" role="list" aria-label="Tus áreas"></div>
-    <div class="fx-now" id="fxNow"></div>
-    <button type="button" class="fx-exam" id="fxExam" hidden></button>
-    <div class="panel fx-pend" id="fxPend" hidden></div>
-    <div class="panel fx-metas" id="fxMetas" hidden></div>
-    <div class="panel checkin" id="hoyAsk" hidden>
-      <header><h2>¿Has ido?</h2></header>
-      <ul class="items" id="hoyAskList"></ul>
-    </div>
-    <div class="panel fx-listbox">
-      <div class="fx-listhead"><button type="button" class="ghost" id="fxDoneTog"></button><button type="button" class="ghost" id="hoyWeek">Ver la semana</button></div>
-      <ul class="fx-list" id="fxList"></ul>
-      <p class="muted fx-note" id="fxNote" hidden></p>
-    </div>
-    <div class="panel fx-tmr" id="fxTmr" hidden></div>
-    <button type="button" class="fx-alarm" id="fxAlarm"></button>
-    <button type="button" class="fx-alarm fx-sleep" id="fxSleep" hidden></button>
-    <div class="fx-habs" id="fxHabs"></div>
+    <!-- Hoy en una línea: arriba se filtra por área, luego la tira de la semana y el día por horas -->
+    <div class="ln-chips" id="lnChips" role="toolbar" aria-label="Ver solo un área"></div>
+    <div class="ln-note" id="lnNote" hidden></div>
+    <div class="ln-rail" id="lnRail" role="list" tabindex="0" aria-label="Tu semana: momento del día, examen, comida y metas"></div>
+    <ol class="ln" id="lnLine" aria-label="Tu día, por horas"></ol>
+    <p class="ln-hint" id="lnHint" hidden>Desliza una fila a la derecha para hacerla y a la izquierda para posponerla. Mantenla pulsada y muévela para cambiar la hora.</p>
     <details class="panel fx-more" id="wkSum">
       <summary>Resumen de la semana</summary>
       <div class="ws" id="wkSumBody"></div>
@@ -1662,15 +1829,23 @@ button:where(:not(.tabs button)):active{transform:translateY(1px)}
         </form>
       </details>
     </details>
-      <div class="panel">
-        <header><h2>Comida</h2></header>
+      <details class="panel fx-more" id="hoyFoodBox">
+        <summary id="hoyFoodSum">Comida de hoy</summary>
         <div class="mac-tiles" id="hoyMacros"></div>
         <ul class="hoy-list" id="hoyMeals"></ul>
         <p class="muted" id="hoyFood" style="margin:10px 0 0;font-size:.85rem"></p>
         <p class="hoy-watch" id="hoyWatch" hidden></p>
-      </div>
+      </details>
     </div>
   </section>
+  <!-- Escribir como se diría: «gym mañana a las 18». Solo en Hoy, encima de la barra de abajo -->
+  <form class="ln-cap" id="lnCap" hidden autocomplete="off">
+    <div class="ln-cap-chips" id="lnCapChips"></div>
+    <div class="ln-cap-box">
+      <input id="lnCapIn" maxlength="120" enterkeyhint="send" aria-label="Escribe qué quieres añadir" placeholder="Escribe: gym mañana a las 18">
+      <button type="submit" class="ln-cap-go" id="lnCapGo" aria-label="Añadir" disabled><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+  </form>
 
   <section class="view" id="v-agenda" hidden>
     <div class="panel checkin" id="checkins" hidden>
@@ -5741,30 +5916,6 @@ function dayProgress(evs, nowMin) {
   return tile('', 'Progreso de hoy', el('div', { class: 'big' }, String(done), el('small', {}, ` de ${total}`)),
     total <= 12 ? segBar(total, done, '', aria) : meter(done / total, aria));
 }
-function sleepTip(nowMin) {
-  const first = timedOf(eventsOn(ymd(addDays(new Date(), 1))))[0];
-  const habit = S.habits.find(h => h.type === 'hours' && /sue/.test(fold(h.name)));
-  const goal = Number(habit && habit.goal) || 8, sleepMin = Math.round(goal * 60);
-  if (!first) return tile('wide', 'Hora de dormir', el('b', {}, 'Mañana no tienes nada con hora'),
-    el('span', { class: 'sub' }, `Intenta dormir tus ${hoursText(goal)} h`));
-  // Desde la hora del despertador, los ciclos de 90 min más cercanos a tu objetivo de sueño
-  const L = SL_DEFAULT ? wakeLimit(ymd(addDays(new Date(), 1))) : {};
-  const wake = L.fixed != null ? L.fixed : L.latest != null ? L.latest : Math.max(0, first.s - 60);
-  const cycles = Math.min(6, Math.max(3, Math.round(sleepMin / 90)));
-  const bed = ((wake - cycles * 90 - (SL_DEFAULT ? Number(sunrisePrefs().latency) : 15)) % 1440 + 1440) % 1440;
-  const late = bed >= 12 * 60 && bed <= nowMin;
-  return tile('wide', 'Hora de dormir',
-    el('b', {}, late ? 'Ya es hora de dormir' : `Antes de las ${fromMin(bed)}`),
-    el('span', { class: 'sub' }, `Mañana empiezas a las ${first.e.time} (${first.e.title}). En pie antes de las ${fromMin(wake)}: acostándote a esa hora duermes ${cycles} ciclos (${durText(cycles * 90)}).`));
-}
-function weighReminder() {
-  const dates = S.weights.map(w => w.date).sort(), last = dates[dates.length - 1];
-  const days = last ? Math.round((parse(ymd(new Date())) - parse(last)) / 86400000) : null;
-  if (last && days < 7) return null;
-  return tile('wide', 'Mi peso',
-    el('button', { type: 'button', class: 'hoy-weigh', onclick: () => { showTab('entrenos'); $('#wgKg').scrollIntoView({ block: 'center' }); $('#wgKg').focus({ preventScroll: true }); } }, last ? `Hace ${days} días que no te pesas` : 'Apúntalo para ver tu evolución'));
-}
-let fxShowDone = false;
 const evColor = e => { const c = catOf(e.cat); return c ? safeColor(c.color) : 'var(--accent)'; };
 const waitText = m => m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}` : `${Math.max(1, m)} min`;
 const dayWordOf = d => { const n = daysUntil(d), p = parse(d); return n === 0 ? 'hoy' : n === 1 ? 'mañana' : n === -1 ? 'ayer' : `${DAYS[(p.getDay() + 6) % 7].toLowerCase()} ${p.getDate()}`; };
@@ -5812,96 +5963,6 @@ function fxExtend(e, min) {
   toast(`${e.title} acaba ahora a las ${fromMin(end)}`);
 }
 
-function fxNowCard(cur, next, nowMin, more) {
-  const box = $('#fxNow');
-  const act = (e, primary) => {
-    const gym = e.src === 'act' && isGym(e), btns = [];
-    if (gym && !e.done) btns.push(el('button', { type: 'button', class: 'primary go', onclick: () => startFromPlan(e) }, e.session ? 'Continuar' : 'Empezar'));
-    else if (primary && e.src !== 'uni' && !sportOfEv(e)) btns.push(el('button', { type: 'button', class: 'primary', onclick: () => fxFinish(e, nowMin) }, 'Terminar'));
-    if (primary && e.src !== 'uni' && e.repeat !== 'weekly' && e.time) btns.push(el('button', { type: 'button', onclick: () => fxExtend(e, 15) }, '+15 min'));
-    if (e.src !== 'uni') btns.push(el('button', { type: 'button', onclick: () => openMove(e) }, primary ? 'Mover' : 'Posponer'));
-    return btns.length ? el('div', { class: 'fx-acts' }, btns) : null;
-  };
-  box.classList.toggle('live', !!cur);
-  if (cur) {
-    box.replaceChildren(...[
-      el('div', { class: 'fx-meta' }, el('span', {}, `Ahora, hasta las ${hhmm(cur.f)}`), el('span', { class: 'num' }, `quedan ${waitText(cur.f - nowMin)}`)),
-      el('div', { class: 'fx-title' }, el('mark', {}, cur.e.title)),
-      more ? el('div', { class: 'fx-meta' }, `Y a la vez: ${more}`) : null,
-      act(cur.e, true)].filter(Boolean));
-  } else if (next) {
-    box.replaceChildren(...[
-      el('div', { class: 'fx-meta' }, el('span', {}, `Lo siguiente, a las ${next.e.time}`), el('span', { class: 'num' }, `en ${waitText(next.s - nowMin)}`)),
-      el('div', { class: 'fx-title' }, next.e.title),
-      act(next.e, false)].filter(Boolean));
-  } else if (nowMin >= 20 * 60) {
-    const tip = sleepTip(nowMin);
-    box.replaceChildren(el('div', { class: 'fx-meta' }, 'Nada más con hora hoy'), el('div', { class: 'fx-title' }, tip.querySelector('b').textContent), el('div', { class: 'fx-meta' }, tip.querySelector('.sub').textContent));
-  } else {
-    box.replaceChildren(el('div', { class: 'fx-meta' }, 'Nada más con hora hoy'), el('div', { class: 'fx-title' }, 'Hueco libre: buen momento para lo que tengas sin hora'));
-  }
-}
-
-function fxRow(e, today, nowMin, done) {
-  const task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), late = !done && task && (e.date < today || (e.time && toMin(endOf(e)) <= nowMin && e.date === today));
-  const sub = done ? (task ? 'Hecha' : e.missed ? 'No fuiste' : 'Terminada')
-    : task ? (late ? (e.date < today ? `Pendiente desde ${dayWordOf(e.date)}` : 'Se te ha pasado la hora') : 'Tarea')
-    : isExam(e) ? `${(catOf(e.cat) || {}).name || 'Examen'}${e.time ? `, hasta las ${endOf(e)}` : ''}`
-    : gym ? (e.plan && e.plan.length ? `${e.plan.length} ejercicios` : 'Gimnasio')
-    : sport ? 'Al acabar te pregunto si fuiste'
-    : e.src === 'uni' ? `Clase hasta las ${endOf(e)}`
-    : [(catOf(e.cat) || {}).name, e.time ? `hasta las ${endOf(e)}` : ''].filter(Boolean).join(', ') || 'Cita';
-  let action;
-  if (task) action = el('button', { type: 'button', class: 'fx-check' + (done ? ' on' : ''), 'aria-label': (done ? 'Desmarcar: ' : 'Marcar como hecha: ') + e.title, onclick: ev => { ev.currentTarget.classList.add('on'); fxToggleTask(e, done); } }, done ? '✓' : '');
-  else if (gym && !done) action = el('button', { type: 'button', class: 'fx-go', onclick: () => startFromPlan(e) }, e.session ? 'Continuar' : 'Empezar');
-  else action = el('span', { class: 'fx-dot', style: `--c:${evColor(e)}`, 'aria-hidden': 'true' });
-  const li = el('li', { class: 'fx-row' + (done ? ' done' : '') + (late ? ' late' : '') },
-    e.time && e.date === today ? el('span', { class: 'fx-t num' }, e.time) : el('span', { class: 'fx-t none' }, e.date < today ? shortDate(e.date) : 'Sin hora'),
-    el('button', { type: 'button', class: 'fx-body', onclick: () => { showTab('agenda'); openDay(e.date); window.scrollTo(0, 0); } },
-      el('span', { class: 't' }, e.title), el('span', { class: 's' }, sub)),
-    action);
-  // Deslizar a la derecha: hecha; a la izquierda: posponer
-  const canDone = !done && (task || (!sport && e.src !== 'uni'));
-  return swipeable(li, {
-    right: canDone ? () => task ? fxToggleTask(e, false) : fxFinish(e, nowMin) : null,
-    left: !done && e.src !== 'uni' ? () => openMove(e) : null
-  });
-}
-function swipeable(li, { right, left }) {
-  if (!right && !left) return li;
-  li.classList.add('swipe');
-  if (right) li.dataset.r = 'Hecha';
-  if (left) li.dataset.l = 'Posponer';
-  let x0 = null, y0 = 0, dx = 0, lock = null, pid = null;
-  li.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; x0 = ev.clientX; y0 = ev.clientY; dx = 0; lock = null; pid = ev.pointerId; });
-  li.addEventListener('pointermove', ev => {
-    if (x0 == null || ev.pointerId !== pid) return;
-    const mx = ev.clientX - x0, my = ev.clientY - y0;
-    if (lock == null && (Math.abs(mx) > 10 || Math.abs(my) > 10)) lock = Math.abs(mx) > Math.abs(my) * 1.3 ? 'x' : 'y';
-    if (lock !== 'x') return;
-    dx = Math.max(left ? -130 : 0, Math.min(right ? 130 : 0, mx));
-    li.classList.add('drag');
-    li.style.setProperty('--dx', dx + 'px');
-    li.dataset.dir = dx > 0 ? 'r' : dx < 0 ? 'l' : '';
-    li.classList.toggle('arm', Math.abs(dx) > 80);
-  });
-  const end = () => {
-    if (x0 == null) return;
-    const d = dx, wasX = lock === 'x';
-    x0 = null; lock = null;
-    li.classList.remove('drag', 'arm');
-    li.style.setProperty('--dx', '0px');
-    if (!wasX) return;
-    // Que el gesto no cuente además como un toque en la fila
-    li.dataset.swiped = '1'; setTimeout(() => delete li.dataset.swiped, 350);
-    if (d > 80 && right) right(); else if (d < -80 && left) left();
-  };
-  li.addEventListener('pointerup', end);
-  li.addEventListener('pointercancel', end);
-  li.addEventListener('click', ev => { if (li.dataset.swiped) { ev.stopPropagation(); ev.preventDefault(); } }, true);
-  return li;
-}
-
 function renderHead() {
   const d = new Date(), hoy = S.tab === 'hoy';
   $('#pgTitle').textContent = hoy ? `${DAYS[(d.getDay() + 6) % 7]} ${d.getDate()}` : TAB_NAMES[S.tab || 'hoy'];
@@ -5912,68 +5973,336 @@ function renderHead() {
   else $('#pgDate').replaceChildren(el('span', {}, `${DAYS[(d.getDay() + 6) % 7].slice(0, 3)} ${d.getDate()} de ${MONTHS[d.getMonth()]}`));
 }
 
-function renderHoy() {
-  const now = new Date(), today = ymd(now), nowMin = now.getHours() * 60 + now.getMinutes();
-  const evs = eventsOn(today).sort(byTime), timed = timedOf(evs);
-
-  $('#fxDay').replaceChildren(dayBar(evs, { now: nowMin }));
-
-  const current = timed.filter(t => t.s <= nowMin && t.f > nowMin && !t.e.done && !t.e.missed);
-  const cur = current[0], next = cur ? null : timed.find(t => t.s > nowMin && !t.e.done && !t.e.missed);
-  fxNowCard(cur, next, nowMin, current.slice(1).map(t => t.e.title).join(', '));
-  const shown = cur ? cur.e : next ? next.e : null;
-
-  // El próximo examen en una sola línea
-  const ex = upcomingExams()[0];
-  $('#fxExam').hidden = !ex;
-  if (ex) {
-    const n = daysUntil(ex.date), pr = studyProgress(ex);
-    $('#fxExam').replaceChildren(el('span', {}, el('b', {}, `${ex.title} ${n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`}.`), ' ',
-      pr.total ? `Llevas ${pr.done} de ${pr.total} bloques de estudio.` : 'Aún no has planificado el estudio.'), el('span', { class: 'go' }, 'Ver'));
-    $('#fxExam').onclick = () => { showTab('estudios'); window.scrollTo(0, 0); };
+/* ---------- Hoy en una línea ---------- */
+// Arriba, botones de área que filtran; luego una tira con lo de la semana y el día por horas, con una marca de «ahora».
+// Lo hecho se pliega, lo siguiente sale en grande y los huecos libres se tocan para llenarlos.
+// Deslizar una fila: a la derecha, hecha; a la izquierda, opciones para posponer. Mantenerla pulsada y moverla: otra hora.
+let lnFilter = 'todo', lnShowPast = false, lnOpen = null, lnFlash = null, lnFlashSeen = null, lnMoving = false, lnBusy = false;
+const ceil15 = m => Math.ceil(m / 15) * 15;
+const capFirst = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+const evKey = e => `${e.id}|${e.date}`;
+const lnSmooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+// Minuto del día de una hora del plan de sueño (que cuenta desde la medianoche del día en que te levantas)
+const todayM = x => { let m = ((Math.round(x) % 1440) + 1440) % 1440; if (m < 300) m += 1440; return m; };
+// El área de tu vida a la que pertenece algo del día, para el filtro de arriba
+function areaOfEv(e) {
+  if (e.src === 'uni' || e.cat === 'estudio' || e.examId || isExam(e)) return 'estudios';
+  if (e.src === 'act' || sportOfEv(e)) return 'entrenos';
+  if (isPend(e)) return 'notas';
+  return '';
+}
+const areaOfHab = h => { const n = fold(h.name || ''); return /sue|dorm|siesta|energ/.test(n) ? 'despertar' : /agua|vaso|creatina|protein|fruta/.test(n) ? 'menus' : ''; };
+// Borrar sin más aviso: para deshacer algo que se acaba de crear
+function dropDoc(col, id) {
+  if (!db) { const l = listOf(col), i = l.findIndex(x => x.id === id); if (i >= 0) l.splice(i, 1); renderAll(); return; }
+  db.collection(col).doc(id).delete().catch(e => toast(errMsg(e)));
+}
+// Otro día u otra hora. Si se repite cada semana, cambia solo esta vez (igual que «Posponer»). Devuelve cómo deshacerlo
+async function shiftEv(e, { date = e.date, s, f } = {}) {
+  const len = e.time ? ((toMin(endOf(e)) - toMin(e.time) + 1440) % 1440 || 60) : 60;
+  const time = s != null ? fromMin(s) : (e.time || ''), end = s != null ? fromMin(Math.min(f ?? s + len, 1439)) : (e.time ? endOf(e) : '');
+  if (e.repeat === 'weekly') {
+    const { id, start, done, missed, doneDates, missDates, skipDates, log, ...rest } = e, nid = newId('mv');
+    const base = S.events.find(x => x.id === id), prev = (base && base.skipDates) || [];
+    if (!await setDoc('events', nid, { ...rest, date, time, end, repeat: '', until: '', done: false })) return null;
+    patchDoc('events', id, { skipDates: [...new Set([...prev, e.date])].sort().slice(-200) });
+    return () => { dropDoc('events', nid); patchDoc('events', id, { skipDates: prev }); };
   }
+  const prev = { date: e.date, time: e.time || '', end: e.end || '', done: !!e.done, missed: !!e.missed };
+  await patchDoc('events', e.id, { date, time, end, done: false, missed: false });
+  return () => patchDoc('events', e.id, prev);
+}
+async function moveBy(e, mins) {
+  const s = Math.max(0, Math.min(1425, toMin(e.time) + mins));
+  lnOpen = null;
+  const undo = await shiftEv(e, { s });
+  if (undo) toast(`${e.title}: ahora a las ${fromMin(s)}`, undo);
+}
+async function toTomorrow(e) {
+  lnOpen = null;
+  const undo = await shiftEv(e, { date: ymd(addDays(new Date(), 1)) });
+  if (undo) toast(`${e.title}: pasa a mañana`, undo);
+}
+// Hacer ya algo que no tenía hora: se coloca desde ahora (como mucho, hasta lo siguiente)
+async function doNow(e, until) {
+  const now = new Date(), s = Math.min(1410, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5);
+  let f = Math.min(s + 30, until ?? 1439);
+  if (f <= s) f = s + 15;
+  lnOpen = null;
+  const undo = await shiftEv(e, { date: ymd(now), s, f });
+  if (undo) toast(`${e.title}: ahora, hasta las ${fromMin(f)}`, undo);
+}
+function passTomorrow(list) {
+  const tm = ymd(addDays(new Date(), 1)), before = list.map(e => [e.id, e.date]);
+  list.forEach(e => patchDoc('events', e.id, { date: tm }));
+  toast(`${list.length === 1 ? 'Pasa' : 'Pasan'} a mañana: ${list.map(e => e.title).join(', ')}`, () => before.forEach(([id, d]) => patchDoc('events', id, { date: d })));
+}
+const lnDone = (e, nowMin) => { lnOpen = null; return e.kind === 'tarea' ? fxToggleTask(e, false) : fxFinish(e, nowMin); };
+const lnGestUsed = () => { try { return localStorage.getItem('orbital-gestos') === '1'; } catch (e) { return false; } };
 
-  const asks = pendingCheckins();
-  $('#hoyAsk').hidden = !asks.length;
-  $('#hoyAskList').replaceChildren(...asks.map(checkItem));
-
-  // Lo que queda: con hora (sin lo que ya ha pasado), sin hora y las tareas atrasadas de la última semana
-  const isOver = t => t.f <= nowMin;
-  const pending = [], doneList = [];
-  // Pendientes: los que más aprietan, en su tarjeta
-  const pends = openPends().sort(pendSort);
-  $('#fxPend').hidden = !pends.length;
-  if (pends.length) $('#fxPend').replaceChildren(
-    el('div', { class: 'fx-pend-h' }, el('b', {}, 'Pendientes'),
-      el('button', { type: 'button', class: 'ghost', onclick: () => { showTab('notas'); window.scrollTo(0, 0); } }, pends.length > 3 ? `Ver los ${pends.length}` : 'Ver')),
-    el('ul', { class: 'pd-list' }, pends.slice(0, 3).map(pendRow)));
-  timed.forEach(t => {
-    const e = t.e;
-    if (e === shown || isPend(e)) return;
-    if (e.done || e.missed) doneList.push(e);
-    else if (e.kind === 'tarea' || !isOver(t)) pending.push(e);
-    else doneList.push(e);
+// Arrastrar una fila: a los lados se desliza; mantenida pulsada, arriba o abajo cambia la hora de 15 en 15 min
+document.addEventListener('touchmove', e => { if (lnMoving) e.preventDefault(); }, { passive: false });
+function lnNoClick(node) {
+  const k = e => { e.stopPropagation(); e.preventDefault(); };
+  node.addEventListener('click', k, { capture: true, once: true });
+  setTimeout(() => node.removeEventListener('click', k, { capture: true }), 400);
+}
+function lnGesture(li, card, { right, left, onMove, onDrop }) {
+  let x0 = 0, y0 = 0, dx = 0, dy = 0, mode = null, timer = null, pid = null;
+  card.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('.ln-chk,.ln-go,input')) return;
+    x0 = e.clientX; y0 = e.clientY; dx = dy = 0; mode = 'wait'; pid = e.pointerId;
+    if (onMove) timer = setTimeout(() => {
+      if (mode !== 'wait') return;
+      mode = 'move'; lnMoving = lnBusy = true;
+      li.classList.add('lift', 'dragging');
+      try { card.setPointerCapture(pid); } catch (err) { }
+      if (navigator.vibrate) navigator.vibrate(8);
+    }, 380);
   });
-  evs.filter(e => !e.time && !isPend(e)).forEach(e => (e.done || e.missed ? doneList : pending).push(e));
-  const late = Array.from({ length: 7 }, (_, i) => eventsOn(ymd(addDays(now, i - 7)))).flat().filter(e => e.kind === 'tarea' && !e.done && !e.missed && !isPend(e));
-  const rows = [...pending.filter(e => e.time), ...late, ...pending.filter(e => !e.time)];
-  S.todo = rows.length + (cur ? 1 : 0);
+  card.addEventListener('pointermove', e => {
+    if (!mode || e.pointerId !== pid) return;
+    dx = e.clientX - x0; dy = e.clientY - y0;
+    if (mode === 'wait') {
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * 1.2 && (right || left)) {
+        mode = 'swipe'; lnBusy = true; clearTimeout(timer); li.classList.add('dragging');
+        try { card.setPointerCapture(pid); } catch (err) { }
+      } else if (Math.abs(dy) > 8) { mode = null; clearTimeout(timer); return; } else return;
+    }
+    if (mode === 'swipe') {
+      const x = Math.max(left ? -150 : 0, Math.min(right ? 150 : 0, dx));
+      card.style.transform = `translateX(${x}px)`;
+      if (x) li.dataset.swipe = x > 0 ? 'right' : 'left'; else delete li.dataset.swipe;
+      li.classList.toggle('arm', Math.abs(x) > 80);
+    }
+    if (mode === 'move') { card.style.transform = `translateY(${dy}px)`; onMove(Math.round(dy / 14)); }
+  });
+  const finish = cancel => {
+    clearTimeout(timer);
+    const m = mode; mode = null; lnMoving = false; lnBusy = false;
+    li.classList.remove('dragging', 'lift', 'arm');
+    if (m === 'swipe') {
+      lnNoClick(card);
+      card.style.transform = ''; delete li.dataset.swipe;
+      const go = !cancel && (dx > 80 && right ? right : dx < -80 && left ? left : null);
+      if (go) { try { localStorage.setItem('orbital-gestos', '1'); } catch (err) { } go(); }
+    } else if (m === 'move') {
+      lnNoClick(card); card.style.transform = '';
+      const steps = cancel ? 0 : Math.round(dy / 14);
+      if (steps) try { localStorage.setItem('orbital-gestos', '1'); } catch (err) { }
+      onDrop(steps);
+    }
+  };
+  card.addEventListener('pointerup', () => finish(false));
+  card.addEventListener('pointercancel', () => finish(true));
+}
 
-  const list = $('#fxList');
-  list.replaceChildren(...(fxShowDone ? doneList.map(e => fxRow(e, today, nowMin, true)) : []), ...rows.map(e => fxRow(e, today, nowMin, false)));
-  const w = weighReminder();
-  if (w) list.append(el('li', { class: 'fx-row' }, el('span', { class: 'fx-t none' }, 'Sin hora'),
-    el('span', { class: 'fx-body' }, el('span', { class: 't' }, 'Pesarte'), el('span', { class: 's' }, w.querySelector('button').textContent)),
-    el('button', { type: 'button', class: 'fx-go alt', onclick: () => w.querySelector('button').click() }, 'Apuntar')));
-  if (!list.children.length) list.append(el('li', { class: 'empty' }, 'No te queda nada más hoy. Usa el + para añadir algo.'));
-  $('#fxNote').hidden = !list.querySelector('.swipe');
-  $('#fxNote').textContent = 'Desliza una fila: a la derecha la marcas como hecha, a la izquierda la pospones.';
-  renderTomorrow(now, nowMin, [...late, ...pending]);
-  $('#fxDoneTog').hidden = !doneList.length;
-  $('#fxDoneTog').textContent = fxShowDone ? 'Ocultar lo hecho' : `${doneList.length} ${doneList.length === 1 ? 'hecha' : 'hechas'} hoy, mostrar`;
-  renderHead();
+// Una fila de la línea. o: { today, nowMin, focus, cur, done, later, pend, dim, when }
+function lnRow(e, o) {
+  const { today, nowMin } = o, task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), uni = e.src === 'uni';
+  const key = evKey(e), done = !!o.done, open = !done && !o.later && !o.pend && !!lnOpen && lnOpen.k === key;
+  const late = !done && task && !o.later && !o.pend && (e.date < today || (!!e.time && e.date === today && toMin(endOf(e)) <= nowMin));
+  const sub = o.pend ? [prioOf(e).w < 4 ? prioOf(e).t : '', pendDue(e).t].filter(Boolean).join('. ')
+    : done ? (task ? 'Hecha' : e.missed ? 'No fuiste' : 'Terminada')
+    : task ? (late ? (e.date < today ? `Pendiente desde ${dayWordOf(e.date)}` : 'Se te ha pasado la hora') : ((catOf(e.cat) || {}).name || 'Tarea'))
+    : isExam(e) ? ((catOf(e.cat) || {}).name || 'Examen')
+    : gym ? (e.plan && e.plan.length ? `${e.plan.length} ejercicios` : 'Gimnasio')
+    : sport ? 'Al acabar te pregunto si fuiste'
+    : uni ? (e.notes || 'Clase').replace(/ · /g, ', ')
+    : (catOf(e.cat) || {}).name || 'Cita';
+  const li = el('li', { class: 'ln-row' + (o.focus ? ' focus' : '') + (done ? ' done' : '') + (late ? ' late' : '') + (o.dim ? ' dim' : '') + (lnFlash && e.id === lnFlash ? ' flash' : ''), 'data-k': key, style: `--ac:${evColor(e)}` });
+  const tm = o.later ? el('span', { class: 'ln-tm none' }, o.later, e.time ? el('small', {}, e.time) : null)
+    : o.pend ? el('span', { class: 'ln-tm none' }, e.date ? capFirst(shortDay(e.date)) : 'Sin fecha')
+    : e.time && e.date === today ? el('span', { class: 'ln-tm' }, el('span', { class: 'tms' }, e.time), el('small', { class: 'tme' }, endOf(e)))
+    : el('span', { class: 'ln-tm none' }, e.date < today ? capFirst(dayWordOf(e.date)) : 'Sin hora');
+  const toDay = () => { showTab('agenda'); openDay(e.date); window.scrollTo(0, 0); };
+  const body = el('button', { type: 'button', class: 'ln-body', 'data-f': 'b:' + key, 'aria-expanded': o.focus || o.later || o.pend || done ? null : String(open),
+    onclick: () => {
+      if (o.pend) return pendOpen({ edit: e });
+      if (o.later || o.focus || done) return toDay();
+      lnOpen = open ? null : { k: key }; renderHoy();
+    } },
+    el('span', { class: 't' }, e.title), el('small', {}, sub), o.when ? el('em', {}, o.when) : null);
+  const right = task ? el('button', { type: 'button', class: 'ln-chk', 'data-f': 'c:' + key, 'aria-pressed': String(done), 'aria-label': `${e.title}: ${done ? 'hecha, desmarcar' : 'marcar como hecha'}`, onclick: () => fxToggleTask(e, done) }, uiIcon('check', 16))
+    : gym && !done && !o.later && !o.focus ? el('button', { type: 'button', class: 'ln-go', 'data-f': 'g:' + key, onclick: () => startFromPlan(e) }, e.session ? 'Continuar' : 'Empezar')
+    : el('span');
+  const card = el('div', { class: 'ln-card' }, tm, el('span', { class: 'ln-dot', 'aria-hidden': 'true' }), body, right);
+  li.append(el('div', { class: 'ln-under', 'aria-hidden': 'true' }, el('span', {}, task ? 'Hecha' : 'Hecho'), el('span', {}, 'Posponer')), card);
+  if ((o.focus || open) && !done && !o.later) li.append(lnActs(e, o, open && lnOpen.post));
+  const canDone = !done && !o.later && (task || (!sport && !uni));
+  const canMove = !done && !o.later && !o.pend && !uni;
+  if (canDone || canMove) lnGesture(li, card, {
+    right: canDone ? () => lnDone(e, nowMin) : null,
+    left: canMove ? () => { lnOpen = { k: key, post: true }; renderHoy(); } : null,
+    onMove: canMove && e.time && e.date === today ? steps => {
+      const s = Math.max(0, Math.min(1425, toMin(e.time) + steps * 15)), len = toMin(endOf(e)) - toMin(e.time);
+      card.querySelector('.tms').textContent = fromMin(s);
+      card.querySelector('.tme').textContent = fromMin(Math.min(1439, s + (len > 0 ? len : 60)));
+    } : null,
+    onDrop: steps => { if (steps) moveBy(e, steps * 15); else renderHoy(); }
+  });
+  return li;
+}
+// Los botones de una fila abierta, de lo siguiente o de lo que se está posponiendo
+function lnActs(e, o, post) {
+  const key = evKey(e), task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), uni = e.src === 'uni';
+  const timed = !!e.time && e.date === o.today, canDone = task || (!sport && !uni);
+  let n = 0;
+  const b = (txt, fn, cls) => el('button', { type: 'button', class: cls || null, 'data-f': `a:${key}:${n++}`, onclick: fn }, txt);
+  const start = () => b(e.session ? 'Continuar' : 'Empezar', () => startFromPlan(e), 'primary');
+  let kids;
+  if (post) kids = [timed ? [b('+15 min', () => moveBy(e, 15)), b('+1 h', () => moveBy(e, 60))] : task ? b('Hacerlo ahora', () => doNow(e)) : null,
+    b('A mañana', () => toTomorrow(e)), b('Otro día', () => { lnOpen = null; openMove(e); }), b('Cancelar', () => { lnOpen = null; renderHoy(); }, 'quiet')];
+  else if (o.cur) kids = [gym && !e.done ? start() : canDone ? b('Terminar', () => fxFinish(e, o.nowMin), 'primary') : null,
+    !uni && e.repeat !== 'weekly' && timed ? b('+15 min', () => fxExtend(e, 15)) : null, !uni ? b('Mover', () => openMove(e)) : null];
+  else if (o.focus) kids = [gym ? start() : canDone ? b(task ? 'Hecha' : 'Hecho', () => lnDone(e, o.nowMin), 'primary') : null,
+    !uni && timed ? b('+15 min', () => moveBy(e, 15)) : null, !uni ? b('A mañana', () => toTomorrow(e)) : null];
+  else kids = [gym ? start() : canDone ? b(task ? 'Hecha' : 'Hecho', () => lnDone(e, o.nowMin), 'primary') : null,
+    !uni && timed ? b('+15 min', () => moveBy(e, 15)) : null,
+    !timed && task ? b('Hacerlo ahora', () => doNow(e)) : null,
+    !uni ? b('A mañana', () => toTomorrow(e)) : null,
+    !uni && !e.src ? b('Editar', () => { lnOpen = null; qaEdit(e); }) : null,
+    b('En la agenda', () => { lnOpen = null; showTab('agenda'); openDay(e.date); window.scrollTo(0, 0); }, 'quiet')];
+  return el('div', { class: 'ln-acts', role: 'group', 'aria-label': (post ? 'Posponer: ' : '') + e.title }, kids);
+}
+// Lo que ya ha terminado y está por confirmar: «¿Fuiste?»
+function lnAsk(ev, today) {
+  const isTask = ev.kind === 'tarea';
+  return el('li', { class: 'ln-row ask', style: `--ac:${evColor(ev)}` },
+    el('div', { class: 'ln-card' },
+      ev.date === today && ev.time ? el('span', { class: 'ln-tm' }, ev.time, el('small', {}, endOf(ev))) : el('span', { class: 'ln-tm none' }, capFirst(dayWordOf(ev.date))),
+      el('span', { class: 'ln-dot', 'aria-hidden': 'true' }),
+      el('span', { class: 'ln-body' }, el('span', { class: 't' }, ev.title), el('small', {}, isTask ? '¿La hiciste?' : '¿Fuiste?')),
+      lnDelBtn(ev.title, () => removeOccurrence(ev))),
+    el('div', { class: 'ln-acts', role: 'group', 'aria-label': ev.title },
+      el('button', { type: 'button', class: 'primary', onclick: () => { setOutcome(ev, 'done'); if (asksLog(ev)) openLog(ev); } }, isTask ? 'Sí, hecha' : 'Sí, fui'),
+      el('button', { type: 'button', onclick: () => setOutcome(ev, 'missed') }, isTask ? 'No la hice' : 'No fui'),
+      el('button', { type: 'button', onclick: () => openMove(ev) }, 'Posponer')));
+}
+// Borrar con una papelera pequeña: el primer toque pregunta y el segundo borra
+function lnDelBtn(title, onConfirm) {
+  let t;
+  const b = el('button', { type: 'button', class: 'ln-del', 'aria-label': `Borrar ${title}` }, uiIcon('trash', 18));
+  b.addEventListener('click', () => {
+    if (b.hasAttribute('data-armed')) { clearTimeout(t); onConfirm(); return; }
+    b.setAttribute('data-armed', ''); b.replaceChildren('¿Seguro?'); b.setAttribute('aria-label', `¿Seguro que quieres borrar ${title}?`);
+    t = setTimeout(() => { b.removeAttribute('data-armed'); b.replaceChildren(uiIcon('trash', 18)); b.setAttribute('aria-label', `Borrar ${title}`); }, 3000);
+  });
+  return b;
+}
+// Una marca del plan de sueño en la línea: el último café y la hora de dormir
+function lnMark(t, title, sub, dim) {
+  return el('li', { class: 'ln-row ln-mark' + (dim ? ' dim' : ''), style: '--ac:var(--c-despertar)' },
+    el('div', { class: 'ln-card' }, el('span', { class: 'ln-tm' }, t), el('span', { class: 'ln-dot', 'aria-hidden': 'true' }),
+      el('button', { type: 'button', class: 'ln-body', 'data-f': 'mk:' + title, onclick: () => { showTab('despertar'); window.scrollTo(0, 0); } }, el('span', { class: 't' }, title), sub ? el('small', {}, sub) : null), el('span')));
+}
+// Los hábitos, a un toque, dentro de «Cuando puedas»
+function lnHabs(day) {
+  const dimH = h => lnFilter !== 'todo' && areaOfHab(h) !== lnFilter ? ' dim' : '';
+  return el('li', { class: 'ln-habs' }, el('div', { class: 'fx-habs', role: 'group', 'aria-label': 'Tus hábitos de hoy' }, habSorted().map(h => {
+    const v = habVal(day, h.id), done = habDone(h, v), name = el('span', { class: 'n' }, h.name), cls = 'fx-hab' + (done ? ' on' : '') + dimH(h);
+    if (h.type === 'check') return el('button', { type: 'button', class: cls, 'data-f': 'h:' + h.id, 'aria-pressed': String(done), onclick: () => habSet(day, h.id, done ? null : true) }, name, el('b', {}, done ? 'Hecho' : 'Marcar'));
+    if (h.type === 'count') {
+      const step = h.goal && !Number.isInteger(Number(h.goal)) ? 0.25 : 1;
+      return el('div', { class: cls }, name,
+        el('div', { class: 'row' }, el('b', { class: 'num' }, `${kgText(Number(v) || 0)}${h.goal ? `/${kgText(h.goal)}` : ''}`),
+          el('button', { type: 'button', class: 'plus', 'data-f': 'h:' + h.id, 'aria-label': `Añadir a ${h.name}`, onclick: () => { const nv = Math.round(((Number(v) || 0) + step) * 100) / 100; habSet(day, h.id, nv); toast(`${h.name}: ${kgText(nv)}${h.goal ? ` de ${kgText(h.goal)}` : ''}`, () => habSet(day, h.id, v ?? null)); } }, '+')));
+    }
+    if (h.type === 'hours') return el('label', { class: cls }, name,
+      el('div', { class: 'row' }, el('input', { type: 'number', min: 0, max: 24, step: 0.5, inputmode: 'decimal', value: v ?? '', placeholder: h.goal || '', 'aria-label': `${h.name}, horas`,
+        onchange: e => habSet(day, h.id, e.target.value === '' ? null : Math.min(24, Math.max(0, Number(e.target.value)))) }), el('span', {}, 'h')));
+    return el('div', { class: cls }, name, el('div', { class: 'dots', role: 'group', 'aria-label': h.name },
+      [1, 2, 3, 4, 5].map(n => el('button', { type: 'button', class: n <= (v || 0) ? 'on' : null, 'data-f': `h:${h.id}:${n}`, 'aria-label': `${h.name}: ${n} de 5`, 'aria-pressed': String(v === n), onclick: () => habSet(day, h.id, v === n ? null : n) }))));
+  })));
+}
 
-  // Comida: lo guardado en el menú frente al objetivo
+// La tira de arriba: el momento del día, el examen, la comida y tus metas
+function lnRail(fil, c) {
+  const out = [], want = a => fil === 'todo' || fil === a, now = new Date(), P = perfil(), nm = P.name ? `, ${P.name}` : '';
+  const go = tab => () => { showTab(tab); window.scrollTo(0, 0); };
+  const bar = (v, label) => el('div', { class: 'ln-bar', role: 'img', 'aria-label': label }, el('i', { style: `transform:scaleX(${Math.max(0, Math.min(1, v || 0)).toFixed(3)})` }));
+  const card = (a, top, fig, sub, extra, { open, plus, cls, say } = {}) => el('div', { class: `ln-wk${plus ? ' has-plus' : ''}${cls ? ' ' + cls : ''}`, role: 'listitem', style: `--ac:var(--c-${a})` },
+    open ? el('button', { type: 'button', class: 'ln-wk-hit', 'aria-label': say, 'data-f': `w:${a}:${top[1]}`, onclick: open }) : null,
+    el('div', { class: 'ln-wk-top' }, top), el('div', {}, el('b', { class: 'fig' }, fig), sub ? el('small', {}, sub) : null, extra), plus);
+  let moment = 'dia';
+  try { moment = dayMoment(now); } catch (e) { }
+  // Por la mañana, tu energía (la luna); por la noche, cómo ha ido el día y pasar a mañana lo que no ha dado tiempo
+  if (moment === 'manana' && want('despertar')) {
+    let E = null;
+    try { E = energyToday(); } catch (e) { }
+    out.push(el('div', { class: 'ln-wk moment', role: 'listitem' },
+      el('button', { type: 'button', class: 'ln-wk-hit', 'data-f': 'w:luna', 'aria-label': `Tu energía de hoy: ${E ? E.name : 'sin datos de anoche'}. Abrir Descanso`, onclick: go('despertar') }),
+      el('div', { class: 'row-m' }, moonSvg(E ? E.f : null, 44),
+        el('span', {}, el('b', { class: 'fig' }, E ? E.name : 'Sin datos de anoche'), el('small', {}, `Buenos días${nm}. ${E ? E.why : 'Se llenará cuando llegue tu noche del reloj.'}`))),
+      E ? el('small', {}, E.what) : null));
+  }
+  if (moment === 'noche' && fil === 'todo') {
+    const day = now.getHours() < 12 ? ymd(addDays(now, -1)) : c.today;
+    // Hecho: lo marcado, y lo que tenía hora, ya acabó y no espera un «¿Fuiste?»
+    const evs = eventsOn(day).filter(e => !isPend(e) && (e.kind === 'tarea' || e.time)), asked = new Set(pendingCheckins());
+    const ended = new Set(timedOf(evs).filter(t => day < c.today || t.f <= c.nowMin).map(t => t.e));
+    const done = evs.filter(e => e.done || (e.kind !== 'tarea' && !e.missed && ended.has(e) && !asked.has(e))).length;
+    let kcal = 0, any = false;
+    MEALS.forEach(([m]) => { const t = eatenTotals((S.nutri[nuKey(day, m)] || {}).plan); if (t) { kcal += t.kcal; any = true; } });
+    const pass = day === c.today ? c.passable : [];
+    out.push(el('div', { class: 'ln-wk moment', role: 'listitem' },
+      el('button', { type: 'button', class: 'ln-wk-hit', 'data-f': 'w:noche', 'aria-label': 'Así ha ido tu día. Abrir el día en la agenda', onclick: () => { showTab('agenda'); openDay(day); window.scrollTo(0, 0); } }),
+      el('div', { class: 'row-m' }, uiIcon('moon', 28),
+        el('span', {}, el('b', { class: 'fig' }, evs.length ? `${done} de ${evs.length} hechas` : 'Día tranquilo'),
+          el('small', {}, `Buenas noches${nm}. ${any ? `Has comido ${nuFmt(kcal)} kcal.` : 'Así ha ido tu día.'}`))),
+      pass.length ? el('button', { type: 'button', class: 'ln-moon-btn', 'data-f': 'pass', onclick: () => passTomorrow(pass) }, `Pasar ${pass.length} a mañana`)
+        : el('small', {}, 'No te queda nada pendiente.')));
+  }
+  // El próximo examen (en época de exámenes, lo primero)
+  const ex = upcomingExams()[0];
+  if (ex && want('estudios')) {
+    const n = daysUntil(ex.date), pr = studyProgress(ex);
+    const exCard = card('estudios', [uiIcon('school', 17), ex.title], n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : `${n} días`,
+      pr.total ? `Llevas ${pr.done} de ${pr.total} bloques de estudio` : 'Aún no has planificado el estudio',
+      pr.total ? bar(pr.done / pr.total, `${pr.done} de ${pr.total} bloques`) : null,
+      { open: go('estudios'), say: `${ex.title} ${whenText(n)}. Abrir Estudios` });
+    if (P.mode === 'examenes') out.unshift(exCard); else out.push(exCard);
+  }
+  // La comida de hoy: lo decidido en el menú frente a tu objetivo
+  if (want('menus')) {
+    const g = c.goal, t = c.total;
+    out.push(card('menus', [uiIcon('food', 17), 'Comida de hoy'], `${nuFmt(t.kcal)} kcal`,
+      g.kcal ? `de ${nuFmt(g.kcal)}. Proteína: ${nuFmt(t.protein)} de ${nuFmt(g.protein)} g` : 'Pon tus objetivos en Comida',
+      g.kcal ? bar(t.kcal / g.kcal, `${nuFmt(t.kcal)} de ${nuFmt(g.kcal)} kcal`) : null,
+      { open: () => { const d = $('#hoyFoodBox'); d.open = true; d.scrollIntoView({ block: 'start', behavior: lnSmooth() }); }, say: `Comida de hoy: ${nuFmt(t.kcal)} kcal${g.kcal ? ` de ${nuFmt(g.kcal)}` : ''}. Ver el detalle` }));
+  }
+  // Tus metas; solo las que cuentas tú llevan +1
+  metasList().forEach(g => {
+    const T = GOAL_TYPES[g.type] || GOAL_TYPES.libre;
+    if (!want(T.tab)) return;
+    const pr = goalProgress(g);
+    const plus = pr.manual && !pr.done ? el('button', { type: 'button', class: 'ln-plus', 'data-f': 'mp:' + g.id, 'aria-label': `Sumar 1 a ${g.name}; llevas ${nuFmt(pr.cur)} de ${nuFmt(pr.max)}`,
+      onclick: () => { const before = metasList(); saveMetas(before.map(x => x.id === g.id ? { ...x, count: (Number(x.count) || 0) + 1 } : x)); toast(`${g.name}: ${nuFmt(pr.cur + 1)} de ${nuFmt(pr.max)}`, () => saveMetas(before)); } }, '+1') : null;
+    out.push(card(T.tab, [uiIcon(T.ico, 17), g.name], pr.done ? 'Conseguida' : pr.week || pr.manual ? `${nuFmt(pr.cur)} de ${nuFmt(pr.max)}` : `${Math.round(pr.pct * 100)} %`,
+      pr.done ? (pr.week ? 'Esta semana, sí' : '') : pr.week ? 'esta semana' : pr.manual ? (g.unit || '') : (pr.sub || '').split(' · ').pop(),
+      bar(pr.pct, `${Math.round(pr.pct * 100)} %`), { cls: pr.done ? 'ok' : '', plus, open: go('progreso'), say: `Meta: ${g.name}. ${(pr.sub || '').replace(/ · /g, ', ')}. Abrir Progreso` }));
+  });
+  // Pesarte, si hace una semana o más
+  if (want('entrenos')) {
+    const dates = (S.weights || []).map(w => w.date).sort(), last = dates[dates.length - 1];
+    const days = last ? Math.round((parse(c.today) - parse(last)) / 86400000) : null;
+    if (!last || days >= 7) out.push(card('entrenos', [uiIcon('scale', 17), 'Mi peso'], last ? `${days} días` : 'Sin apuntar', last ? 'desde que te pesaste' : 'Apúntalo para ver tu evolución', null,
+      { open: () => { showTab('entrenos'); const k = $('#wgKg'); if (k) { k.scrollIntoView({ block: 'center' }); k.focus({ preventScroll: true }); } }, say: last ? `Hace ${days} días que no te pesas. Apuntar mi peso` : 'Apuntar mi peso' }));
+  }
+  return out;
+}
+
+function renderHoy() {
+  // Mientras arrastras una fila o escribes las horas de un hábito no se redibuja
+  if (lnMoving || lnBusy) return;
+  const line = $('#lnLine');
+  if (line.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
+  const fa = document.activeElement, fk = fa && fa.dataset && fa.dataset.f && $('#v-hoy').contains(fa) && fa.matches(':focus-visible') ? fa.dataset.f : null;
+  const now = new Date(), today = ymd(now), nowMin = now.getHours() * 60 + now.getMinutes();
+  const evs = eventsOn(today).sort(byTime), timed = timedOf(evs).filter(t => !isPend(t.e)), o = { today, nowMin };
+  $('#lnCap').hidden = (S.tab || 'hoy') !== 'hoy';
+
+  // Comida: lo guardado en el menú frente al objetivo (para la tira y para el detalle de abajo)
   const total = { kcal: 0, protein: 0, carbs: 0, fat: 0 }, goal = { kcal: 0, protein: 0, carbs: 0, fat: 0 }, eaten = { kcal: 0, any: false };
   $('#hoyMeals').replaceChildren(...MEALS.map(([m, label]) => {
     const key = nuKey(today, m), p = (S.nutri[key] || {}).plan, g = nuGoalFor(m, today), t = p && p.saved ? planTotals(p.items) : null, ate = eatenTotals(p);
@@ -5991,57 +6320,281 @@ function renderHoy() {
     el('div', {}, el('b', {}, nuFmt(total[k])), goal[k] ? el('span', {}, `de ${nuFmt(goal[k])}`) : null, el('span', {}, u), goal[k] ? meter(total[k] / goal[k]) : null)));
   const left = goal.kcal - total.kcal;
   $('#hoyFood').textContent = (dayNote(today) ? dayNote(today) + ' ' : '') + (eaten.any ? `Has comido ${nuFmt(eaten.kcal)} kcal. ` : '') + (!goal.kcal ? 'Pon tus objetivos en Menús.' : left >= 0 ? `Te quedan por decidir ${nuFmt(left)} kcal: ${nuFmt(Math.max(0, goal.protein - total.protein))} g de proteína, ${nuFmt(Math.max(0, goal.carbs - total.carbs))} g de carbohidratos y ${nuFmt(Math.max(0, goal.fat - total.fat))} g de grasa.` : `Has decidido ${nuFmt(-left)} kcal por encima de tu objetivo.`);
+  $('#hoyFoodSum').textContent = goal.kcal ? `Comida de hoy: ${nuFmt(total.kcal)} de ${nuFmt(goal.kcal)} kcal` : 'Comida de hoy';
+
+  // Lo que está pasando ahora, lo siguiente, lo hecho y lo que no tiene hora
+  const current = timed.filter(t => t.s <= nowMin && t.f > nowMin && !t.e.done && !t.e.missed);
+  const cur = current[0], next = cur ? null : timed.find(t => t.s > nowMin && !t.e.done && !t.e.missed), focus = cur || next;
+  // Lo que espera un «¿Fuiste?» sale solo arriba, no también en lo pasado
+  const asks = pendingCheckins(), asked = new Set(asks);
+  // Lo hecho por adelantado se queda en su hora, tachado; solo se pliega lo que ya empezó
+  const past = timed.filter(t => t !== focus && !asked.has(t.e) && (((t.e.done || t.e.missed) && t.s <= nowMin) || (t.f <= nowMin && t.e.kind !== 'tarea')));
+  const rest = timed.filter(t => !past.includes(t) && !asked.has(t.e));
+  const loose = evs.filter(e => !e.time && !isPend(e) && !e.done && !e.missed);
+  const looseDone = evs.filter(e => !e.time && !isPend(e) && (e.done || e.missed));
+  const late = Array.from({ length: 7 }, (_, i) => eventsOn(ymd(addDays(now, i - 7)))).flat().filter(e => e.kind === 'tarea' && !e.done && !e.missed && !isPend(e));
+  const pends = openPends().sort(pendSort);
+  S.todo = rest.filter(t => !t.e.done && !t.e.missed).length + loose.length + late.length;
+  renderHead();
+
+  // Filtro por área: atenúa lo de las demás y da paso a la pantalla de esa área
+  const areas = visibleAreas();
+  if (lnFilter !== 'todo' && !areas.some(a => a.tab === lnFilter)) lnFilter = 'todo';
+  const fil = lnFilter, dimOf = a => fil !== 'todo' && a !== fil;
+  $('#lnChips').replaceChildren(
+    el('button', { type: 'button', class: 'ln-chip all', 'data-f': 'f:todo', 'aria-pressed': String(fil === 'todo'), onclick: () => { lnFilter = 'todo'; renderHoy(); } }, 'Todo'),
+    ...areas.map(a => el('button', { type: 'button', class: 'ln-chip', 'data-f': 'f:' + a.tab, 'aria-pressed': String(fil === a.tab), style: `--ac:var(--c-${a.tab})`,
+      onclick: () => { lnFilter = fil === a.tab ? 'todo' : a.tab; lnOpen = null; renderHoy(); } }, uiIcon(a.ico, 17), a.n)));
+  const A = areas.find(a => a.tab === fil), note = $('#lnNote');
+  note.hidden = !A;
+  if (A) {
+    note.style.setProperty('--ac', `var(--c-${A.tab})`);
+    note.replaceChildren(uiIcon(A.ico, 20), el('p', {}, `${areaNow(A.tab) || A.n}.`),
+      el('button', { type: 'button', 'data-f': 'open:' + A.tab, onclick: () => { showTab(A.tab); window.scrollTo(0, 0); } }, `Abrir ${A.n}`));
+  }
+  const passable = [...late, ...loose].filter(e => e.kind === 'tarea' && e.repeat !== 'weekly');
+  // Al arrancar, la luna y otras piezas de la tira aún no existen: se queda vacía y se repinta al acabar de cargar
+  let rail = [];
+  try { rail = lnRail(fil, { today, nowMin, total, goal, passable }); } catch (e) { }
+  $('#lnRail').replaceChildren(...rail);
+
+  // La línea
+  const ol = [];
+  if (asks.length && !dimOf('entrenos')) { ol.push(el('li', { class: 'ln-grp' }, el('span', {}, '¿Has ido?'))); asks.forEach(ev => ol.push(lnAsk(ev, today))); }
+  const pastAll = [...past.map(t => t.e), ...looseDone];
+  if (pastAll.length) {
+    ol.push(el('li', {}, el('button', { type: 'button', class: 'ln-fold', 'data-f': 'fold', 'aria-expanded': String(lnShowPast), onclick: () => { lnShowPast = !lnShowPast; renderHoy(); } },
+      el('span', { class: 'ln-tm' }, past[0] ? past[0].e.time : ''), el('span', { class: 'knot', 'aria-hidden': 'true' }),
+      el('span', {}, el('b', {}, `${pastAll.length} ${pastAll.length === 1 ? 'cosa' : 'cosas'} antes de ahora`), lnShowPast ? ', ocultar' : ', ver'))));
+    if (lnShowPast) pastAll.forEach(e => ol.push(lnRow(e, { ...o, done: true, dim: dimOf(areaOfEv(e)) })));
+  }
+  // El plan de sueño, en su sitio: el último café (antes de las 18) y la hora de dormir
+  const marks = [];
+  if (nowMin >= 300) {
+    try {
+      const P = bedPlan(), txt = alarmText(), dm = dimOf('despertar');
+      if (P && now.getHours() < 18) { const c = todayM(P.coffee); if (c > nowMin && c < 1440) marks.push({ s: c, li: () => lnMark(dayMin(P.coffee), 'Último café', `Para dormirte a las ${dayMin(P.bed)}`, dm) }); }
+      if (P || txt) marks.push({ s: P ? Math.max(todayM(P.bed), nowMin + 1) : 1439, li: () => lnMark(P ? dayMin(P.bed) : '', 'A dormir', txt, dm) });
+    } catch (e) { }
+  }
+  const entries = [...rest.map(t => ({ s: t.s, t })), ...marks].sort((a, b) => a.s - b.s || (a.t ? 0 : 1) - (b.t ? 0 : 1));
+  let nowPut = false, grpPut = false, prevEnd = null;
+  const putNow = () => {
+    nowPut = true;
+    ol.push(el('li', { class: 'ln-now', 'aria-label': `Ahora, ${fromMin(nowMin)}` }, el('span', { class: 'tmn' }, fromMin(nowMin)), el('span', { class: 'knob', 'aria-hidden': 'true' }), el('span', { class: 'rule', 'aria-hidden': 'true' })));
+    const first = loose.find(e => e.kind === 'tarea') || late[0];
+    if (fil === 'todo' && next && first && next.s - nowMin >= 20) ol.push(el('li', { class: 'ln-sug' },
+      el('p', {}, `${waitText(next.s - nowMin)} libres antes de ${next.e.title}. ¿${first.title}?`),
+      el('button', { type: 'button', class: 'primary', 'data-f': 'sug', onclick: () => doNow(first, next.s) }, 'Ahora')));
+    // Sin nada más con hora, lo que queda sin hora va justo después de «ahora»
+    if (!focus) {
+      if (!loose.length && !late.length) ol.push(el('li', { class: 'ln-empty' }, 'No te queda nada con hora. Pulsa + o escribe abajo para añadir algo.'));
+      putGroup();
+    }
+  };
+  // Lo que no tiene hora, las tareas atrasadas, los pendientes que más aprietan y los hábitos
+  const putGroup = () => {
+    grpPut = true;
+    const items = [...late, ...loose].map(e => lnRow(e, { ...o, dim: dimOf(areaOfEv(e)) }))
+      .concat(pends.slice(0, 3).map(e => lnRow(e, { ...o, pend: true, dim: dimOf('notas') })));
+    const habs = S.habits.length ? lnHabs(today) : null;
+    if (!items.length && !habs) return;
+    ol.push(el('li', { class: 'ln-grp' }, el('span', {}, 'Cuando puedas'),
+      pends.length > 3 ? el('button', { type: 'button', class: 'ghost', 'data-f': 'pends', onclick: () => { showTab('notas'); window.scrollTo(0, 0); } }, `Ver los ${pends.length} pendientes`) : null), ...items, habs);
+  };
+  entries.forEach(x => {
+    if (!nowPut && (x.t ? x.t.f : x.s) > nowMin) putNow();
+    if (!x.t) { ol.push(x.li()); return; }
+    if (fil === 'todo' && prevEnd != null) {
+      const g0 = ceil15(Math.max(prevEnd, nowMin)), g1 = x.t.s;
+      if (g1 - g0 >= 45) ol.push(el('li', {}, el('button', { type: 'button', class: 'ln-gap', 'data-f': 'gap:' + g0, onclick: () => openWizard({ date: today, slot: [g0, g1] }) },
+        el('span'), el('span'), el('span', { class: 'box' }, el('span', {}, `Libre de ${fromMin(g0)} a ${hhmm(g1)}`), el('b', {}, 'Llenar')))));
+    }
+    const isF = x.t === focus, more = current.slice(1).map(t => t.e.title).join(', ');
+    ol.push(lnRow(x.t.e, { ...o, focus: isF, cur: isF && x.t === cur, done: !isF && !!(x.t.e.done || x.t.e.missed), dim: dimOf(areaOfEv(x.t.e)),
+      when: !isF ? null : x.t === cur ? `Ahora, quedan ${waitText(x.t.f - nowMin)}${more ? `. A la vez: ${more}` : ''}` : `Empieza en ${waitText(x.t.s - nowMin)}` }));
+    if (isF) putGroup();
+    if (x.t.f > nowMin) prevEnd = Math.max(prevEnd ?? 0, x.t.f);
+  });
+  if (!nowPut) putNow();
+  if (!grpPut) putGroup();
+  // De noche, cómo queda mañana
+  if (nowMin >= 20 * 60) {
+    const tm = ymd(addDays(now, 1)), p = parse(tm), tevs = eventsOn(tm).filter(e => !isPend(e)).sort(byTime);
+    ol.push(el('li', { class: 'ln-grp' }, el('span', {}, `Mañana, ${DAYS[(p.getDay() + 6) % 7].toLowerCase()} ${p.getDate()}`),
+      el('button', { type: 'button', class: 'ghost', 'data-f': 'tm:add', onclick: () => openWizard({ date: tm }) }, 'Añadir')));
+    if (tevs.length) tevs.forEach(e => ol.push(lnRow(e, { ...o, later: 'Mañana', dim: dimOf(areaOfEv(e)) })));
+    else ol.push(el('li', { class: 'ln-empty' }, 'Mañana no tienes nada apuntado.'));
+  }
+  line.replaceChildren(...ol.filter(Boolean));
+  $('#lnHint').hidden = lnGestUsed() || !line.querySelector('.ln-row:not(.ask):not(.ln-mark):not(.done)');
+  const fl = lnFlash && line.querySelector('.ln-row.flash');
+  if (fl && lnFlashSeen !== lnFlash) { lnFlashSeen = lnFlash; fl.scrollIntoView({ block: 'nearest', behavior: lnSmooth() }); }
+  if (fk) { const n = $('#v-hoy').querySelector(`[data-f="${CSS.escape(fk)}"]`); if (n) n.focus(); }
 }
-$('#fxDay').addEventListener('click', () => { showTab('agenda'); openDay(ymd(new Date())); window.scrollTo(0, 0); });
-$('#fxDoneTog').addEventListener('click', () => { fxShowDone = !fxShowDone; renderHoy(); });
-$('#hoyWeek').addEventListener('click', () => { showTab('agenda'); setAgView('semana'); window.scrollTo(0, 0); });
 setInterval(() => { if (S.tab === 'hoy' && !document.hidden) renderHoy(); else staleTabs.add('hoy'); }, 60000);
 
-// Por la noche: cómo queda mañana y pasar a mañana lo que no ha dado tiempo
-function renderTomorrow(now, nowMin, left) {
-  const box = $('#fxTmr');
-  box.hidden = nowMin < 20 * 60;
-  if (box.hidden) return;
-  const tm = ymd(addDays(now, 1)), p = parse(tm), evs = eventsOn(tm).sort(byTime), first = timedOf(evs)[0];
-  const tasks = left.filter(e => e.kind === 'tarea' && e.repeat !== 'weekly' && !e.done);
-  box.replaceChildren(...[
-    el('header', {}, el('h2', {}, `Mañana, ${DAYS[(p.getDay() + 6) % 7].toLowerCase()} ${p.getDate()}`),
-      el('button', { type: 'button', class: 'ghost', onclick: () => qaOpen({ date: tm }) }, '+ Añadir')),
-    dayBar(evs),
-    el('p', { class: 'muted', style: 'margin:6px 0 0;font-size:.88rem' }, first ? `Empiezas a las ${first.e.time} con ${first.e.title}.` : 'Mañana no tienes nada con hora.'),
-    tasks.length ? el('div', { class: 'fx-move' }, el('div', { class: 'qa-hint' }, 'Te ha quedado pendiente:'),
-      el('ul', { class: 'fx-list' }, tasks.map(e => el('li', { class: 'fx-row' },
-        el('span', { class: 'fx-t none' }, e.date < ymd(now) ? shortDate(e.date) : 'Hoy'),
-        el('span', { class: 'fx-body' }, el('span', { class: 't' }, e.title)),
-        el('button', { type: 'button', class: 'fx-go alt', onclick: () => {
-          const old = e.date;
-          patchDoc('events', e.id, { date: tm });
-          toast(`${e.title}: pasada a mañana`, () => patchDoc('events', e.id, { date: old }));
-        } }, 'A mañana'))))) : null].filter(Boolean));
+/* ---------- el + en tres toques ---------- */
+// Qué es, qué vas a hacer y cuándo (con tus huecos libres). Desde un hueco de la línea, solo dos toques
+const WZ_TYPES = [
+  { k: 'tarea', n: 'Tarea', ico: 'check', c: 'hoy', ph: 'Ej.: Llamar al banco', need: 30 },
+  { k: 'estudio', n: 'Estudio', ico: 'school', c: 'estudios', ph: 'Ej.: Repasar el tema 4', need: 60 },
+  { k: 'entreno', n: 'Entreno', ico: 'barbell', c: 'entrenos', need: 60 },
+  { k: 'cita', n: 'Cita', ico: 'calendar', c: 'agenda', ph: 'Ej.: Dentista', need: 60 },
+  { k: 'nota', n: 'Nota', ico: 'notes', c: 'notas', ph: 'Ej.: Idea para el trabajo de Física' }
+];
+let W = null;
+function openWizard(opts = {}) {
+  W = { step: 1, type: null, title: '', sport: null, routine: '', exam: null, date: opts.date || ymd(new Date()), slot: opts.slot || null, other: false };
+  $('#wzSheet').hidden = false;
+  document.documentElement.classList.add('sheet-open');
+  drawWizard();
 }
-
-// Hábitos a un toque, en una tira debajo de la lista; lo de editar y ver otros días va plegado más abajo
-function renderFxHabs() {
-  const box = $('#fxHabs');
-  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;
-  const day = ymd(new Date());
-  box.replaceChildren(...habSorted().map(h => {
-    const v = habVal(day, h.id), done = habDone(h, v), name = el('span', { class: 'n' }, h.name);
-    if (h.type === 'check') return el('button', { type: 'button', class: 'fx-hab' + (done ? ' on' : ''), 'aria-pressed': String(done), onclick: () => habSet(day, h.id, done ? null : true) }, name, el('b', {}, done ? 'Hecho' : 'Marcar'));
-    if (h.type === 'count') {
-      const step = h.goal && !Number.isInteger(Number(h.goal)) ? 0.25 : 1;
-      return el('div', { class: 'fx-hab' + (done ? ' on' : '') }, name,
-        el('div', { class: 'row' }, el('b', { class: 'num' }, `${kgText(Number(v) || 0)}${h.goal ? `/${kgText(h.goal)}` : ''}`),
-          el('button', { type: 'button', class: 'plus', 'aria-label': `Añadir a ${h.name}`, onclick: () => { const nv = Math.round(((Number(v) || 0) + step) * 100) / 100; habSet(day, h.id, nv); toast(`${h.name}: ${kgText(nv)}${h.goal ? ` de ${kgText(h.goal)}` : ''}`, () => habSet(day, h.id, v ?? null)); } }, '+')));
+function wzClose() {
+  $('#wzSheet').hidden = true;
+  document.documentElement.classList.remove('sheet-open');
+  W = null;
+}
+// Lo que has escrito otras veces, para no tener que escribirlo
+function wzRecent(test, n = 4) {
+  const seen = new Set(), out = [], from = ymd(addDays(new Date(), -60));
+  [...S.events].filter(e => !e.src && e.title && (e.date || '') >= from && test(e)).sort((a, b) => String(b.created || b.date).localeCompare(String(a.created || a.date))).forEach(e => {
+    const k = fold(e.title);
+    if (!seen.has(k) && out.length < n) { seen.add(k); out.push(e.title); }
+  });
+  return out;
+}
+function drawWizard() {
+  const today = ymd(new Date()), T = WZ_TYPES.find(t => t.k === W.type), steps = W.slot || W.type === 'nota' ? 2 : 3;
+  $('#wzTitle').textContent = W.step === 1 ? '¿Qué es?' : W.step === 2 ? (W.type === 'entreno' ? '¿Qué entreno?' : W.type === 'nota' ? '¿Qué quieres apuntar?' : '¿Qué vas a hacer?') : '¿Cuándo?';
+  $('#wzStep').textContent = `${W.step} de ${steps}`;
+  $('#wzBack').hidden = W.step === 1;
+  const hint = W.slot ? `Para tu hueco de hoy, de ${fromMin(W.slot[0])} a ${hhmm(W.slot[1])}.` : W.step === 1 && W.date !== today ? `Para ${dayWordOf(W.date)}.` : '';
+  $('#wzHint').hidden = !hint;
+  $('#wzHint').textContent = hint;
+  const opt = (b, small, ico, fn, ac) => el('button', { type: 'button', class: 'wz-opt', style: ac ? `--ac:${ac}` : null, onclick: fn }, el('span', {}, el('b', {}, b), small ? el('small', {}, small) : null), uiIcon(ico, 20));
+  const next = () => {
+    if (W.type === 'nota') return wzSave(W.date, null);
+    if (W.slot) return wzSave(W.date, W.slot[0], Math.min(W.slot[1], W.slot[0] + (T.need || 60)));
+    W.step = 3; drawWizard();
+  };
+  let body;
+  if (W.step === 1) {
+    body = el('div', { class: 'wz-tiles' }, WZ_TYPES.filter(t => (t.k !== 'entreno' || S.acts.length) && (t.k !== 'nota' || !W.slot)).map(t =>
+      el('button', { type: 'button', class: 'wz-tile', style: `--ac:var(--c-${t.c})`, onclick: () => { Object.assign(W, { type: t.k, step: 2, title: '', sport: null, routine: '', exam: null }); drawWizard(); } }, uiIcon(t.ico, 26), t.n)),
+      el('button', { type: 'button', class: 'wz-tile', style: '--ac:var(--muted)', onclick: () => { const w = W; wzClose(); qaOpen(w.slot ? { date: w.date, s: w.slot[0], f: w.slot[1] } : { date: w.date }); } }, uiIcon('keyboard', 26), 'Escribirlo'));
+  } else if (W.step === 2 && W.type === 'entreno') {
+    // El deporte (y la rutina, si es de gimnasio): el entreno se llama como ellos
+    const opts = [];
+    actOrder(S.acts).forEach(a => {
+      const c = catOf(a.cat), ac = c ? safeColor(c.color) : null;
+      opts.push(opt(a.name, typeOf(a) === 'clases' ? 'Con sus clases' : typeOf(a) === 'gimnasio' && S.routines.length ? 'Sin rutina' : '', 'barbell', () => { W.sport = a.id; W.routine = ''; next(); }, ac));
+      if (typeOf(a) === 'gimnasio') sortByName(S.routines).forEach(r => opts.push(opt(`${a.name}: ${r.name}`, `${(r.exercises || []).length} ejercicios`, 'barbell', () => { W.sport = a.id; W.routine = r.id; next(); }, ac)));
+    });
+    body = el('div', { class: 'wz-opts' }, opts);
+  } else if (W.step === 2) {
+    const sug = W.type === 'estudio'
+      ? [...upcomingExams().slice(0, 3).map(ex => ({ t: `Estudiar ${ex.subject || ex.title.replace(/^examen( de)?\s*/i, '')}`, exam: ex.id, s: `Para ${ex.title}, ${whenText(daysUntil(ex.date))}` })), ...wzRecent(e => e.cat === 'estudio', 3).map(t => ({ t }))]
+      : W.type === 'tarea' ? wzRecent(e => e.kind === 'tarea' && !isPend(e)).map(t => ({ t }))
+      : W.type === 'cita' ? wzRecent(e => e.kind === 'cita' && !isExam(e) && e.cat !== 'estudio').map(t => ({ t })) : [];
+    const seen = new Set(), list = sug.filter(x => { const k = fold(x.t); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 4);
+    const inp = el('input', { class: 'wz-in', id: 'wzIn', maxlength: '120', autocomplete: 'off', enterkeyhint: W.type === 'nota' || W.slot ? 'done' : 'next', value: W.title, placeholder: T.ph });
+    const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } W.title = v; W.exam = null; next(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    const btn = W.type === 'nota' ? `Guardar en las notas de ${W.date === today ? 'hoy' : dayWordOf(W.date)}` : W.slot ? `Añadir a las ${fromMin(W.slot[0])}` : 'Siguiente';
+    body = el('div', { class: 'wz-sec' },
+      list.length ? el('div', { class: 'wz-opts' }, list.map(x => opt(x.t, x.s || '', 'plus', () => { W.title = x.t; W.exam = x.exam || null; next(); }, `var(--c-${T.c})`))) : null,
+      el('label', { class: 'wz-field' }, el('span', {}, list.length ? 'O escríbelo' : 'Escríbelo'), inp),
+      el('button', { type: 'button', class: 'primary wz-go', onclick: go }, btn));
+  } else {
+    // Cuándo: el día y, ese día, tus huecos libres (o las clases del deporte)
+    const need = T.need || 60, P = perfil(), wake = hhmmMin(P.wake) ?? 450;
+    let bed = hhmmMin(P.bed) ?? 1410; if (bed < 300) bed += 1440;
+    const nowD = new Date(), nowMin = nowD.getHours() * 60 + nowD.getMinutes(), date = W.date, dw = date === today ? 'Hoy' : capFirst(dayWordOf(date));
+    const days = Array.from({ length: 7 }, (_, i) => ymd(addDays(nowD, i)));
+    const dayRow = el('div', { class: 'wz-days', role: 'group', 'aria-label': 'Día' }, days.map((d, i) => el('button', { type: 'button', 'aria-pressed': String(d === date),
+      onclick: () => { W.date = d; W.other = false; drawWizard(); } }, i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : shortDay(d))));
+    const act = W.type === 'entreno' ? actOf(W.sport) : null, opts = [];
+    if (act && typeOf(act) === 'clases') {
+      classesFor(act, date).filter(c => date !== today || toMin(c.end) > nowMin).forEach(c => opts.push(opt(`${dw} a las ${c.time}`, `${c.name}, hasta las ${c.end}`, 'barbell', () => wzSave(date, toMin(c.time), toMin(c.end)))));
+      if (!opts.length) opts.push(el('p', { class: 'wz-empty' }, `${dw} no hay clases de ${act.name}. Elige otro día o pon la hora a mano.`));
+    } else {
+      const from = date === today ? Math.max(ceil15(nowMin + 5), wake) : Math.max(wake + 30, 8 * 60), to = Math.min(bed, 1440);
+      const gaps = freeGaps(timedOf(eventsOn(date)), from, to, need).slice(0, 3);
+      gaps.forEach(([a, z]) => opts.push(opt(`${dw} a las ${fromMin(a)}`, z >= to ? 'Tienes libre el resto del día' : `Tienes libre hasta las ${hhmm(z)}`, 'clock', () => wzSave(date, a, a + need))));
+      if (!gaps.length) opts.push(el('p', { class: 'wz-empty' }, `${dw} no te queda un hueco libre de ${waitText(need)}.`));
+      if (W.type !== 'entreno') opts.push(opt('Sin hora', date === today ? 'Saldrá en «Cuando puedas»' : 'Saldrá en la lista de ese día', 'list', () => wzSave(date, null)));
     }
-    if (h.type === 'hours') return el('label', { class: 'fx-hab' + (done ? ' on' : '') }, name,
-      el('div', { class: 'row' }, el('input', { type: 'number', min: 0, max: 24, step: 0.5, inputmode: 'decimal', value: v ?? '', placeholder: h.goal || '', 'aria-label': `${h.name}, horas`,
-        onchange: e => habSet(day, h.id, e.target.value === '' ? null : Math.min(24, Math.max(0, Number(e.target.value)))) }), el('span', {}, 'h')));
-    return el('div', { class: 'fx-hab' }, name, el('div', { class: 'dots', role: 'group', 'aria-label': h.name },
-      [1, 2, 3, 4, 5].map(n => el('button', { type: 'button', class: n <= (v || 0) ? 'on' : null, 'aria-label': `${h.name}: ${n} de 5`, 'aria-pressed': String(v === n), onclick: () => habSet(day, h.id, v === n ? null : n) }))));
-  }));
-  box.hidden = !S.habits.length;
+    const other = W.other ? (() => {
+      const t = el('input', { type: 'time', id: 'wzTime', 'aria-label': 'Hora', value: '' });
+      const add = () => { if (!t.value) { t.focus(); return; } const s = toMin(t.value); wzSave(date, s, Math.min(s + need, 1439)); };
+      return el('div', { class: 'wz-other' }, t, el('button', { type: 'button', class: 'primary', onclick: add }, 'Añadir'));
+    })() : opt('Otra hora', 'La eliges tú', 'clock', () => { W.other = true; drawWizard(); const t = $('#wzTime'); if (t) t.focus(); });
+    body = el('div', { class: 'wz-sec' }, dayRow, el('div', { class: 'wz-opts' }, opts, other));
+  }
+  $('#wzBody').replaceChildren(body);
+  const f = $('#wzBody').querySelector(W.step === 2 && W.type !== 'entreno' && !$('#wzBody .wz-opt') ? '#wzIn' : '.wz-tile, .wz-opt, .wz-days [aria-pressed="true"]');
+  if (f) f.focus({ preventScroll: true });
 }
+// Se guarda igual que desde la hoja de escribir (mismos tipos, deporte, rutina y examen)
+async function wzSave(date, s, f) {
+  const w = W;
+  wzClose();
+  qaReset();
+  ['date', 'time', 'type', 'cat', 'repeat', 'exam', 'sport', 'routine'].forEach(k => qa.touched.add(k));
+  Object.assign(qa, { type: w.type, sport: w.sport, routine: w.routine || '', exam: w.exam, examOn: !!w.exam, title: w.title });
+  $('#qaText').value = w.title;
+  $('#qaDate').value = date;
+  $('#qaTime').value = s != null ? fromMin(s) : '';
+  $('#qaEnd').value = s != null ? fromMin(Math.min(f ?? s + 60, 1439)) : '';
+  lnFilter = 'todo';
+  await qaSave();
+}
+$('#wzClose').addEventListener('click', wzClose);
+$('#wzBack').addEventListener('click', () => { if (!W) return; W.step = W.step === 3 && W.slot ? 1 : W.step - 1; W.other = false; drawWizard(); });
+$('#wzSheet').addEventListener('click', e => { if (e.target === e.currentTarget) wzClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#wzSheet').hidden) wzClose(); });
+
+/* ---------- la barra de escribir de Hoy ---------- */
+// Entiende el día, la hora y el tipo mientras escribes; cada botón de debajo cambia lo que ha entendido
+let capOver = {};
+const CAP_TYPES = ['tarea', 'estudio', 'entreno', 'cita', 'nota'];
+function capParsed() { const raw = $('#lnCapIn').value.trim(); return { ...qaParse(raw), ...capOver }; }
+function capPreview() {
+  const v = $('#lnCapIn').value.trim(), box = $('#lnCapChips');
+  $('#lnCapGo').disabled = !v;
+  if (!v) { box.replaceChildren(); return; }
+  const p = capParsed(), T = WZ_TYPES.find(t => t.k === p.type) || WZ_TYPES[0], sp = p.type === 'entreno' ? actOf(p.sport) : null;
+  const today = ymd(new Date()), date = p.date || today, n = daysUntil(date);
+  const types = CAP_TYPES.filter(k => k !== 'entreno' || S.acts.length);
+  box.replaceChildren(
+    el('button', { type: 'button', class: 'ln-cchip', style: `--ac:var(--c-${T.c})`, 'aria-label': `Es: ${T.n}. Cambiar`, onclick: () => { capOver.type = types[(types.indexOf(p.type) + 1) % types.length]; capPreview(); } },
+      uiIcon(T.ico, 16), sp ? `${T.n}: ${sp.name}` : T.n),
+    el('button', { type: 'button', class: 'ln-cchip', 'aria-label': `Día: ${dayWordOf(date)}. Cambiar`, onclick: () => { capOver.date = ymd(addDays(new Date(), n >= 0 && n < 2 ? n + 1 : 0)); capPreview(); } },
+      uiIcon('calendar', 16), date === today ? 'Hoy' : capFirst(dayWordOf(date))),
+    p.type === 'nota' ? null : el('button', { type: 'button', class: 'ln-cchip', 'aria-label': p.s != null ? `Hora: ${fromMin(p.s)}. Quitar la hora` : 'Sin hora', disabled: p.s == null || null,
+      onclick: () => { capOver.s = null; capOver.e = null; capPreview(); } }, uiIcon('clock', 16), p.s != null ? `${fromMin(p.s)} a ${fromMin(p.e ?? p.s + 60)}` : 'Sin hora'));
+}
+async function capSave(ev) {
+  ev.preventDefault();
+  const raw = $('#lnCapIn').value.trim();
+  if (!raw) return;
+  const over = capOver;
+  qaReset();
+  $('#qaText').value = raw;
+  qaFromText();
+  // Lo que cambiaste tocando los botones manda sobre lo que se entendió
+  if (over.type) { qa.type = over.type; qa.touched.add('type'); }
+  if (over.date) { $('#qaDate').value = over.date; qa.touched.add('date'); }
+  if ('s' in over) { $('#qaTime').value = over.s != null ? fromMin(over.s) : ''; $('#qaEnd').value = over.e != null ? fromMin(over.e) : ''; qa.touched.add('time'); }
+  $('#lnCapIn').value = ''; capOver = {}; capPreview(); $('#lnCapIn').blur();
+  // Un entreno sin deporte: se abre la hoja para elegirlo
+  if (qa.type === 'entreno' && !actOf(qa.sport)) { qaShow(); return; }
+  lnFilter = 'todo';
+  await qaSave();
+}
+$('#lnCapIn').addEventListener('input', () => { capOver = {}; capPreview(); });
+$('#lnCap').addEventListener('submit', capSave);
 
 /* ---------- lista de la compra ---------- */
 // Sale de las comidas pasadas a "Usar en mi menú". "shopping/list" guarda las fechas, lo marcado y lo añadido a mano.
@@ -6511,7 +7064,6 @@ function renderHabits() {
     el('button', { type: 'button', class: 'slot', onclick: () => addHabit(x) }, '+ ' + x.name)));
   $('#habGoalBox').hidden = !['count', 'hours'].includes($('#habType').value);
   $('#habUnitBox').hidden = $('#habType').value !== 'count';
-  renderFxHabs();
 }
 let habEditing = null;
 function startHabEdit(h) {
@@ -6624,7 +7176,12 @@ const UI_ICONS = {
   layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
-  scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.5-2"/>'
+  scale: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10a4.5 4.5 0 0 1 7 0M12 10l1.5-2"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/>',
+  trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>'
 };
 function uiIcon(name, size = 18) {
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -6886,7 +7443,8 @@ function qaParse(raw) {
 
 // Los tipos de tarea que se ofrecen: los de la agenda, sin los que son de un deporte ni el de estudio
 const qaCatList = () => S.cats.filter(c => c.id !== 'estudio' && !S.acts.some(a => a.cat === c.id));
-function qaOpen(opts = {}) {
+// El estado de la hoja, vacío (o con el día y la hora que se le pasen), sin abrirla
+function qaReset(opts = {}) {
   qa = { touched: new Set(), type: 'tarea', sport: null, routine: '', repeat: false, exam: null, examOn: false, cat: '', editId: null };
   $('#qaText').value = '';
   $('#qaNotes').value = '';
@@ -6895,12 +7453,15 @@ function qaOpen(opts = {}) {
   $('#qaEnd').value = opts.s != null ? fromMin(Math.min(opts.f ?? opts.s + 60, opts.s + 60, 1439)) : '';
   if (opts.date) qa.touched.add('date');
   if (opts.s != null) { qa.touched.add('time'); qa.type = 'cita'; }
-  $('#qaTitle').textContent = 'Añadir';
+}
+function qaShow() {
+  $('#qaTitle').textContent = qa && qa.editId ? $('#qaTitle').textContent : 'Añadir';
   $('#qaSheet').hidden = false;
   document.documentElement.classList.add('sheet-open');
   renderQA();
   $('#qaText').focus();
 }
+function qaOpen(opts = {}) { qaReset(opts); qaShow(); }
 // Editar una cita o tarea: la misma hoja, rellena; el texto pasa a ser solo el título
 function qaEdit(ev) {
   qaOpen();
@@ -7074,12 +7635,17 @@ async function qaSave() {
     toast('Cambios guardados');
     return;
   }
-  const ok = await addDoc('events', base);
-  if (!ok) { $('#qaAdd').disabled = false; return; }
+  // Con un id propio, para poder deshacerlo y señalarlo en la línea de Hoy
+  const nid = newId('ev');
+  lnFlash = nid;
+  const ok = await setDoc('events', nid, base);
+  if (!ok) { lnFlash = null; $('#qaAdd').disabled = false; return; }
   qaClose();
-  toast(`Añadido: ${base.title}, ${when}`);
+  setTimeout(() => { if (lnFlash === nid) lnFlash = null; }, 1600);
+  if (S.tab === 'hoy') renderHoy();
+  toast(`Añadido: ${base.title}, ${when}`, () => dropDoc('events', nid));
 }
-$('#fxFab').addEventListener('click', () => qaOpen());
+$('#fxFab').addEventListener('click', () => openWizard());
 $('#qaClose').addEventListener('click', qaClose);
 $('#qaSheet').addEventListener('click', e => { if (e.target === e.currentTarget) qaClose(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#qaSheet').hidden) qaClose(); });
@@ -7375,18 +7941,6 @@ function metasPanel() {
         el('div', { class: 'goal-ideas' }, GOAL_IDEAS.map(x => el('button', { type: 'button', onclick: () => saveMetas([...metasList(), { ...x, id: 'g' + Date.now().toString(36), created: new Date().toISOString() }]) }, '+ ' + x.name)),
           el('button', { type: 'button', onclick: () => metaOpen() }, 'Otra…'))));
 }
-// En Hoy: las metas de la semana, en pequeño
-function renderFxMetas() {
-  const box = $('#fxMetas');
-  if (!box) return;
-  const list = metasList();
-  box.hidden = !list.length;
-  if (!list.length) return;
-  box.replaceChildren(el('div', { class: 'fx-pend-h' }, el('b', {}, 'Tus metas'),
-    el('button', { type: 'button', class: 'ghost', onclick: () => { showTab('progreso'); window.scrollTo(0, 0); } }, 'Ver')),
-    el('div', { class: 'goal-list' }, list.slice(0, 3).map(g => goalCard(g, true))));
-}
-
 // La hoja de crear y editar
 let meta = null;
 const optSel = (id, opts, val) => { const s = el('select', { id }, opts.map(([v, t]) => el('option', { value: v }, t))); s.value = String(val); return s; };
@@ -7670,52 +8224,10 @@ function areaNow(tab) {
   } catch { }
   return '';
 }
+// Una tarjeta por área (en Progreso), con su color y un dato vivo
 function areaCard(a) {
   return el('button', { type: 'button', class: 'area-card', role: 'listitem', style: `--ac:var(--c-${a.tab})`, onclick: () => { showTab(a.tab); window.scrollTo(0, 0); } },
     uiIcon(a.ico, 20), el('b', {}, a.n), el('span', {}, areaNow(a.tab) || ' '));
-}
-function renderHoyAreas() {
-  const box = $('#hoyAreas');
-  if (!box) return;
-  const P = perfil(), kids = visibleAreas().map(areaCard);
-  // En época de exámenes, un aviso delante con lo que falta
-  if (P.mode === 'examenes') { try { const ex = upcomingExams()[0]; if (ex) { const n = daysUntil(ex.date); kids.unshift(el('button', { type: 'button', class: 'area-card mode', role: 'listitem', style: '--ac:var(--c-estudios)', onclick: () => { showTab('estudios'); window.scrollTo(0, 0); } }, uiIcon('school', 20), el('b', {}, 'Modo exámenes'), el('span', {}, `${ex.title} ${n === 0 ? 'hoy' : n === 1 ? 'mañana' : `en ${n} días`}`))); } } catch { } }
-  box.replaceChildren(...kids);
-}
-
-// Hoy cambia con la hora: por la mañana tu energía, por la noche el repaso del día
-function renderHoyMoment() {
-  const box = $('#hoyMoment');
-  if (!box) return;
-  const now = new Date(), h = now.getHours(), today = ymd(now);
-  let kids = null, go = null, cls = '';
-  try {
-    const moment = dayMoment(now), nm = perfil().name ? `, ${perfil().name}` : '';
-    if (moment === 'manana') {
-      const E = energyToday();
-      cls = 'night';
-      go = () => { showTab('despertar'); window.scrollTo(0, 0); };
-      kids = [moonSvg(E ? E.f : null, 46, E ? E.name : 'Sin datos de anoche'),
-        el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, `Buenos días${nm} · tu energía`), el('b', {}, E ? E.name : 'Sin datos de anoche'),
-          el('span', { class: 'hm-s' }, E ? E.why : 'Se llenará cuando llegue tu noche del reloj.'))];
-    } else if (moment === 'noche') {
-      const day = h < 12 ? ymd(addDays(now, -1)) : today;
-      const evs = eventsOn(day).filter(e => !isPend(e) && (e.kind === 'tarea' || e.time));
-      const done = evs.filter(e => e.done).length;
-      let kcal = 0, any = false;
-      MEALS.forEach(([m]) => { const t = eatenTotals((S.nutri[nuKey(day, m)] || {}).plan); if (t) { kcal += t.kcal; any = true; } });
-      cls = 'eve';
-      go = () => { showTab('agenda'); openDay(day); window.scrollTo(0, 0); };
-      kids = [uiIcon('moon', 26), el('span', { class: 'hm-t' }, el('span', { class: 'hm-k' }, `Buenas noches${nm} · así ha ido tu día`),
-        el('b', {}, evs.length ? `${done} de ${evs.length} hechas` : 'Día tranquilo'),
-        el('span', { class: 'hm-s' }, any ? `Has comido ${nuFmt(kcal)} kcal. Mira abajo lo que tienes mañana.` : 'Mira abajo lo que tienes mañana.'))];
-    }
-  } catch { kids = null; }
-  box.hidden = !kids;
-  if (!kids) return;
-  box.className = 'hoy-moment ' + cls;
-  box.onclick = go;
-  box.replaceChildren(...kids);
 }
 
 // Progreso: cómo va tu semana en cada parte de tu vida
@@ -7799,18 +8311,19 @@ function showTab(name) {
   renderHead();
   renderTab(name);
   ALL_VIEWS.forEach(v => $('#v-' + v).hidden = v !== name);
+  $('#lnCap').hidden = name !== 'hoy';
   // La semana solo se puede colocar en el día de hoy cuando está visible
   if (name === 'agenda') { wkShown = null; renderWeekView(); }
   if (name === 'entrenos') renderProgress();
 }
 // Al cambiar de pestaña (o tocar la que ya está) se vuelve arriba, como en las apps del móvil
 document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); window.scrollTo(0, 0); }));
-$('#tabAdd').addEventListener('click', () => qaOpen());
+$('#tabAdd').addEventListener('click', () => openWizard());
 $('#pgBack').addEventListener('click', () => { showTab('hoy'); window.scrollTo(0, 0); });
 
 // Solo se pinta la pestaña que estás viendo; las demás quedan pendientes y se pintan al abrirlas
 const TAB_RENDER = {
-  hoy: () => { renderHoy(); renderHabits(); renderWeekSum(); renderHoyWatch(); renderFxAlarm(); renderHoyMoment(); renderHoyAreas(); renderFxMetas(); },
+  hoy: () => { renderHoy(); renderHabits(); renderWeekSum(); renderHoyWatch(); },
   despertar: () => renderDespertar(),
   agenda: () => { renderCats(); renderUni(); renderAgenda(); renderExams(); },
   notas: () => renderNotes(),
@@ -7959,8 +8472,8 @@ renderSwatches();
 showTab('hoy');
 try { const v = localStorage.getItem('agenda.view'); if (v === 'semana') setAgView(v); } catch {}
 renderAll();
-// La franja de áreas y el momento del día usan cosas que se definen más abajo: se repintan al acabar de cargar
-setTimeout(() => { if (S.tab === 'hoy') { renderHoyMoment(); renderHoyAreas(); } }, 0);
+// La tira de arriba y el plan de sueño de la línea usan cosas que se definen más abajo: Hoy se repinta al acabar de cargar
+setTimeout(() => { if (S.tab === 'hoy') renderHoy(); }, 0);
 
 /* ---------- cuenta ---------- */
 const AUTH_ERR = {
@@ -8262,30 +8775,19 @@ const bedText = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(
 // El día de la próxima alarma: de madrugada, hoy; a partir de las 5, mañana
 const nextWakeDay = (now = new Date()) => ymd(now.getHours() < 5 ? now : addDays(now, 1));
 
-// Una línea en Hoy que lleva a la pestaña
-function renderFxAlarm() {
-  const b = $('#fxAlarm');
-  if (!SL_DEFAULT || !b) return;
+// Lo que dice la alarma de esta noche: va en la línea de Hoy, junto a «A dormir»
+function alarmText() {
+  if (!SL_DEFAULT) return null;
   const now = new Date(), day = nextWakeDay(now), rec = sleepOf(day), L = wakeLimit(day), slot = bedSlot(now);
-  let txt;
-  if (rec && rec.alarm) txt = `Alarma puesta a las ${rec.alarm}`;
-  else if (L.off) txt = L.chosenOff ? 'Mañana sin alarma (lo has elegido tú)' : 'Mañana no suena la alarma: no tienes nada con hora';
-  else {
-    // «Si te acuestas ahora…» solo desde 1 h antes de tu hora habitual de acostarte (la aprende de tus noches);
-    // antes de eso, el plan de la noche: a qué hora acostarte y a qué hora sonará
-    const near = (slot.m >= 18 * 60 || slot.m < 5 * 60) && slot.bed >= usualBed() - 60;
-    const P = !near && typeof bedPlan === 'function' ? bedPlan(day) : null;
-    if (near) txt = `Si te acuestas ahora, la alarma sonará a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
-    else if (P) txt = `Esta noche: a la cama a las ${dayMin(P.bed)} y la alarma a las ${dayMin(alarmFor(day, P.bed, L).wake)}`;
-    else txt = L.fixed != null ? `Mañana te despierto a las ${dayMin(L.fixed)}` : `Mañana, en pie antes de las ${dayMin(L.latest)}`;
-  }
-  b.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, uiIcon('alarm')), el('span', {}, txt), el('span', { class: 'fx-alarm-go' }, 'Abrir'));
-  const sb = $('#fxSleep'), line = typeof sleepSummaryLine === 'function' ? sleepSummaryLine() : null;
-  if (sb) {
-    const P = line && new Date().getHours() < 18 && typeof bedPlan === 'function' ? bedPlan() : null;
-    sb.hidden = !line;
-    if (line) sb.replaceChildren(el('span', { class: 'fx-alarm-i', 'aria-hidden': 'true' }, uiIcon('moon')), el('span', {}, line + (P ? ` · último café ${dayMin(P.coffee)}` : '')), el('span', { class: 'fx-alarm-go' }, 'Ver'));
-  }
+  if (rec && rec.alarm) return `Alarma puesta a las ${rec.alarm}`;
+  if (L.off) return L.chosenOff ? 'Mañana sin alarma (lo has elegido tú)' : 'Mañana no suena la alarma: no tienes nada con hora';
+  // «Si te acuestas ahora…» solo desde 1 h antes de tu hora habitual de acostarte (la aprende de tus noches);
+  // antes de eso, a qué hora sonará si te acuestas a la hora del plan
+  const near = (slot.m >= 18 * 60 || slot.m < 5 * 60) && slot.bed >= usualBed() - 60;
+  const P = !near && typeof bedPlan === 'function' ? bedPlan(day) : null;
+  if (near) return `Si te acuestas ahora, la alarma sonará a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
+  if (P) return `La alarma sonará a las ${dayMin(alarmFor(day, P.bed, L).wake)}`;
+  return L.fixed != null ? `Mañana te despierto a las ${dayMin(L.fixed)}` : `Mañana, en pie antes de las ${dayMin(L.latest)}`;
 }
 
 /* ---------- pestaña Despertador ---------- */
@@ -8411,9 +8913,7 @@ function renderDespertar() {
 
   box.replaceChildren(...[...sleepCards, morning, history, settings, bulb, setup, hk ? nightShortcutGuide(hk) : null].filter(Boolean));
 }
-setInterval(() => { if (S.tab === 'despertar') renderDespertar(); renderFxAlarm(); }, 60000);
-$('#fxAlarm').addEventListener('click', () => { showTab('despertar'); window.scrollTo(0, 0); });
-$('#fxSleep').addEventListener('click', () => { showTab('despertar'); window.scrollTo(0, 0); });
+setInterval(() => { if (S.tab === 'despertar') renderDespertar(); }, 60000);
 // Solo se guarda si hay algún dispositivo con avisos y si la lista ha cambiado
 var planTimer = null, planSig = '';   // var: la primera vez se llama antes de llegar aquí
 function queuePushPlan() { clearTimeout(planTimer); planTimer = setTimeout(savePushPlan, 3000); }
