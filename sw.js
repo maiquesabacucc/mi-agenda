@@ -1,9 +1,10 @@
 // orbital (antes Mi Agenda): guarda la app en el móvil para que se abra al momento y sin conexión.
 // Los datos no pasan por aquí: Firebase los guarda por su cuenta.
 // Al cambiar algo de la app, sube el número de VERSION para que los móviles cojan la nueva.
-const VERSION = 'v32';
+const VERSION = 'v34';
 const CACHE = 'mi-agenda-' + VERSION;
-const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
+  'fonts/figtree-latin.woff2', 'fonts/instrument-sans-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -15,11 +16,10 @@ self.addEventListener('activate', e => {
     .then(() => self.clients.claim()));
 });
 
-// Lo que puede guardarse: la propia app, las librerías de Firebase y las fuentes
+// Lo que puede guardarse: la propia app (con sus letras), las librerías de Firebase y el lector de etiquetas
 const cacheable = url =>
   url.origin === self.location.origin ||
   (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) ||
-  url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com' ||
   url.hostname === 'cdn.jsdelivr.net';
 
 self.addEventListener('fetch', e => {

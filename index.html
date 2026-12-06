@@ -28,9 +28,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="orbital">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Hallmark · checked: 2026-12-04 · genre: atmospheric · theme: ribbon (by request) · ribbon: two-in-the-morning at night, dawn by day (by the owner's hours) · shape: app screen
  * floor: 0 FAIL · kept: every screen, control and handler; one colour per section, the logo, the moon and the night of Sueño · structural: printed (F7)
@@ -44,6 +43,12 @@
 /* Diseño "Noche" (Hallmark · Ribbon, de madrugada): azul casi negro hasta los bordes, tinta crema,
    un solo ámbar encendido para lo que se toca y un color suave por apartado.
    Instrument Sans fina para títulos y cifras; Figtree para leer. Piezas iluminadas desde arriba. */
+/* Las letras se sirven desde la propia web (carpeta fonts/, licencia libre OFL): así no se pide nada a Google.
+   «latin» lleva el español; «latin-ext» solo se descarga si un texto usa letras de otros idiomas. */
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/figtree-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/figtree-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;src:url(fonts/instrument-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;src:url(fonts/instrument-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
   --bg:oklch(13.2% .022 258); --surface:oklch(16.4% .022 258); --ink:oklch(93.5% .012 85); --muted:oklch(72% .02 255); --line:oklch(25% .022 258); --edge:oklch(36% .02 258);
   --accent:oklch(82% .095 68); --accent-ink:oklch(20% .03 62); --accent-soft:oklch(27% .04 68);
@@ -1038,6 +1043,11 @@ body{margin:0}
 .auth-in .primary{padding:13px;font-size:1rem;justify-content:center}
 .auth-in button{justify-content:center}
 .auth-msg{margin:0;font-size:.88rem;color:var(--hot);min-height:1.2em}
+.auth-consent{display:grid;gap:10px}
+.auth-in label.acct-check{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;font-weight:500;color:var(--ink);line-height:1.4}
+.auth-in .acct-check input{margin-top:1px}
+.auth-in a,.acct-priv a{color:inherit;text-underline-offset:3px}
+.auth-priv{justify-self:center;font-size:.85rem;color:var(--muted)}
 .auth-msg.ok{color:var(--fit)}
 .app-foot{flex-wrap:wrap;gap:4px 14px}
 .app-foot .btn{font-size:.85rem;color:var(--muted)}
@@ -1722,9 +1732,14 @@ span.ln-body{cursor:default}
     <label>Correo <input type="email" id="authEmail" autocomplete="username" required></label>
     <label>Contraseña <input type="password" id="authPass" autocomplete="current-password" required></label>
     <button class="primary" type="submit" id="authGo">Entrar</button>
+    <div class="auth-consent" id="authConsent" hidden>
+      <label class="acct-check"><input type="checkbox" id="authAge"> Tengo 14 años o más.</label>
+      <label class="acct-check"><input type="checkbox" id="authTerms"> <span>He leído la <a href="privacidad.html" target="_blank" rel="noopener">privacidad</a> y acepto que orbital guarde lo que apunte, también datos de salud como el peso, la comida o el sueño.</span></label>
+    </div>
     <button type="button" id="authNew">Crear mi cuenta</button>
     <button type="button" class="ghost" id="authReset">He olvidado la contraseña</button>
     <p class="auth-msg" id="authMsg" role="status"></p>
+    <a class="auth-priv" href="privacidad.html" target="_blank" rel="noopener">Privacidad</a>
   </form>
   <!-- Un amigo invitado que aún no ha confirmado su correo -->
   <div class="panel auth-in" id="authVerify" hidden>
@@ -2511,8 +2526,11 @@ span.ln-body{cursor:default}
     <section class="acct-sec acct-need" id="hsSec">
       <h3>Apple Salud (reloj)</h3>
       <p class="qa-hint" id="hsState" style="margin:0"></p>
+      <label class="acct-check" id="hsConsent" hidden><input type="checkbox" id="hsOk"> <span>Acepto que orbital guarde los datos de salud que mande mi reloj (sueño, pulso, pasos, calorías…) solo para enseñármelos a mí. Puedo retirarlo cuando quiera.</span></label>
       <div class="acct-row"><button type="button" id="hsOn">Conectar Apple Salud</button></div>
       <div class="hs-guide" id="hsGuide" hidden></div>
+      <div class="acct-row" id="hsOffRow" hidden><button type="button" class="ghost" id="hsOff">Desconectar y borrar los datos del reloj</button></div>
+      <p class="auth-msg" id="hsMsg" role="status"></p>
     </section>
     <form class="acct-sec acct-need" id="pwForm" autocomplete="on">
       <h3>Cambiar la contraseña</h3>
@@ -2534,6 +2552,7 @@ span.ln-body{cursor:default}
       <div class="acct-row"><button type="button" class="danger-solid" id="delBtn" disabled>Borrar para siempre</button></div>
       <p class="auth-msg" id="delMsg" role="status"></p>
     </details>
+    <p class="qa-hint acct-priv" style="margin:0"><a href="privacidad.html" target="_blank" rel="noopener">Cómo se tratan tus datos (privacidad)</a></p>
   </div>
 </div>
 <div class="sheet" id="srSheet" hidden>
@@ -8518,6 +8537,7 @@ const AUTH_ERR = {
 };
 const setMsg = (sel, t, ok) => { $(sel).textContent = t; $(sel).classList.toggle('ok', !!ok); };
 const authMsg = (t, ok) => setMsg('#authMsg', t, ok);
+const PRIVACY_VER = '2026-12-06';   // la fecha de privacidad.html que se acepta al crear la cuenta
 const badPass = e => e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password');
 var authUser = null, fbReady = false;   // var: renderAll ya las consulta antes de llegar aquí
 
@@ -8572,6 +8592,7 @@ function waitForUser(fsdb) {
         return;
       }
       authShow(false);
+      if (role === 'no') localStorage.removeItem('orbital-consent');
       if (role === 'no' && justCreated(u)) await u.delete().catch(() => firebase.auth().signOut());
       else await firebase.auth().signOut();
       authMsg(role === 'no' ? 'orbital es solo con invitación: ese correo no está invitado. Pide que te inviten y crea la cuenta con ese mismo correo.'
@@ -8611,8 +8632,14 @@ async function authRun(fn) {
 $('#authForm').addEventListener('submit', e => { e.preventDefault(); authRun((m, p) => firebase.auth().signInWithEmailAndPassword(m, p)); });
 $('#authNew').addEventListener('click', () => {
   if ($('#authPass').value.length < 8) { authMsg('Para crear la cuenta usa una contraseña de 8 caracteres o más.'); return; }
+  // Antes de crear la cuenta: la edad y el permiso para guardar los datos (también los de salud)
+  const box = $('#authConsent');
+  if (box.hidden) { box.hidden = false; authMsg('Marca las dos casillas y vuelve a pulsar «Crear mi cuenta».'); $('#authAge').focus(); return; }
+  if (!$('#authAge').checked || !$('#authTerms').checked) { authMsg('Para crear la cuenta hace falta marcar las dos casillas.'); return; }
+  localStorage.setItem('orbital-consent', JSON.stringify({ terms: new Date().toISOString(), age14: true, policy: PRIVACY_VER }));
   authRun((m, p) => firebase.auth().createUserWithEmailAndPassword(m, p));
 });
+['#authAge', '#authTerms'].forEach(s => $(s).addEventListener('change', () => authMsg('')));
 $('#authReset').addEventListener('click', async () => {
   const email = $('#authEmail').value.trim();
   if (!email) { authMsg('Escribe tu correo y vuelve a pulsar.'); return; }
@@ -9280,6 +9307,8 @@ function renderHealth() {
   $('#hsState').textContent = !h ? 'Conéctala para que el reloj mande a la app tus calorías, pasos y minutos de ejercicio cada día. Con 3 días completos, Menús usará tu gasto real.'
     : last ? `Conectada. Último dato recibido: ${hsWhen(last)}.` : 'Conectada. Falta crear el Atajo en el iPhone: sigue los pasos.';
   $('#hsOn').textContent = !h ? 'Conectar Apple Salud' : hsGuideOpen ? 'Ocultar los pasos' : 'Ver los pasos del Atajo';
+  if (h) $('#hsConsent').hidden = true;
+  $('#hsOffRow').hidden = !(h || Object.keys(H).length || Object.keys(S.sleep || {}).length);
   const g = $('#hsGuide');
   g.hidden = !(h && hsGuideOpen);
   if (g.hidden || !authUser) return;
@@ -9309,14 +9338,63 @@ function renderHealth() {
     el('p', { class: 'qa-hint', style: 'margin:0' }, 'Si algún día crees que alguien ha visto la clave, pulsa «Cambiar la clave» y pon la nueva en el Texto del atajo.'),
     el('div', {}, el('button', { type: 'button', class: 'ghost', onclick: hsNewKey }, 'Cambiar la clave')));
 }
+// Los datos del reloj son datos de salud: antes de la primera clave se pide permiso expreso (Mi cuenta › Apple Salud)
+const healthOk = () => !!(S.priv || {}).health || !!(((S.priv || {}).consent || {}).health);
 async function hsNewKey() {
+  if (!healthOk()) {
+    acctOpen();
+    $('#hsConsent').hidden = false;
+    $('#hsSec').scrollIntoView({ block: 'center' });
+    setMsg('#hsMsg', 'Marca la casilla y pulsa «Conectar Apple Salud».', true);
+    return;
+  }
   try { await db.collection('private').doc('health').set({ key: hsRandomKey(), created: new Date().toISOString() }); hsGuideOpen = true; }
   catch (e) { toast(errMsg(e)); }
 }
 $('#hsOn').addEventListener('click', async () => {
-  if (!(S.priv || {}).health) { await hsNewKey(); return; }
+  if (!(S.priv || {}).health) {
+    if (!healthOk()) {
+      if ($('#hsConsent').hidden) { $('#hsConsent').hidden = false; setMsg('#hsMsg', 'Marca la casilla y vuelve a pulsar.', true); return; }
+      if (!$('#hsOk').checked) { setMsg('#hsMsg', 'Para conectar Apple Salud hace falta marcar la casilla.'); return; }
+      const consent = { health: new Date().toISOString(), healthPolicy: PRIVACY_VER };
+      try { await db.collection('private').doc('consent').set(consent, { merge: true }); }
+      catch (e) { setMsg('#hsMsg', errMsg(e)); return; }
+      S.priv = { ...(S.priv || {}), consent: { ...((S.priv || {}).consent || {}), ...consent } };
+    }
+    setMsg('#hsMsg', '');
+    await hsNewKey();
+    return;
+  }
   hsGuideOpen = !hsGuideOpen;
   renderHealth();
+});
+$('#hsOk').addEventListener('change', () => setMsg('#hsMsg', ''));
+// Retirar el permiso: se borran la clave de los atajos y todo lo que ha llegado del reloj y del atajo de dormir
+$('#hsOff').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) {
+    b.dataset.armed = '1'; b.textContent = '¿Seguro? Se borran tus noches, pulso, pasos… Pulsa otra vez';
+    setTimeout(() => { delete b.dataset.armed; b.textContent = 'Desconectar y borrar los datos del reloj'; }, 4000);
+    return;
+  }
+  delete b.dataset.armed; b.disabled = true;
+  setMsg('#hsMsg', 'Borrando…', true);
+  try {
+    const fsdb = firebase.firestore();
+    for (const col of ['health', 'sleep', 'inbox', 'atajo']) {
+      const snap = await db.collection(col).get();
+      for (let i = 0; i < snap.docs.length; i += 400) {
+        const batch = fsdb.batch();
+        snap.docs.slice(i, i + 400).forEach(d => batch.delete(d.ref));
+        await batch.commit();
+      }
+    }
+    await Promise.all(['health', 'hkLast'].map(d => db.collection('private').doc(d).delete()));
+    await db.collection('private').doc('consent').set({ health: null, healthOff: new Date().toISOString() }, { merge: true });
+    hsGuideOpen = false;
+    setMsg('#hsMsg', 'Hecho: Apple Salud desconectada y sus datos borrados. Borra también los atajos del iPhone.', true);
+  } catch (err) { setMsg('#hsMsg', errMsg(err)); }
+  b.disabled = false; b.textContent = 'Desconectar y borrar los datos del reloj';
 });
 
 /* ---------- sueño, recuperación y esfuerzo (datos del reloj) ---------- */
@@ -10181,6 +10259,11 @@ $('#imFile').addEventListener('change', async e => {
   fbReady = true;
   const user = await waitForUser(fsdb);
   db = { collection: name => fsdb.collection('users').doc(user.uid).collection(name) };
+  // El permiso que se dio al crear la cuenta queda apuntado en la propia cuenta (fecha y versión de la privacidad)
+  try {
+    const given = JSON.parse(localStorage.getItem('orbital-consent') || 'null');
+    if (given) db.collection('private').doc('consent').set(given, { merge: true }).then(() => localStorage.removeItem('orbital-consent')).catch(() => {});
+  } catch (e) { localStorage.removeItem('orbital-consent'); }
   const OFF = 'Sin conexión: ves lo último guardado y lo que cambies se enviará al volver la conexión.';
   const timer = setTimeout(() => status.textContent = navigator.onLine ? 'Tus datos todavía no han cargado. Revisa la conexión.' : OFF, navigator.onLine ? 10000 : 600);
   addEventListener('offline', () => { status.textContent = OFF; });

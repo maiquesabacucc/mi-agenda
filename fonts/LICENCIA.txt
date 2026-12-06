@@ -1,0 +1,11 @@
+Letras de orbital, servidas desde la propia web para no pedir nada a Google Fonts.
+
+- Figtree, de Erik Kennedy (github.com/erikdkennedy/figtree)
+- Instrument Sans, de Instrument (github.com/Instrument/instrument-sans)
+
+Las dos tienen la licencia libre SIL Open Font License 1.1 (openfontlicense.org):
+se pueden usar, copiar y compartir gratis, también en webs y apps. El aviso de autoría
+y la licencia van dentro de cada archivo .woff2.
+
+Descargadas de Google Fonts el 6 de diciembre de 2026, solo los trozos «latin»
+(con todo el español) y «latin-ext» (otros idiomas europeos).
