@@ -1053,6 +1053,13 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .acct-ver{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem}
 .acct-ok{color:var(--fit);font-weight:600}
 .acct-row{display:flex;gap:8px;flex-wrap:wrap}
+.inv-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.inv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.inv-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+.inv-list li:first-child{border-top:0}
+.inv-list .inv-mail{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.inv-list button{font-size:.85rem;padding:6px 12px}
+.inv-list button[data-armed]{color:var(--hot)}
 .acct-danger summary{cursor:pointer;font-weight:700;color:var(--hot)}
 .acct-danger[open]{gap:10px}
 .acct-danger[open] > *:not(summary){margin-top:2px}
@@ -1711,7 +1718,7 @@ span.ln-body{cursor:default}
 <div class="auth" id="authGate" hidden>
   <form class="panel auth-in" id="authForm">
     <h1>orbital</h1>
-    <p class="muted" style="margin:0">Entra con tu cuenta para tener tus datos en el móvil y en el ordenador.</p>
+    <p class="muted" style="margin:0">Entra con tu cuenta para tener tus datos en el móvil y en el ordenador. Si te han invitado, crea la cuenta con el mismo correo.</p>
     <label>Correo <input type="email" id="authEmail" autocomplete="username" required></label>
     <label>Contraseña <input type="password" id="authPass" autocomplete="current-password" required></label>
     <button class="primary" type="submit" id="authGo">Entrar</button>
@@ -1719,6 +1726,16 @@ span.ln-body{cursor:default}
     <button type="button" class="ghost" id="authReset">He olvidado la contraseña</button>
     <p class="auth-msg" id="authMsg" role="status"></p>
   </form>
+  <!-- Un amigo invitado que aún no ha confirmado su correo -->
+  <div class="panel auth-in" id="authVerify" hidden>
+    <h1>orbital</h1>
+    <p style="margin:0">Te hemos mandado un correo a <b id="authVerMail"></b>. Abre el enlace que trae y vuelve aquí.</p>
+    <p class="muted" style="margin:0">Si no lo ves en un par de minutos, mira en la carpeta de correo no deseado.</p>
+    <button class="primary" type="button" id="authVerDone">Ya lo he confirmado</button>
+    <button type="button" id="authVerSend">Mandármelo otra vez</button>
+    <button type="button" class="ghost" id="authVerOut">Entrar con otra cuenta</button>
+    <p class="auth-msg" id="authVerMsg" role="status"></p>
+  </div>
 </div>
 
 <!-- Añadir rápido: se escribe como se diría y la app entiende el día, la hora y el tipo -->
@@ -2455,6 +2472,16 @@ span.ln-body{cursor:default}
       <div class="acct-mail" id="acctMail"></div>
       <div class="acct-ver acct-need" id="acctVer"></div>
     </div>
+    <section class="acct-sec" id="invSec" hidden>
+      <h3>Invitar a un amigo</h3>
+      <p class="qa-hint" style="margin:0">Escribe su correo y mándale el enlace de orbital: tendrá que crear su cuenta con ese mismo correo. Cada uno ve solo lo suyo.</p>
+      <form class="inv-form" id="invForm" novalidate>
+        <input type="email" id="invMail" placeholder="nombre@correo.com" aria-label="Correo de tu amigo" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit">Invitar</button>
+      </form>
+      <p class="auth-msg" id="invMsg" role="status"></p>
+      <ul class="inv-list" id="invList" aria-label="Amigos invitados"></ul>
+    </section>
     <section class="acct-sec">
       <h3>Copias de seguridad</h3>
       <p class="qa-hint" style="margin:0">Un archivo con todo lo que has apuntado. Guárdalo de vez en cuando; con «Importar» lo recuperas.</p>
@@ -8494,34 +8521,85 @@ const authMsg = (t, ok) => setMsg('#authMsg', t, ok);
 const badPass = e => e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password');
 var authUser = null, fbReady = false;   // var: renderAll ya las consulta antes de llegar aquí
 
-// Agenda privada: la primera cuenta que entra se queda como dueña; ninguna otra puede leer ni guardar nada
-// (lo impiden las reglas de firestore.rules en el servidor; esto solo lo explica en pantalla)
-async function isOwnerAccount(fsdb, u) {
+// Solo con invitación: entra la cuenta dueña (la primera, config/owner) y los amigos cuyo correo
+// está en invites/<correo> y ya lo han confirmado. Esto solo lo explica en pantalla: quien de verdad
+// lo impide son las reglas de firestore.rules en el servidor.
+var acctRole = null;   // 'owner' | 'friend' | 'offline' (sin conexión: lo comprobará el servidor al volver)
+const mailOf = u => String((u && u.email) || '').trim().toLowerCase();
+async function accessOf(fsdb, u) {
   const ref = fsdb.collection('config').doc('owner');
   try {
     const snap = await ref.get();
-    if (snap.exists) return snap.data().uid === u.uid;
-    await ref.set({ uid: u.uid, since: new Date().toISOString() });
-    return true;
+    if (!snap.exists) { await ref.set({ uid: u.uid, since: new Date().toISOString() }); return 'owner'; }
+    if (snap.data().uid === u.uid) return 'owner';
   } catch (e) {
-    return !!(e && e.code === 'unavailable');   // sin conexión: lo comprobará el servidor al volver
+    if (e && e.code === 'unavailable') return 'offline';
+    if (!(e && e.code === 'permission-denied')) return 'error';
+    // «No puedes leerlo» quiere decir que esta cuenta no es la dueña: se mira si está invitada
   }
+  try {
+    const inv = await fsdb.collection('invites').doc(mailOf(u)).get();
+    if (!inv.exists) return 'no';
+    if (!u.emailVerified) return 'verify';
+    await u.getIdToken(true).catch(() => {});   // para que el servidor también vea el correo ya confirmado
+    return 'friend';
+  } catch (e) {
+    return e && e.code === 'unavailable' ? 'offline' : 'no';
+  }
+}
+// Una cuenta recién creada por alguien sin invitación se borra al momento: así no quedan cuentas vacías
+const justCreated = u => { const m = u.metadata || {}, t = Date.parse(m.creationTime); return t && Date.now() - t < 10 * 60e3 && m.creationTime === m.lastSignInTime; };
+function authShow(verify) {
+  $('#authGate').hidden = false;
+  $('#authForm').hidden = !!verify;
+  $('#authVerify').hidden = !verify;
+  if (window.splashDone) splashDone();
 }
 function waitForUser(fsdb) {
   return new Promise(res => {
     let done = false;
+    const enter = async u => {
+      const role = await accessOf(fsdb, u);
+      if (role === 'owner' || role === 'friend' || role === 'offline') {
+        done = true; acctRole = role; $('#authGate').hidden = true; authMsg(''); res(u); return;
+      }
+      if (role === 'verify') {
+        $('#authVerMail').textContent = u.email;
+        authShow(true);
+        // El primer correo de confirmación sale solo, una vez por cuenta y dispositivo
+        const k = 'orbital-verify-' + u.uid;
+        if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); u.sendEmailVerification().catch(() => {}); }
+        return;
+      }
+      authShow(false);
+      if (role === 'no' && justCreated(u)) await u.delete().catch(() => firebase.auth().signOut());
+      else await firebase.auth().signOut();
+      authMsg(role === 'no' ? 'orbital es solo con invitación: ese correo no está invitado. Pide que te inviten y crea la cuenta con ese mismo correo.'
+        : 'No se ha podido comprobar tu cuenta. Vuelve a probar en un momento.');
+    };
     firebase.auth().onAuthStateChanged(async u => {
       authUser = u; renderAcct();
       if (done) { if (!u) location.reload(); return; }
-      if (!u) {
-        $('#authGate').hidden = false;
-        if (window.splashDone) splashDone();
-        fsdb.collection('config').doc('owner').get().then(s => { $('#authNew').hidden = s.exists; }).catch(() => {});
-        return;
-      }
-      if (await isOwnerAccount(fsdb, u)) { done = true; $('#authGate').hidden = true; authMsg(''); res(u); }
-      else { $('#authGate').hidden = false; if (window.splashDone) splashDone(); await firebase.auth().signOut(); authMsg('Esta agenda es privada: esa cuenta no tiene acceso.'); }
+      if (!u) { authShow(false); return; }
+      await enter(u);
     });
+    $('#authVerDone').addEventListener('click', async () => {
+      const u = firebase.auth().currentUser;
+      if (!u) return;
+      setMsg('#authVerMsg', 'Comprobando…', true);
+      try { await u.reload(); } catch (e) { }
+      if (!u.emailVerified) { setMsg('#authVerMsg', 'Aún no consta como confirmado. Abre el enlace del correo y vuelve a pulsar.'); return; }
+      setMsg('#authVerMsg', '');
+      await enter(u);
+    });
+    $('#authVerSend').addEventListener('click', async e => {
+      const u = firebase.auth().currentUser, b = e.currentTarget;
+      if (!u) return;
+      b.disabled = true;
+      try { await u.sendEmailVerification(); setMsg('#authVerMsg', 'Enviado. Mira tu correo.', true); }
+      catch (err) { b.disabled = false; setMsg('#authVerMsg', AUTH_ERR[err && err.code] || 'No se ha podido enviar. Espera un poco y vuelve a probar.'); }
+    });
+    $('#authVerOut').addEventListener('click', () => { firebase.auth().signOut(); setMsg('#authVerMsg', ''); });
   });
 }
 async function authRun(fn) {
@@ -8567,7 +8645,62 @@ function renderAcct() {
   $('#acctVer').replaceChildren(...(u.emailVerified
     ? [el('span', { class: 'acct-ok' }, '✓ Correo verificado')]
     : [el('span', { class: 'muted' }, 'Correo sin verificar.'), el('button', { type: 'button', onclick: sendVerify }, 'Enviarme el correo de verificación')]));
+  renderInvites();
 }
+
+/* ---------- invitar a un amigo (solo la cuenta dueña) ---------- */
+// El correo invitado es el nombre del documento (invites/<correo>); las reglas solo dejan entrar a ese correo
+const appLink = () => location.origin + location.pathname;
+function renderInvites() {
+  const sec = $('#invSec');
+  if (!sec) return;
+  sec.hidden = !(authUser && acctRole === 'owner');
+  if (sec.hidden) return;
+  const list = S.invites || [];
+  $('#invList').replaceChildren(...list.map(inv => el('li', {},
+    el('span', { class: 'inv-mail' }, inv.id),
+    el('button', { type: 'button', 'aria-label': `Mandar el enlace de orbital a ${inv.id}`, onclick: () => shareInvite(inv.id) }, 'Mandar el enlace'),
+    invDelBtn(inv.id))));
+}
+// Quitar pide un segundo toque: deja de poder entrar, pero sus datos no se borran
+function invDelBtn(mail) {
+  let t;
+  const b = el('button', { type: 'button', class: 'ghost', 'aria-label': `Quitar la invitación de ${mail}` }, 'Quitar');
+  b.addEventListener('click', async () => {
+    if (!b.hasAttribute('data-armed')) {
+      b.setAttribute('data-armed', ''); b.textContent = '¿Seguro?';
+      t = setTimeout(() => { b.removeAttribute('data-armed'); b.textContent = 'Quitar'; }, 3000);
+      return;
+    }
+    clearTimeout(t); b.disabled = true;
+    try { await firebase.firestore().collection('invites').doc(mail).delete(); toast(`${mail} ya no puede entrar`); }
+    catch (e) { b.disabled = false; toast(errMsg(e)); }
+  });
+  return b;
+}
+async function shareInvite(mail) {
+  const text = `Te invito a orbital, mi app para organizar el día. Entra en ${appLink()} y crea tu cuenta con este correo: ${mail}`;
+  if (navigator.share) { try { await navigator.share({ title: 'orbital', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('Invitación copiada: pégala en un mensaje'); }
+  catch (e) { toast('No se ha podido copiar en este dispositivo'); }
+}
+$('#invForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const mail = $('#invMail').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { setMsg('#invMsg', 'Escribe un correo completo, como nombre@correo.com.'); return; }
+  if (mail === mailOf(authUser)) { setMsg('#invMsg', 'Ese es tu propio correo.'); return; }
+  if ((S.invites || []).some(x => x.id === mail)) { setMsg('#invMsg', 'Ese correo ya está invitado.'); return; }
+  setMsg('#invMsg', 'Un momento…', true);
+  try {
+    await firebase.firestore().collection('invites').doc(mail).set({ at: new Date().toISOString() });
+    $('#invMail').value = '';
+    setMsg('#invMsg', `Invitado. Ahora mándale el enlace.`, true);
+    shareInvite(mail);
+  } catch (err) {
+    setMsg('#invMsg', err && err.code === 'permission-denied' ? 'No se ha podido: falta publicar las reglas nuevas en Firebase.' : errMsg(err));
+  }
+});
+$('#invMail').addEventListener('input', () => setMsg('#invMsg', ''));
 async function sendVerify(e) {
   const b = e.currentTarget;
   b.disabled = true;
@@ -8617,7 +8750,7 @@ $('#delBtn').addEventListener('click', async () => {
         await batch.commit();
       }
     }
-    await fsdb.collection('config').doc('owner').delete();
+    // config/owner se queda: así nadie puede quedarse con la agenda al borrar la cuenta dueña
     await authUser.delete();
     location.reload();
   } catch (err) {
@@ -10040,6 +10173,7 @@ $('#imFile').addEventListener('change', async e => {
   const cfg = window.FIREBASE_CONFIG;
   if (!window.firebase || !cfg || !cfg.apiKey || /^PON/.test(cfg.apiKey)) { if (window.splashDone) splashDone(); renderAcct(); status.textContent = 'Falta conectar la app con Firebase (archivo firebase-config.js). Mientras tanto, lo que apuntes no se guarda.'; return; }
   firebase.initializeApp(cfg);
+  firebase.auth().languageCode = 'es';   // los correos de confirmar y de cambiar la contraseña, en español
   const fsdb = firebase.firestore();
   try { fsdb.settings({ ignoreUndefinedProperties: true, merge: true }); } catch {}
   // Con la app cerrada o sin conexión se sigue viendo todo; los cambios se envían al volver la conexión
@@ -10093,6 +10227,11 @@ $('#imFile').addEventListener('change', async e => {
     S.sleep = Object.fromEntries(rows.filter(r => !(r.bed && isTestBed(new Date(r.bed)))).map(r => [r.id, r]));
   });
   sub('inbox', rows => { processInbox(rows); });
+  // Solo la cuenta dueña: la lista de amigos invitados (Mi cuenta › Invitar a un amigo)
+  if (acctRole === 'owner') fsdb.collection('invites').onSnapshot(snap => {
+    S.invites = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    renderInvites();
+  }, () => {});
   checkPushHere();
 })();
 // Para instalarla y abrirla sin conexión

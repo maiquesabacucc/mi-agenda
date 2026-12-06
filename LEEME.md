@@ -8,7 +8,7 @@ Mi Agenda como app instalable: la página se publica gratis en **GitHub Pages** 
 |---|---|
 | `index.html` | La app entera |
 | `firebase-config.js` | Los datos de conexión con tu proyecto de Firebase (hay que rellenarlo) |
-| `firestore.rules` | Las reglas que hacen que solo tu cuenta pueda entrar en los datos |
+| `firestore.rules` | Las reglas que hacen que solo tú y tus amigos invitados podáis entrar, cada uno en lo suyo |
 | `mi-agenda.html` | La versión antigua de Claude, solo de referencia. No se sube a GitHub |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Para instalarla en el móvil y abrirla sin conexión |
 | `alimentos.json` | Productos de supermercado para la calculadora de menús |
@@ -31,8 +31,10 @@ Mi Agenda como app instalable: la página se publica gratis en **GitHub Pages** 
 
 ### Cómo queda protegida
 
-- **Agenda privada:** la **primera cuenta** que entra se queda como dueña. Las reglas del servidor no dejan a ninguna otra cuenta leer ni guardar nada, y en la pantalla de entrada desaparece el botón «Crear mi cuenta».
-- Si alguien crea una cuenta igualmente, no puede hacer nada con ella. Puedes borrarla en *Authentication › Users*.
+- **Solo con invitación:** la **primera cuenta** que entra se queda como dueña (`config/owner`). Desde **Mi cuenta › Invitar a un amigo** puedes invitar a otras personas por su correo.
+- Un amigo invitado crea su cuenta con ese mismo correo y lo confirma con el enlace que le llega. Después entra y **solo ve lo suyo**: las reglas del servidor no dejan a nadie leer ni guardar los datos de otro.
+- Si alguien sin invitación crea una cuenta, la app la borra al momento. Si quedara alguna, puedes borrarla en *Authentication › Users*.
+- Si quitas una invitación, esa persona deja de poder entrar, pero sus datos no se borran. Ojo: quien administra el proyecto de Firebase puede ver desde la consola los datos de todas las cuentas; la app no los enseña.
 - La contraseña de tu cuenta debe tener **8 caracteres o más**.
 - Para cambiar la contraseña o borrar la cuenta, la app te pide la contraseña actual.
 
@@ -75,7 +77,7 @@ Abajo del todo, en cualquier pestaña: **Mi cuenta y copias de seguridad**. Ahí
 - **Descargar una copia** (en el iPhone abre el menú de compartir: elige *Guardar en Archivos*) e **Importar una copia**;
 - **Cambiar la contraseña**;
 - **Cerrar sesión**;
-- **Borrar mi cuenta y todos mis datos**. No se puede deshacer, y si la borras, la próxima cuenta que se cree será la nueva dueña.
+- **Borrar mi cuenta y todos mis datos**. No se puede deshacer. Si se borra la cuenta dueña, `config/owner` se queda como está, para que nadie más pueda adueñarse de la agenda.
 
 Si olvidas la contraseña, pulsa **He olvidado la contraseña** en la pantalla de entrada.
 
