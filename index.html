@@ -6287,7 +6287,7 @@ function lnRail(fil, c) {
     const dates = (S.weights || []).map(w => w.date).sort(), last = dates[dates.length - 1];
     const days = last ? Math.round((parse(c.today) - parse(last)) / 86400000) : null;
     if (!last || days >= 7) out.push(card('entrenos', [uiIcon('scale', 17), 'Mi peso'], last ? `${days} días` : 'Sin apuntar', last ? 'desde que te pesaste' : 'Apúntalo para ver tu evolución', null,
-      { open: () => { showTab('entrenos'); const k = $('#wgKg'); if (k) { k.scrollIntoView({ block: 'center' }); k.focus({ preventScroll: true }); } }, say: last ? `Hace ${days} días que no te pesas. Apuntar mi peso` : 'Apuntar mi peso' }));
+      { open: goWeigh, say: last ? `Hace ${days} días que no te pesas. Apuntar mi peso` : 'Apuntar mi peso' }));
   }
   return out;
 }
@@ -8178,6 +8178,13 @@ function maybeOnboard() {
   setTimeout(onbOpen, 600);
 }
 
+// Apuntar el peso: el recuadro «Mi peso» está al final de Cuerpo; se abre con la casilla de los kilos lista
+function goWeigh() {
+  showTab('entrenos');
+  const k = $('#wgKg');
+  if (k) { k.scrollIntoView({ block: 'center' }); k.focus({ preventScroll: true }); }
+}
+
 /* ---------- áreas de tu vida ---------- */
 // Cada área es una de las pantallas de siempre, con su color del logo y un dato vivo para la franja de Hoy
 const AREAS = [
@@ -8244,7 +8251,7 @@ function renderProgreso() {
   const ws = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)), last = ws[ws.length - 1];
   const before = last ? [...ws].reverse().find(w => w.date <= ymd(addDays(parse(last.date), -7))) : null;
   const dw = last && before ? last.kg - before.kg : null;
-  const tile = (v, t, tab) => el('button', { type: 'button', class: 'pr-tile', style: tab ? `--ac:var(--c-${tab})` : null, onclick: tab ? () => { showTab(tab); window.scrollTo(0, 0); } : null },
+  const tile = (v, t, tab, go) => el('button', { type: 'button', class: 'pr-tile', style: tab ? `--ac:var(--c-${tab})` : null, onclick: go || (tab ? () => { showTab(tab); window.scrollTo(0, 0); } : null) },
     el('b', { class: 'num' }, v), el('span', {}, t));
   box.replaceChildren(
     metasPanel(),
@@ -8253,7 +8260,7 @@ function renderProgreso() {
         tile(sleepAvg != null ? hShort(sleepAvg) : '—', 'Sueño medio', 'despertar'),
         tile(String(workouts), workouts === 1 ? 'Entreno hecho' : 'Entrenos hechos', 'entrenos'),
         tile(`${tasksDone}/${tasks.length}`, 'Tareas hechas', 'notas'),
-        tile(last ? `${kgText(last.kg)} kg` : '—', dw == null ? 'Tu peso' : `${dw > 0 ? '+' : dw < 0 ? '−' : ''}${kgText(Math.abs(Math.round(dw * 10) / 10))} kg en 7 días`, 'menus'))),
+        tile(last ? `${kgText(last.kg)} kg` : '—', dw == null ? 'Tu peso' : `${dw > 0 ? '+' : dw < 0 ? '−' : ''}${kgText(Math.abs(Math.round(dw * 10) / 10))} kg en 7 días`, 'entrenos', goWeigh))),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Tus áreas')),
       el('div', { class: 'hoy-areas wrap' }, visibleAreas().map(areaCard))));
 }
