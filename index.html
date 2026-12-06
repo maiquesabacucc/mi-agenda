@@ -1191,7 +1191,7 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .sl-moons button.on span{color:var(--n-ink);font-weight:700}
 .sl-moons button:focus-visible{outline:2px solid var(--sig-amber);outline-offset:1px}
 .sl-hr{display:block;height:1px;background:var(--n-line)}
-.sl-debtn{font-size:1.2rem;color:var(--sig-amber);font-variant-numeric:tabular-nums}.sl-debtn.ok{color:var(--sig-mint)}
+.sl-debtn{font-size:1.2rem;color:var(--sig-amber);font-variant-numeric:tabular-nums}.sl-debtn.ok{color:var(--sig-mint)}.sl-debtn.hi{color:var(--sig-red)}
 .sl-streak{margin:0;font-size:.88rem;line-height:1.45;color:var(--n-dim)}.sl-streak.hot{color:var(--sig-mint)}
 .sl-tonight{background:var(--moon);color:var(--moon-ink);border-radius:18px;padding:16px;margin-bottom:12px;display:grid;gap:4px}
 .sl-t-small{margin:0;font-size:.88rem;color:var(--moon-ink-2);line-height:1.4}
@@ -9188,6 +9188,7 @@ var SLP = {
   remMin: 5, nremMin: 15,    // [F] Feinberg & Floyd / SleepCycles: REM ≥ 5 min (salvo el primero), NREM ≥ 15 min
   remMerge: 15, wakeSmooth: 2, // [H] para datos de reloj: REM separados ≤ 15 min son uno; despertares ≤ 2 min no cortan
   debtNights: 14, debtMinNights: 5, debtSurplusCap: 120, // [H] RISE/Oura: 14 noches; dormir de más resta 2 h como mucho
+  debtLow: 120, debtHigh: 300, debtShowCap: 1200, // [F] Oura: < 2 h baja, > 5 h alta; [H] se muestra hasta 20 h
   sriIrregular: 72, sriRegular: 83, // [F] Windred 2024: < 72 quintil de más riesgo; ~83 casi todo el beneficio
   coffeeH: 9,                // [F] Gardiner 2023: 8,8 h antes de dormir para un café
   recFull: 14, recMin: 7,    // [H] recuperación provisional desde 7 noches, completa desde 14
@@ -9413,20 +9414,35 @@ function cycleLen() {
   return cycleMemo.v;
 }
 
-// Deuda de sueño: suma ponderada de lo que faltó en las últimas 14 noches (las recientes pesan más) [H]
+// Deuda de sueño, como en el informe: lo que faltó en las últimas 14 noches, con más peso cuanto más reciente
+// (anoche pesa 14, la más vieja 1: anoche ≈ 13 %), media de las noches que hay × 14, de 0 a 20 h [H]
+const debtOf = rows => {
+  const W = rows.reduce((t, r) => t + (SLP.debtNights - r.i), 0);
+  return Math.min(SLP.debtShowCap, Math.max(0, SLP.debtNights * rows.reduce((t, r) => t + (SLP.debtNights - r.i) * r.d, 0) / W));
+};
 function sleepDebt() {
   const need = sleepNeed(), rows = [];
   for (let i = 0; i < SLP.debtNights; i++) {
     const day = ymd(addDays(new Date(), -i)), r = hkNight(day);
     if (!r) continue;
-    const slept = sleptOf(r, day), d = Math.max(-SLP.debtSurplusCap, need - slept), w = 1 - i / (2 * (SLP.debtNights - 1));
-    rows.push({ day, i, slept, d, w });
+    const slept = sleptOf(r, day), d = Math.max(-SLP.debtSurplusCap, need - slept);
+    rows.push({ day, i, slept, d });
   }
   if (rows.length < SLP.debtMinNights) return { n: rows.length, rows };
-  const debt = Math.max(0, rows.reduce((t, r) => t + r.w * r.d, 0));
-  // Plan: acostarse antes entre 30 y 60 min cada noche [F: 0,5–1,5 h extra por noche]
-  const extra = Math.min(60, Math.max(30, Math.round(debt / 5 / 15) * 15)), nights = debt > 20 ? Math.ceil(debt / extra) : 0;
-  return { n: rows.length, rows, debt, extra, nights };
+  const debt = debtOf(rows), band = debt < SLP.debtLow ? 'baja' : debt <= SLP.debtHigh ? 'moderada' : 'alta';
+  // Plan: acostarse entre 30 y 60 min antes cada noche hasta bajar de 2 h [F: 0,5–1,5 h extra por noche].
+  // Las noches se cuentan con la misma fórmula: cada noche nueva entra con el peso más alto y la más vieja sale
+  let extra = 0, nights = 0;
+  if (debt >= SLP.debtLow) {
+    extra = Math.min(60, Math.max(30, Math.round(debt / 5 / 15) * 15));
+    for (let left = debt; left >= SLP.debtLow && nights < SLP.debtNights; ) {
+      nights++;
+      const sim = [...rows.map(r => ({ i: r.i + nights, d: r.d })).filter(r => r.i < SLP.debtNights),
+        ...Array.from({ length: nights }, (_, k) => ({ i: k, d: -extra }))];
+      left = debtOf(sim);
+    }
+  }
+  return { n: rows.length, rows, debt, band, extra, nights };
 }
 
 // Regularidad (Sleep Regularity Index, 0–100): % de minutos con el mismo estado (dormido/despierto) que 24 h antes [F]
@@ -9900,8 +9916,9 @@ function moonsCard() {
   const D = sleepDebt(), st = sleepStreak();
   const box = el('section', { class: 'sl-night' }, el('div', { class: 'sl-row2' }, el('b', {}, 'Tus 14 noches'), pick), row, el('i', { class: 'sl-hr' }));
   if (D.debt == null) box.append(el('div', { class: 'sl-row2' }, el('span', {}, 'Deuda de sueño'), el('span', { class: 'sl-k' }, `en ${SLP.debtMinNights - D.n} ${SLP.debtMinNights - D.n === 1 ? 'noche' : 'noches'} más`)));
-  else box.append(el('div', { class: 'sl-row2' }, el('span', {}, 'Deuda de sueño'), el('b', { class: `sl-debtn${D.debt < 15 ? ' ok' : ''}` }, D.debt < 15 ? 'Al día' : hShort(D.debt))),
-    el('p', { class: 'sl-note' }, D.nights ? `Acuéstate ${D.extra} min antes durante ${D.nights} ${D.nights === 1 ? 'noche' : 'noches'} y la saldas.` : `Vas al día con tus ${durText(need)}. Sigue así.`));
+  else box.append(el('div', { class: 'sl-row2' }, el('span', {}, 'Deuda de sueño'), el('b', { class: `sl-debtn${D.debt < 15 ? ' ok' : D.band === 'alta' ? ' hi' : ''}` }, D.debt < 15 ? 'Al día' : `${hShort(D.debt)}${D.debt >= SLP.debtShowCap ? ' o más' : ''}`)),
+    el('p', { class: 'sl-note' }, D.nights ? `Deuda ${D.band}. Acuéstate ${D.extra} min antes durante ${D.nights} ${D.nights === 1 ? 'noche' : 'noches'} y quedará por debajo de 2 h.`
+      : D.debt >= 15 ? `Deuda baja: durmiendo tus ${durText(need)} cada noche se va sola.` : `Vas al día con tus ${durText(need)}. Sigue así.`));
   if (st) box.append(el('p', { class: `sl-streak${st.cur >= 3 ? ' hot' : ''}` }, st.cur >= 2
     ? `${st.cur} noches seguidas durmiéndote a tu hora (hacia las ${dayMin(st.med - 1440)}).${st.cur >= st.best && st.cur >= 3 ? ' Tu mejor racha.' : ` Tu récord: ${st.best}.`}`
     : `Tu hora habitual de dormirte: las ${dayMin(st.med - 1440)}. Acércate a ella esta noche para empezar una racha.`));

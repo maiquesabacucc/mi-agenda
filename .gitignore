@@ -11,3 +11,6 @@ mi-agenda.html
 # Claves privadas para pegar en GitHub (no se suben nunca)
 NO-SUBIR-*.txt
 *-firebase-adminsdk-*.json
+
+# Mapa del proyecto que hace /graphify (solo para trabajar en local)
+graphify-out/
