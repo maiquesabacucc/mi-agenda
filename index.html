@@ -8969,7 +8969,7 @@ function isTestBed(d) {
   return t > 0 && d.getTime() > t - 60e3 && d.getTime() < t + 20 * 60e3;
 }
 // Se guarda solo si cambia; el atajo la lee con la clave secreta (private/health).
-// También lleva lo que necesita el atajo compartido (la plantilla): el texto para el buzón y su dirección.
+// También lleva lo que necesita el atajo compartido (la plantilla): la clave para el buzón y su dirección.
 // Así la plantilla no tiene nada de nadie dentro: solo pide «tu código», que es la dirección de esta tabla.
 var atajoSig = '';
 const atajoUrl = (uid, key) => { const cfg = window.FIREBASE_CONFIG || {}; return `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${uid}/atajo/${key}?key=${cfg.apiKey}`; };
@@ -8980,8 +8980,7 @@ function saveAtajo() {
   const tabla = JSON.stringify(alarmTable()), sig = key + tabla;
   if (sig === atajoSig) return;
   atajoSig = sig;
-  const cuerpo = `{"fields":{"raw":{"stringValue":"${key}|dormir|FECHA|ALARMA"}}}`;
-  db.collection('atajo').doc(key).set({ tabla, cuerpo, buzon: inboxUrl(authUser.uid), updated: Date.now() }).catch(() => { atajoSig = ''; });
+  db.collection('atajo').doc(key).set({ tabla, clave: key, buzon: inboxUrl(authUser.uid), updated: Date.now() }).catch(() => { atajoSig = ''; });
 }
 // La clave solo para el atajo de dormir: la hora a la que te acuestas va en el permiso de la cuenta (sueño),
 // así que no hace falta el permiso aparte del reloj
@@ -9137,7 +9136,7 @@ function renderDespertar() {
       saveSunrise({ testShortcut: Date.now() });
       toast('Listo: durante 15 minutos, el atajo pondrá una alarma 2 minutos después de ejecutarlo');
     } }, 'Probar el atajo ahora')));
-  const autoStep = () => el('li', {}, 'Para que vaya solo: en Atajos, ', B('Automatización'), ' › ', B('+'), ' › ', B('Enfoque'), ' › ', B('Dormir'), ' (o Reposo) › ', B('Al activarse'), ' › ', B('Ejecutar inmediatamente'), ' › «Me voy a dormir».');
+  const autoStep = (name = 'Me voy a dormir') => el('li', {}, 'Para que vaya solo: en Atajos, ', B('Automatización'), ' › ', B('+'), ' › ', B('Enfoque'), ' › ', B('Dormir'), ' (o Reposo) › ', B('Al activarse'), ' › ', B('Ejecutar inmediatamente'), ` › «${name}».`);
   let manual = null;
   if (hk) {
     const cfg = window.FIREBASE_CONFIG || {};
@@ -9168,15 +9167,46 @@ function renderDespertar() {
         el('li', {}, hk ? ['Copia tu código. Es solo tuyo: no se lo pases a nadie.', hsCopyBox('Tu código de orbital', atajoUrl(authUser ? authUser.uid : '', hk), 3)]
           : ['Crea tu código, que es solo tuyo:', el('div', { style: 'margin-top:6px' }, el('button', { type: 'button', class: 'primary', onclick: alarmKey }, 'Crear mi código'))]),
         el('li', {}, 'Abre el atajo, pulsa ', B('Añadir atajo'), ' y, cuando te pida el código, pégalo.',
-          el('div', { style: 'margin-top:6px' }, el('a', { class: 'btn', href: SLEEP_SHORTCUT_URL, target: '_blank', rel: 'noopener' }, 'Abrir el atajo «Me voy a dormir»'))),
-        autoStep(), testStep()),
+          el('div', { style: 'margin-top:6px' }, el('a', { class: 'btn', href: SLEEP_SHORTCUT_URL, target: '_blank', rel: 'noopener' }, 'Abrir el atajo «Alarma de orbital»'))),
+        autoStep('Alarma de orbital'), testStep()),
       el('p', { class: 'qa-hint', style: 'margin:0' }, 'Hace falta el modo Dormir: actívalo cada noche desde el Centro de control, o ponle horario en Salud › Sueño.'),
       manual ? el('details', { class: 'ds-fold-in' }, el('summary', {}, 'Montarlo a mano, sin la plantilla'), ...manual) : null);
   } else if (manual) {
     setup = el('details', { class: 'panel ds-sec ds-fold', open: !nights.length ? true : null }, el('summary', {}, 'Configurar el atajo «Me voy a dormir»'), ...manual);
   }
 
-  box.replaceChildren(...[...sleepCards, morning, history, settings, G.bulb ? bulb : null, setup, hk && G.watch ? nightShortcutGuide(hk) : null].filter(Boolean));
+  // 7. Solo la cuenta dueña, mientras no haya plantilla: cómo crearla y compartirla, con los textos para copiar
+  let tpl = null;
+  if (!SLEEP_SHORTCUT_URL && acctRole === 'owner' && hk) {
+    const C = (label, value, rows) => hsCopyBox(label, value, rows), code = t => el('code', {}, t);
+    tpl = el('details', { class: 'panel ds-sec ds-fold' }, el('summary', {}, 'Crear la plantilla del atajo para tus amigos'),
+      el('p', { class: 'qa-hint', style: 'margin:0' }, 'La plantilla es un atajo nuevo, casi igual que el tuyo pero sin tu código dentro. La compartes con un enlace y, al añadirla, a cada amigo le pide su propio código. Tu atajo de siempre no se toca. Se hace una vez, en el iPhone, con la app Atajos: ve paso a paso, copiando de aquí.'),
+      el('ol', { class: 'ds-steps' },
+        el('li', {}, 'Atajos › ', B('+'), ' › llámalo ', B('Alarma de orbital'), '.'),
+        el('li', {}, B('Texto'), ' y escribe dentro esto:', C('Texto', 'PEGA-AQUI-TU-CODIGO', 1)),
+        el('li', {}, B('Obtener contenido de URL'), '. En la dirección tiene que poner ', B('Texto'), ' (la variable del paso 2): si pone otra cosa, bórrala, toca el hueco y elige «Texto» en la barra de encima del teclado. Déjala en GET.'),
+        el('li', {}, B('Obtener valor del diccionario'), ' · en «Clave» pega esto; el diccionario tiene que ser ', B('Contenido de URL'), ':', C('Clave', 'fields.tabla.stringValue', 1)),
+        el('li', {}, B('Obtener diccionario de la entrada'), ' (o «Obtener diccionario de») con el «Valor del diccionario».'),
+        el('li', {}, B('Aplicar formato a fecha'), ' · «Fecha actual», formato ', B('Personalizado'), ' y pega:', C('Formato', 'yyyy-MM-dd HH:mm', 1)),
+        el('li', {}, B('Obtener valor del diccionario'), ' · como clave, la variable ', B('Fecha formateada'), '; como diccionario, el ', B('Diccionario'), ' del paso 5.'),
+        el('li', {}, B('Si'), ' «Valor del diccionario» ', B('tiene algún valor'), '. Todo lo que sigue va dentro del «Si»:'),
+        el('li', {}, B('Crear alarma'), ' a la hora «Valor del diccionario», con la etiqueta ', B('Mi Agenda'), '.'),
+        el('li', {}, B('Obtener valor del diccionario'), ' · en «Clave» pega esto y, como diccionario, elige ', B('Contenido de URL'), ' (el del paso 3):', C('Clave', 'fields.clave.stringValue', 1)),
+        el('li', {}, B('Texto'), ', pega esto y cambia cada palabra en mayúsculas por su variable (bórrala y elígela en la barra de encima del teclado): ',
+          B('CLAVE'), ' → el «Valor del diccionario» del paso 10; ', B('FECHA'), ' → «Fecha actual» (tócala: formato ', B('ISO 8601'), ' e ', B('Incluir hora'), '); ', B('ALARMA'), ' → el «Valor del diccionario» del paso 7.',
+          C('Texto', '{"fields":{"raw":{"stringValue":"CLAVE|dormir|FECHA|ALARMA"}}}', 3)),
+        el('li', {}, B('Obtener valor del diccionario'), ' · en «Clave» pega esto y, como diccionario, ', B('Contenido de URL'), ':', C('Clave', 'fields.buzon.stringValue', 1)),
+        el('li', {}, B('Obtener contenido de URL'), ' · dirección: el «Valor del diccionario» del paso 12. Toca la flecha ', B('›'), ': ', B('Método'), ' POST; en ', B('Cabeceras'), ' añade ', code('Content-Type'), ' con ', code('application/json'), '; en ', B('Cuerpo de la solicitud'), ' elige ', B('Archivo'), ' y, como archivo, el ', B('Texto'), ' del paso 11.'),
+        el('li', {}, 'Pruébala con tu código: cambia el texto del paso 2 por este, pulsa ', B('Probar el atajo ahora'), ', espera 10 segundos y pulsa ▶ en la plantilla. Tiene que salir una alarma «Mi Agenda» para dentro de 2 minutos.',
+          C('Tu código', atajoUrl(authUser ? authUser.uid : '', hk), 3),
+          el('div', { style: 'margin-top:6px' }, el('button', { type: 'button', onclick: () => { saveSunrise({ testShortcut: Date.now() }); toast('Listo: durante 15 minutos, el atajo pondrá una alarma 2 minutos después de ejecutarlo'); } }, 'Probar el atajo ahora')),
+          el('p', { style: 'margin:6px 0 0' }, '¿Ha salido? Borra esa alarma y ', B('vuelve a poner PEGA-AQUI-TU-CODIGO'), ' en el paso 2, para no compartir tu código.')),
+        el('li', {}, 'Que pregunte el código: abre los detalles del atajo (el botón ', B('ⓘ'), ') › ', B('Configurar'), ' › ', B('Añadir pregunta'), ' y toca el texto del paso 2. Como pregunta, pega esto:',
+          C('Pregunta', 'Pega tu código de orbital (Descanso › Que la alarma se ponga sola)', 2)),
+        el('li', {}, 'Compártela: ', B('Compartir'), ' › ', B('Copiar enlace de iCloud'), '. Ese enlace es el que hay que poner en la app (', code('SLEEP_SHORTCUT_URL'), ', en index.html). Desde ese momento, tus amigos verán aquí su guía de tres pasos.')));
+  }
+
+  box.replaceChildren(...[...sleepCards, morning, history, settings, G.bulb ? bulb : null, setup, tpl, hk && G.watch ? nightShortcutGuide(hk) : null].filter(Boolean));
 }
 setInterval(() => { if (S.tab === 'despertar') renderDespertar(); }, 60000);
 // Solo se guarda si hay algún dispositivo con avisos y si la lista ha cambiado
