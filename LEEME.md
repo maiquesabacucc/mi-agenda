@@ -89,6 +89,7 @@ Cómo funciona:
 
 - La app prepara la lista de avisos de los próximos 3 días y la guarda en tu Firebase.
 - Un proceso gratuito de GitHub (`.github/workflows/avisos.yml` y `avisos/enviar.js`) mira si toca mandar alguno o encender la bombilla.
+- Lo hace para la cuenta dueña y para cada amigo invitado que haya confirmado su correo. Si quitas una invitación, esa persona deja de recibir avisos. Cada aviso solo llega a los móviles de su propia cuenta, y los registros de GitHub (que son públicos) no muestran correos ni identificadores.
 - Lo lanza **cron-job.org cada 5 minutos** (cronjob «Avisos Mi Agenda»: POST a `https://api.github.com/repos/maiquesabacucc/mi-agenda/actions/workflows/avisos.yml/dispatches` con el cuerpo `{"ref":"main"}` y una clave de GitHub de grano fino con permiso *Actions: Read and write* solo en mi-agenda). GitHub, por su cuenta, solo lo lanza cada pocas horas.
 - Si un día dejan de llegar avisos, mira en cron-job.org que el cronjob siga activo y responda 204.
 - Si pasas 3 días sin abrir la app, se acaban los avisos preparados. Al abrirla se preparan otra vez.
@@ -140,8 +141,40 @@ La pestaña **Alarma** calcula a qué hora despertarte según cuándo te acuesta
 
 La tabla se actualiza cada vez que abres la app y cubre las noches cercanas.
 
+**Sin atajo también funciona:** la app dice en Hoy y en Descanso a qué hora poner la alarma, y a la hora de acostarse manda un aviso «Antes de dormir, pon la alarma a las…» (se puede apagar en *Mi cuenta › Avisos*). La alarma la pone cada uno a mano.
+
+**Sin reloj ni bombilla:** en la bienvenida (y en *Yo › Qué usas*) cada persona dice si tiene un reloj que mide el sueño o una bombilla Govee. Sin reloj, Descanso no enseña la luna, las lunas de 14 días, el esfuerzo, la recuperación ni las guías del reloj; con el atajo de dormir enseña las horas en la cama. Sin bombilla, no sale su apartado.
+
+### Plantilla del atajo para los amigos (se hace una vez)
+
+Los amigos no montan el atajo a mano: abren un enlace de iCloud, pulsan *Añadir atajo* y pegan **su código** (en la app: *Descanso › Que la alarma se ponga sola › Crear mi código*). El código es la dirección de su tabla de alarmas; la tabla también lleva la dirección de su buzón y el texto que hay que mandar, así que la plantilla no lleva datos de nadie.
+
+Cómo crear la plantilla en el iPhone (app Atajos, **+**, llámalo *Me voy a dormir*). En negrita, el nombre de cada acción:
+
+1. **Texto**: escribe `PEGA-AQUI-TU-CODIGO`.
+2. **Obtener contenido de URL**: como URL, la variable *Texto*. Déjalo en GET.
+3. **Ajustar variable**: nombre `Ficha`, con *Contenido de URL*.
+4. **Obtener valor del diccionario**: clave `fields.tabla.stringValue`, en *Ficha*.
+5. **Obtener diccionario de la entrada** (o «Obtener diccionario de»): con *Valor del diccionario*.
+6. **Aplicar formato a fecha**: *Fecha actual*, formato *Personalizado* `yyyy-MM-dd HH:mm`.
+7. **Obtener valor del diccionario**: clave *Fecha formateada*, en *Diccionario*.
+8. **Ajustar variable**: nombre `Alarma`, con *Valor del diccionario*.
+9. **Si** *Alarma* *tiene algún valor*. Dentro del «Si»:
+10. **Crear alarma**: a la hora *Alarma*, etiqueta `Mi Agenda`.
+11. **Obtener valor del diccionario**: clave `fields.cuerpo.stringValue`, en *Ficha*.
+12. **Reemplazar texto**: busca `FECHA` y cámbialo por *Fecha actual* (toca la variable: *Formato de fecha › ISO 8601* y activa *Incluir hora ISO 8601*), en el *Valor del diccionario* del paso 11.
+13. **Reemplazar texto**: busca `ALARMA` y cámbialo por *Alarma*, en *Texto actualizado*.
+14. **Obtener valor del diccionario**: clave `fields.buzon.stringValue`, en *Ficha*.
+15. **Obtener contenido de URL**: como URL, el *Valor del diccionario* del paso 14. Toca la flecha: *Método* POST, cabecera `Content-Type` = `application/json`, *Cuerpo de la solicitud* › *Archivo* › el *Texto actualizado* del paso 13.
+
+Para probarla: pega en el paso 1 tu propio código (es la *Dirección 1* de *Descanso › Configurar el atajo «Me voy a dormir»*), pulsa *Probar el atajo ahora* en la app y ▶ en el atajo. Tiene que salir una alarma «Mi Agenda» para dentro de 2 minutos. **Luego vuelve a dejar `PEGA-AQUI-TU-CODIGO` en el paso 1**, para no compartir tu código.
+
+Para compartirla: abre los detalles del atajo (ⓘ) › *Configurar* › *Preguntas de importación* › **Añadir pregunta** y toca el texto del paso 1. Escribe la pregunta: «Pega tu código de orbital (Descanso › Que la alarma se ponga sola)». Después, *Compartir* › **Copiar enlace de iCloud**, y pon ese enlace en `SLEEP_SHORTCUT_URL` (en `index.html`). Hasta entonces, la app no enseña esta guía a quien no tenga clave.
+
 ### Bombilla (opcional)
 
 *Alarma › Bombilla inteligente*: pegas la clave de Govee (Govee Home › Perfil › ⚙ › Solicitar clave API) y activas el amanecer. La bombilla se enciende al 1 % muy cálida y llega al 100 % neutro justo cuando suena la alarma. Si la apagas mientras sube, se queda apagada. Lo hace el proceso de GitHub de los avisos.
+
+Cada cuenta usa su propia bombilla y su propia clave. La clave guardada en GitHub (`GOVEE_API_KEY`) solo sirve para la cuenta dueña; un amigo que quiera el amanecer tiene que pegar la suya en su app.
 
 El interruptor de la pared tiene que quedarse encendido para que la bombilla tenga wifi.

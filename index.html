@@ -1054,6 +1054,7 @@ body{margin:0}
 .app-foot #acctFoot{border:1px solid var(--edge);background:var(--surface);color:var(--ink);padding:10px 16px}
 .acct-sec{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
 .acct-sec h3{margin:0;font-size:1rem;font-weight:700}
+.acct-sec.gear-off{display:none}
 .acct-sec label{display:grid;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted)}
 .acct-sec label.btn{display:inline-flex;color:var(--ink);font-size:.88rem;font-weight:600}
 .acct-sec .acct-check{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:500}
@@ -1218,6 +1219,9 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .fx-sleep{margin-top:-4px}
 .rpe-title{margin:0;font-size:1.5rem}
 .ds-fold[open] summary{margin-bottom:4px}
+.ds-fold-in{border-top:1px solid var(--line);padding-top:10px}
+.ds-fold-in summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.ds-fold-in[open] summary{margin-bottom:8px}
 .ds-steps{margin:0;padding-left:20px;display:grid;gap:10px;font-size:.9rem;line-height:1.45}
 .ds-sec .acct-check{display:flex;align-items:center;gap:10px;font-weight:600}
 .ds-sec .acct-check input{width:20px;height:20px;margin:0}
@@ -1401,6 +1405,8 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 .yo-seg button{padding:8px 4px;font-size:.85rem}
 .yo-times{display:flex;align-items:center;gap:6px}
 .yo-times input{width:auto;min-height:40px;padding:6px 10px}
+.yo-gear{align-items:flex-start}
+.yo-gear-opts{display:grid;gap:2px;justify-items:end;text-align:right}
 .yo-areas{display:grid}
 .yo-area{padding:10px 0;border-top:1px solid var(--line)}
 .yo-area:first-child{border-top:0}
@@ -2520,6 +2526,7 @@ span.ln-body{cursor:default}
         <label class="acct-check nt-sub"><input type="checkbox" id="ntUni"> También las clases de la uni</label>
         <label class="acct-check"><input type="checkbox" id="ntEnd"> Al acabar un entreno o una tarea con hora: «¿Has ido?»</label>
         <label class="acct-check"><input type="checkbox" id="ntMorning"> Resumen del día a tu hora de levantarte</label>
+        <label class="acct-check"><input type="checkbox" id="ntBed"> A tu hora de acostarte: a qué hora poner la alarma</label>
       </div>
       <p class="auth-msg" id="ntMsg" role="status"></p>
     </section>
@@ -6273,7 +6280,14 @@ function lnRail(fil, c) {
   let moment = 'dia';
   try { moment = dayMoment(now); } catch (e) { }
   // Por la mañana, tu energía (la luna); por la noche, cómo ha ido el día y pasar a mañana lo que no ha dado tiempo
-  if (moment === 'manana' && want('despertar')) {
+  // Sin reloj, en vez de la luna de energía: las horas que pasaste en la cama (si el atajo de dormir lo apuntó)
+  let bedNight = null;
+  if (moment === 'manana' && want('despertar') && !gear().watch) try { bedNight = inBed(c.today); } catch (e) { }
+  if (bedNight) out.push(el('div', { class: 'ln-wk moment', role: 'listitem' },
+    el('button', { type: 'button', class: 'ln-wk-hit', 'data-f': 'w:luna', 'aria-label': `Anoche, ${hShort(bedNight.min)} en la cama. Abrir Descanso`, onclick: go('despertar') }),
+    el('div', { class: 'row-m' }, moonSvg(Math.min(1, bedNight.min / sleepNeed()), 44),
+      el('span', {}, el('b', { class: 'fig' }, `${hShort(bedNight.min)} en la cama`), el('small', {}, `Buenos días${nm}. Anoche te acostaste a las ${bedNight.bed}.`)))));
+  else if (moment === 'manana' && want('despertar') && gear().watch) {
     let E = null;
     try { E = energyToday(); } catch (e) { }
     out.push(el('div', { class: 'ln-wk moment', role: 'listitem' },
@@ -8099,6 +8113,13 @@ function savePerfil(fields) {
   renderAll();
   if (db) db.collection('private').doc('perfil').set(next).catch(e => toast(errMsg(e)));
 }
+// Lo que usa cada persona (perfil.gear): un reloj que mide el sueño y una bombilla Govee.
+// Si aún no lo ha dicho, se deduce de lo que ya tiene: datos del reloj o la clave de Govee.
+function gear() {
+  const g = perfil().gear || {}, pv = S.priv || {};
+  const watchData = !!pv.hkLast || Object.keys(S.health || {}).length > 0;
+  return { watch: g.watch ?? watchData, bulb: g.bulb ?? !!(pv.govee || {}).key };
+}
 // Áreas que se ven, según lo que elegiste y el modo: en vacaciones no hay Estudios; en exámenes, Estudios va primero
 function visibleAreas() {
   const P = perfil(), keep = P.areas && P.areas.length ? new Set(P.areas) : null;
@@ -8142,12 +8163,12 @@ function setLook(k) {
 setInterval(applyLook, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) applyLook(); });
 
-// La bienvenida: 5 preguntas cortas
+// La bienvenida: 6 preguntas cortas
 let onb = null;
-const ONB_STEPS = ['nombre', 'rol', 'areas', 'horario', 'meta'];
+const ONB_STEPS = ['nombre', 'rol', 'areas', 'horario', 'equipo', 'meta'];
 function onbOpen() {
   const P = perfil();
-  onb = { i: 0, name: P.name || '', role: P.role || '', areas: P.areas ? [...P.areas] : null, wake: P.wake, bed: P.bed, goal: null };
+  onb = { i: 0, name: P.name || '', role: P.role || '', areas: P.areas ? [...P.areas] : null, wake: P.wake, bed: P.bed, gear: { ...gear() }, goal: null };
   $('#onb').hidden = false;
   document.documentElement.classList.add('sheet-open');
   onbRender();
@@ -8187,11 +8208,20 @@ function onbRender() {
       el('label', { class: 'pd-field' }, el('span', { class: 'pd-lab', style: 'margin:0' }, 'Me levanto a las'), el('input', { type: 'time', value: onb.wake, onchange: e => { onb.wake = e.target.value || onb.wake; } })),
       el('label', { class: 'pd-field' }, el('span', { class: 'pd-lab', style: 'margin:0' }, 'Me acuesto a las'), el('input', { type: 'time', value: onb.bed, onchange: e => { onb.bed = e.target.value || onb.bed; } }))));
   }
+  if (step === 'equipo') {
+    T('¿Qué usas?', 'Para enseñarte solo lo que te sirve. Sin nada de esto, orbital funciona igual. Puedes cambiarlo en Yo.');
+    const G = onb.gear, pick = k => () => { G[k] = !G[k]; onbRender(); };
+    body.replaceChildren(el('div', { class: 'pd-dates onb-grid' },
+      el('button', { type: 'button', class: 'pd-tile onb-tile', role: 'checkbox', 'aria-checked': String(!!G.watch), style: '--ac:var(--c-despertar)', onclick: pick('watch') }, uiIcon('moon', 20), el('b', {}, 'Un reloj que mide el sueño')),
+      el('button', { type: 'button', class: 'pd-tile onb-tile', role: 'checkbox', 'aria-checked': String(!!G.bulb), style: '--ac:var(--c-despertar)', onclick: pick('bulb') }, uiIcon('sun', 20), el('b', {}, 'Una bombilla Govee')),
+      el('button', { type: 'button', class: 'pd-tile onb-tile', role: 'checkbox', 'aria-checked': String(!G.watch && !G.bulb), onclick: () => { G.watch = false; G.bulb = false; onbRender(); } }, el('b', {}, 'Nada de esto'))));
+  }
   if (step === 'meta') {
     T('Elige tu primera meta', 'Se rellena sola con lo que apuntes. Puedes añadir más en Progreso.');
     const sel = new Set(onb.areas || onbDefaultAreas(onb.role)), ideas = [];
     if (sel.has('entrenos')) ideas.push({ type: 'entreno', target: 3, sport: '', name: 'Entrenar 3 veces por semana', tab: 'entrenos', ico: 'barbell' });
-    if (sel.has('despertar')) ideas.push({ type: 'sueno', target: 5, hours: 8, name: 'Dormir 8 h', tab: 'despertar', ico: 'moon' });
+    // «Dormir 8 h» se rellena con las noches del reloj: sin reloj no se propone
+    if (sel.has('despertar') && onb.gear.watch) ideas.push({ type: 'sueno', target: 5, hours: 8, name: 'Dormir 8 h', tab: 'despertar', ico: 'moon' });
     if (sel.has('menus')) ideas.push({ type: 'comida', target: 5, name: 'Comer en mi objetivo', tab: 'menus', ico: 'food' });
     const ex = sel.has('estudios') ? upcomingExams()[0] : null;
     if (ex) ideas.unshift({ type: 'estudio', examId: ex.id, name: `Aprobar ${ex.subject || ex.title}`, tab: 'estudios', ico: 'school' });
@@ -8207,7 +8237,7 @@ function onbNext() {
   if (onb.i < ONB_STEPS.length - 1) { onb.i++; onbRender(); return; }
   const o = onb;
   onbClose();
-  savePerfil({ name: o.name.trim().slice(0, 30), role: o.role, areas: o.areas || onbDefaultAreas(o.role), wake: o.wake, bed: o.bed, onboarded: true });
+  savePerfil({ name: o.name.trim().slice(0, 30), role: o.role, areas: o.areas || onbDefaultAreas(o.role), wake: o.wake, bed: o.bed, gear: { watch: !!o.gear.watch, bulb: !!o.gear.bulb }, onboarded: true });
   if (o.goal) { const { tab: _t, ico: _i, ...g } = o.goal; saveMetas([...metasList(), { ...g, id: 'g' + Date.now().toString(36), created: new Date().toISOString() }]); }
   toast(o.name.trim() ? `¡Listo, ${o.name.trim()}! Tu orbital ya está a tu medida` : '¡Listo! Tu orbital ya está a tu medida');
   showTab('hoy'); window.scrollTo(0, 0);
@@ -8292,8 +8322,16 @@ function renderProgreso() {
   const evs = days.flatMap(d => eventsOn(d));
   const workouts = evs.filter(e => sportOfEv(e) && e.done).length;
   const tasks = evs.filter(e => e.kind === 'tarea'), tasksDone = tasks.filter(e => e.done).length;
-  let sleepAvg = null;
-  try { const ns = hkNights(7); if (ns.length) sleepAvg = ns.reduce((a, x) => a + x.r.hk.asleep, 0) / ns.length; } catch { }
+  let sleepAvg = null, sleepLbl = 'Sueño medio';
+  try {
+    const ns = hkNights(7);
+    if (ns.length) sleepAvg = ns.reduce((a, x) => a + x.r.hk.asleep, 0) / ns.length;
+    else {
+      // Sin reloj: la media de horas en la cama que apunta el atajo de dormir
+      const ib = days.map(d => inBed(d)).filter(Boolean);
+      if (ib.length) { sleepAvg = ib.reduce((a, x) => a + x.min, 0) / ib.length; sleepLbl = 'En la cama, de media'; }
+    }
+  } catch { }
   const ws = [...(S.weights || [])].sort((a, b) => a.date.localeCompare(b.date)), last = ws[ws.length - 1];
   const before = last ? [...ws].reverse().find(w => w.date <= ymd(addDays(parse(last.date), -7))) : null;
   const dw = last && before ? last.kg - before.kg : null;
@@ -8303,7 +8341,7 @@ function renderProgreso() {
     metasPanel(),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Esta semana')),
       el('div', { class: 'pr-grid' },
-        tile(sleepAvg != null ? hShort(sleepAvg) : '—', 'Sueño medio', 'despertar'),
+        tile(sleepAvg != null ? hShort(sleepAvg) : '—', sleepLbl, 'despertar'),
         tile(String(workouts), workouts === 1 ? 'Entreno hecho' : 'Entrenos hechos', 'entrenos'),
         tile(`${tasksDone}/${tasks.length}`, 'Tareas hechas', 'notas'),
         tile(last ? `${kgText(last.kg)} kg` : '—', dw == null ? 'Tu peso' : `${dw > 0 ? '+' : dw < 0 ? '−' : ''}${kgText(Math.abs(Math.round(dw * 10) / 10))} kg en 7 días`, 'entrenos', goWeigh))),
@@ -8317,7 +8355,7 @@ function renderYo() {
   if (!box) return;
   const row = (t, sub, fn) => el('button', { type: 'button', class: 'yo-row', onclick: fn }, el('span', {}, el('b', {}, t), sub ? el('small', {}, sub) : null), uiIcon('chevron', 18));
   const go = (tab, sel) => () => { showTab(tab); if (sel) { const x = document.querySelector(sel); if (x) { if (x.tagName === 'DETAILS') x.open = true; x.scrollIntoView({ block: 'start' }); return; } } window.scrollTo(0, 0); };
-  const P = perfil(), keep = new Set(P.areas && P.areas.length ? P.areas : AREAS.map(a => a.tab)), look = lookPref();
+  const P = perfil(), keep = new Set(P.areas && P.areas.length ? P.areas : AREAS.map(a => a.tab)), look = lookPref(), G = gear();
   const clock = (m, d) => { const x = ((m + d) % 1440 + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
   const roleSel = el('select', { 'aria-label': 'A qué te dedicas', onchange: e => savePerfil({ role: e.target.value }) }, [['', 'Sin elegir'], ...ROLES.map(r => [r[0], r[1]])].map(([v, t]) => el('option', { value: v }, t)));
   roleSel.value = P.role || '';
@@ -8329,7 +8367,10 @@ function renderYo() {
       el('p', { class: 'mt-note' }, P.mode === 'examenes' ? 'Estudios va primero y Hoy te recuerda tu próximo examen.' : P.mode === 'vacaciones' ? 'Estudios queda oculto mientras estés de vacaciones.' : 'Todo como siempre.'),
       el('label', { class: 'yo-field' }, el('span', {}, 'A qué te dedicas'), roleSel),
       el('div', { class: 'yo-field' }, el('span', {}, 'Tu horario'), el('span', { class: 'yo-times' }, timeIn('wake', 'Me levanto a las'), el('span', { class: 'muted' }, 'a'), timeIn('bed', 'Me acuesto a las'))),
-      row('Repetir las preguntas de bienvenida', 'Nombre, áreas, horario y primera meta', () => onbOpen())),
+      el('div', { class: 'yo-field yo-gear' }, el('span', {}, 'Qué usas'),
+        el('span', { class: 'yo-gear-opts' }, [['watch', 'Reloj que mide el sueño'], ['bulb', 'Bombilla Govee']].map(([k, t]) => el('label', { class: 'acct-check' },
+          el('input', { type: 'checkbox', checked: G[k], onchange: e => savePerfil({ gear: { ...G, [k]: e.target.checked } }) }), t)))),
+      row('Repetir las preguntas de bienvenida', 'Nombre, áreas, horario, qué usas y primera meta', () => onbOpen())),
     el('section', { class: 'panel' }, el('header', {}, el('h2', {}, 'Áreas que ves')),
       el('div', { class: 'yo-areas' }, AREAS.map(a => el('label', { class: 'acct-check yo-area', style: `--ac:var(--c-${a.tab})` },
         el('input', { type: 'checkbox', checked: keep.has(a.tab), onchange: e => {
@@ -8795,7 +8836,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#acctS
 // La app prepara aquí la lista de avisos de los próximos 3 días y la guarda en private/pushPlan.
 // Un proceso de GitHub (avisos/enviar.js) la lee cada 10 minutos y manda cada aviso a su hora.
 const VAPID_PUBLIC = 'BPk4Y2G_EssfIHo-tZOb2UlaFjN0VR5h6aFy-UiWE-Xo-H1-m3elCdkLiMDRqYKNLUMcDnrb136j2L8PsjdodfE';
-const NT_DEFAULT = { before: true, beforeMin: 10, uni: true, end: true, morning: true };
+const NT_DEFAULT = { before: true, beforeMin: 10, uni: true, end: true, morning: true, bed: true };
 const notifyPrefs = () => ({ ...NT_DEFAULT, ...((S.priv || {}).notify || {}) });
 const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -8827,6 +8868,13 @@ function buildPushPlan(nowMs = Date.now()) {
     if (p.morning && evs.length) {
       const wake = L.off ? 9 * 60 : L.fixed != null ? L.fixed : L.latest;
       items.push({ id: safeId(`m-${day}`), at: at(day, wake), exp: at(day, wake + 120), title: 'Buenos días', body: morningText(evs, timed), url: './' });
+    }
+    // La noche de antes, a tu hora de acostarte: a qué hora poner la alarma (o que se pondrá sola con el atajo)
+    const P = p.bed ? bedPlan(day) : null;
+    if (P) {
+      const wake = dayMin(alarmFor(day, P.bed, L).wake);
+      items.push({ id: safeId(`n-${day}`), at: at(day, P.bed - 15), exp: at(day, P.bed + 60), title: `A las ${dayMin(P.bed)}, a la cama`,
+        body: alarmByShortcut() ? `Activa el modo Dormir y la alarma se pondrá sola (a las ${wake} si te acuestas a esa hora).` : `Antes de dormir, pon la alarma a las ${wake}.`, url: './' });
     }
     for (const t of timed) {
       const ev = t.e;
@@ -8862,6 +8910,9 @@ function buildPushPlan(nowMs = Date.now()) {
 // el mayor número de ciclos de 90 min que acaba antes de tu hora límite (un margen antes de lo primero que tengas).
 // var y function: Hoy se dibuja antes de que el código llegue aquí
 var SLEEP_CYCLE = 90;
+// Enlace de iCloud de la plantilla del atajo «Me voy a dormir» (sin datos de nadie: pide el código al añadirlo).
+// Mientras esté vacío, quien no tenga clave usa la alarma a mano y en Descanso no sale la guía del atajo.
+var SLEEP_SHORTCUT_URL = '';
 var SL_DEFAULT = { on: false, minutes: 30, free: '', latency: 15, margin: 60, minCycles: 3, maxCycles: 6, need: 480, useMyCycle: false };
 function sunrisePrefs() { return { ...SL_DEFAULT, ...((S.priv || {}).sunrise || {}) }; }
 function durText(m) { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${r} min` : `${h} h`; }
@@ -8917,15 +8968,27 @@ function isTestBed(d) {
   const t = Number(((S.priv || {}).sunrise || {}).testShortcut) || 0;
   return t > 0 && d.getTime() > t - 60e3 && d.getTime() < t + 20 * 60e3;
 }
-// Se guarda solo si cambia; el atajo la lee con la clave secreta (private/health)
+// Se guarda solo si cambia; el atajo la lee con la clave secreta (private/health).
+// También lleva lo que necesita el atajo compartido (la plantilla): el texto para el buzón y su dirección.
+// Así la plantilla no tiene nada de nadie dentro: solo pide «tu código», que es la dirección de esta tabla.
 var atajoSig = '';
+const atajoUrl = (uid, key) => { const cfg = window.FIREBASE_CONFIG || {}; return `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${uid}/atajo/${key}?key=${cfg.apiKey}`; };
+const inboxUrl = uid => { const cfg = window.FIREBASE_CONFIG || {}; return `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${uid}/inbox?key=${cfg.apiKey}`; };
 function saveAtajo() {
   const key = ((S.priv || {}).health || {}).key;
   if (!db || !authUser || !key) return;
   const tabla = JSON.stringify(alarmTable()), sig = key + tabla;
   if (sig === atajoSig) return;
   atajoSig = sig;
-  db.collection('atajo').doc(key).set({ tabla, updated: Date.now() }).catch(() => { atajoSig = ''; });
+  const cuerpo = `{"fields":{"raw":{"stringValue":"${key}|dormir|FECHA|ALARMA"}}}`;
+  db.collection('atajo').doc(key).set({ tabla, cuerpo, buzon: inboxUrl(authUser.uid), updated: Date.now() }).catch(() => { atajoSig = ''; });
+}
+// La clave solo para el atajo de dormir: la hora a la que te acuestas va en el permiso de la cuenta (sueño),
+// así que no hace falta el permiso aparte del reloj
+async function alarmKey() {
+  if (!db) { toast('Entra con tu cuenta'); return; }
+  try { await db.collection('private').doc('health').set({ key: hsRandomKey(), created: new Date().toISOString(), alarm: true }); }
+  catch (e) { toast(errMsg(e)); }
 }
 function saveSunrise(fields) {
   if (!db) { toast('Entra con tu cuenta para guardarlo'); return; }
@@ -8939,6 +9002,20 @@ function clearNight(day) {
 const realNight = r => r && !(r.bed && isTestBed(new Date(r.bed)));
 const sleepOf = day => { const r = (S.sleep || {})[day]; return realNight(r) ? r : null; };
 const bedText = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+// Sin reloj: el rato en la cama, desde que se activó el modo Dormir (atajo «Me voy a dormir») hasta la alarma
+function inBed(day) {
+  const r = sleepOf(day), a = r && String(r.alarm || '').match(/(\d{1,2}):(\d{2})/);
+  if (!r || !r.bed || !a) return null;
+  const end = parse(day); end.setHours(Number(a[1]), Number(a[2]), 0, 0);
+  const min = (end - new Date(r.bed)) / 60e3;
+  return min > 60 && min < 16 * 60 ? { min, bed: bedText(r.bed), alarm: r.alarm } : null;
+}
+// ¿Pone la alarma el atajo? Sí, si en las últimas 3 semanas ha apuntado alguna noche. Si no, la alarma la pones tú
+function alarmByShortcut() {
+  if (!((S.priv || {}).health || {}).key) return false;
+  const since = Date.now() - 21 * 86400e3;
+  return Object.values(S.sleep || {}).some(r => r && r.bed && Date.parse(r.bed) > since);
+}
 // El día de la próxima alarma: de madrugada, hoy; a partir de las 5, mañana
 const nextWakeDay = (now = new Date()) => ymd(now.getHours() < 5 ? now : addDays(now, 1));
 
@@ -8952,8 +9029,10 @@ function alarmText() {
   // antes de eso, a qué hora sonará si te acuestas a la hora del plan
   const near = (slot.m >= 18 * 60 || slot.m < 5 * 60) && slot.bed >= usualBed() - 60;
   const P = !near && typeof bedPlan === 'function' ? bedPlan(day) : null;
-  if (near) return `Si te acuestas ahora, la alarma sonará a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
-  if (P) return `La alarma sonará a las ${dayMin(alarmFor(day, P.bed, L).wake)}`;
+  // Sin el atajo de dormir, la alarma la pone cada uno: se le dice a qué hora
+  const auto = alarmByShortcut();
+  if (near) return `Si te acuestas ahora, ${auto ? 'la alarma sonará' : 'pon la alarma'} a las ${dayMin(alarmFor(day, slot.bed, L).wake)}`;
+  if (P) return `${auto ? 'La alarma sonará' : 'Pon la alarma'} a las ${dayMin(alarmFor(day, P.bed, L).wake)}`;
   return L.fixed != null ? `Mañana te despierto a las ${dayMin(L.fixed)}` : `Mañana, en pie antes de las ${dayMin(L.latest)}`;
 }
 
@@ -8996,13 +9075,17 @@ function renderDespertar() {
 
   // 3. La noche del reloj, recuperación, esfuerzo, esta noche y la semana
   const hkDay = [0, 1].map(i => ymd(addDays(now, -i))).find(d => hkNight(d));
-  // 1. La luna (tu energía), anoche, esta noche, tus 14 noches, esfuerzo, recuperación y la semana
-  const sleepCards = [moonHero(), hkDay ? sleepNightCard(hkDay) : null, tonightCard(), moonsCard(), effortCard(), recoveryCard(), weekCard()].filter(Boolean);
+  // 1. La luna (tu energía), anoche, esta noche, tus 14 noches, esfuerzo, recuperación y la semana.
+  // Sin reloj, lo que sale de él no se enseña: queda esta noche (el esfuerzo también se va: aprende de tu pulso)
+  const G = gear();
+  const sleepCards = (G.watch ? [moonHero(), hkDay ? sleepNightCard(hkDay) : null, tonightCard(), moonsCard(), effortCard(), recoveryCard(), weekCard()]
+    : [tonightCard()]).filter(Boolean);
   // 4. Las últimas noches (solo hasta que el reloj mande las suyas)
   const nights = Object.keys(S.sleep || {}).filter(d => realNight(S.sleep[d]) && S.sleep[d].bed).sort().reverse().slice(0, 7);
-  const history = hkNights(14).length ? null : el('section', { class: 'panel ds-sec' }, el('header', {}, el('h2', {}, 'Últimas noches')),
-    nights.length ? el('ul', { class: 'ds-hist' }, nights.map(d => el('li', {}, el('span', {}, dayName(d)),
-      el('span', { class: 'muted' }, `te acostaste a las ${bedText(S.sleep[d].bed)}`), el('b', { class: 'num' }, uiIcon('alarm', 15), ` ${S.sleep[d].alarm || '—'}`))))
+  // Sin reloj, con las horas en la cama (de que se activa el modo Dormir a la alarma). Sin atajo no hay nada que enseñar
+  const history = hkNights(14).length || (!nights.length && !((S.priv || {}).health || {}).key) ? null : el('section', { class: 'panel ds-sec' }, el('header', {}, el('h2', {}, 'Últimas noches')),
+    nights.length ? el('ul', { class: 'ds-hist' }, nights.map(d => { const ib = inBed(d); return el('li', {}, el('span', {}, dayName(d)),
+      el('span', { class: 'muted' }, `te acostaste a las ${bedText(S.sleep[d].bed)}${ib ? `, ${hShort(ib.min)} en la cama` : ''}`), el('b', { class: 'num' }, uiIcon('alarm', 15), ` ${S.sleep[d].alarm || '—'}`)); }))
       : el('p', { class: 'muted', style: 'margin:0' }, 'Aún no hay noches apuntadas. Aparecerán cuando el atajo «Me voy a dormir» se ejecute.'));
 
   // 5. Ajustes
@@ -9047,19 +9130,23 @@ function renderDespertar() {
       el('p', { class: 'qa-hint', style: 'margin:0' }, 'La clave se guarda en tu cuenta y solo la usa el proceso que enciende la bombilla.')
     ]);
 
-  // 6. El atajo
+  // 6. El atajo «Me voy a dormir»: con la plantilla compartida (se pega un código) o, si no hay plantilla, a mano
   const hk = ((S.priv || {}).health || {}).key;
-  const setup = el('details', { class: 'panel ds-sec ds-fold', open: !nights.length && hk ? true : null }, el('summary', {}, 'Configurar el atajo «Me voy a dormir»'));
-  if (!hk) setup.append(el('p', { class: 'qa-hint' }, 'Primero hace falta tu clave de los atajos.'),
-    el('button', { type: 'button', class: 'primary', onclick: hsNewKey }, 'Crear mi clave'));
-  else {
-    const cfg = window.FIREBASE_CONFIG || {}, base = `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents/users/${authUser ? authUser.uid : ''}`;
+  const testStep = () => el('li', {}, 'Pruébalo: pulsa ', B('Probar el atajo ahora'), ', espera 10 segundos y pulsa ▶ en el atajo. Tiene que aparecer una alarma «Mi Agenda» para dentro de 2 minutos en el Reloj. Luego bórrala.',
+    el('div', { style: 'margin-top:6px' }, el('button', { type: 'button', onclick: () => {
+      saveSunrise({ testShortcut: Date.now() });
+      toast('Listo: durante 15 minutos, el atajo pondrá una alarma 2 minutos después de ejecutarlo');
+    } }, 'Probar el atajo ahora')));
+  const autoStep = () => el('li', {}, 'Para que vaya solo: en Atajos, ', B('Automatización'), ' › ', B('+'), ' › ', B('Enfoque'), ' › ', B('Dormir'), ' (o Reposo) › ', B('Al activarse'), ' › ', B('Ejecutar inmediatamente'), ' › «Me voy a dormir».');
+  let manual = null;
+  if (hk) {
+    const cfg = window.FIREBASE_CONFIG || {};
     const C = (label, value, rows) => hsCopyBox(label, value, rows);
-    setup.append(
+    manual = [
       el('p', { class: 'qa-hint', style: 'margin:0' }, 'Se hace una vez, en el iPhone, con la app Atajos. Las palabras en negrita son los nombres de las acciones: búscalas en «Buscar acciones».'),
       el('ol', { class: 'ds-steps' },
         el('li', {}, 'Atajos › ', B('+'), ' › llámalo ', B('Me voy a dormir'), '.'),
-        el('li', {}, B('Obtener contenido de URL'), ' y pega la dirección 1 (déjala en GET):', C('Dirección 1 · tabla de alarmas', `${base}/atajo/${hk}?key=${cfg.apiKey}`, 4)),
+        el('li', {}, B('Obtener contenido de URL'), ' y pega la dirección 1 (déjala en GET):', C('Dirección 1 · tabla de alarmas', atajoUrl(authUser ? authUser.uid : '', hk), 4)),
         el('li', {}, B('Obtener valor del diccionario'), ' · en «Clave» pega esto, y como diccionario, el «Contenido de URL»:', C('Clave', 'fields.tabla.stringValue', 1)),
         el('li', {}, B('Obtener diccionario de la entrada'), ' (o «Obtener diccionario de») con el «Valor del diccionario».'),
         el('li', {}, B('Aplicar formato a fecha'), ' · «Fecha actual», formato ', B('Personalizado'), ' y pega:', C('Formato', 'yyyy-MM-dd HH:mm', 1)),
@@ -9069,23 +9156,35 @@ function renderDespertar() {
         el('li', {}, B('Texto'), ' (para el historial y la bombilla), pega esto y cambia ', B('FECHA'), ' por «Fecha actual» (formato ISO 8601 con hora) y ', B('ALARMA'), ' por «Valor del diccionario»:',
           C('Texto', `{"fields":{"raw":{"stringValue":"${hk}|dormir|FECHA|ALARMA"}}}`, 3)),
         el('li', {}, B('Obtener contenido de URL'), ' con la dirección 2, ', B('POST'), ', cabecera ', el('code', {}, 'Content-Type'), ' = ', el('code', {}, 'application/json'), ' y cuerpo ', B('Archivo'), ' → ', B('Texto'), ':',
-          C('Dirección 2 · buzón', `${base}/inbox?key=${cfg.apiKey}`, 4)),
-        el('li', {}, 'Pruébalo: pulsa ', B('Probar el atajo ahora'), ' (aquí abajo), espera 10 segundos y pulsa ▶ en el atajo. Tiene que aparecer una alarma «Mi Agenda» para dentro de 2 minutos en el Reloj. Luego bórrala.',
-          el('div', { style: 'margin-top:6px' }, el('button', { type: 'button', onclick: () => {
-            saveSunrise({ testShortcut: Date.now() });
-            toast('Listo: durante 15 minutos, el atajo pondrá una alarma 2 minutos después de ejecutarlo');
-          } }, 'Probar el atajo ahora'))),
-        el('li', {}, 'Para que vaya solo: ', B('Automatización'), ' › ', B('+'), ' › ', B('Enfoque'), ' › ', B('Dormir'), ' (o Reposo) › ', B('Al activarse'), ' › ', B('Ejecutar inmediatamente'), ' › «Me voy a dormir».')));
+          C('Dirección 2 · buzón', inboxUrl(authUser ? authUser.uid : ''), 4)),
+        testStep(), autoStep())];
+  }
+  let setup = null;
+  if (SLEEP_SHORTCUT_URL) {
+    // Con la plantilla: copiar el código, añadir el atajo pegándolo y crear la automatización
+    setup = el('details', { class: 'panel ds-sec ds-fold', open: alarmByShortcut() ? null : true }, el('summary', {}, 'Que la alarma se ponga sola (atajo)'),
+      el('p', { class: 'qa-hint', style: 'margin:0' }, 'Con este atajo, al activarse el modo Dormir el iPhone pone solo la alarma a la hora buena y la app apunta a qué hora te acuestas. Se hace una vez y tarda un par de minutos.'),
+      el('ol', { class: 'ds-steps' },
+        el('li', {}, hk ? ['Copia tu código. Es solo tuyo: no se lo pases a nadie.', hsCopyBox('Tu código de orbital', atajoUrl(authUser ? authUser.uid : '', hk), 3)]
+          : ['Crea tu código, que es solo tuyo:', el('div', { style: 'margin-top:6px' }, el('button', { type: 'button', class: 'primary', onclick: alarmKey }, 'Crear mi código'))]),
+        el('li', {}, 'Abre el atajo, pulsa ', B('Añadir atajo'), ' y, cuando te pida el código, pégalo.',
+          el('div', { style: 'margin-top:6px' }, el('a', { class: 'btn', href: SLEEP_SHORTCUT_URL, target: '_blank', rel: 'noopener' }, 'Abrir el atajo «Me voy a dormir»'))),
+        autoStep(), testStep()),
+      el('p', { class: 'qa-hint', style: 'margin:0' }, 'Hace falta el modo Dormir: actívalo cada noche desde el Centro de control, o ponle horario en Salud › Sueño.'),
+      manual ? el('details', { class: 'ds-fold-in' }, el('summary', {}, 'Montarlo a mano, sin la plantilla'), ...manual) : null);
+  } else if (manual) {
+    setup = el('details', { class: 'panel ds-sec ds-fold', open: !nights.length ? true : null }, el('summary', {}, 'Configurar el atajo «Me voy a dormir»'), ...manual);
   }
 
-  box.replaceChildren(...[...sleepCards, morning, history, settings, bulb, setup, hk ? nightShortcutGuide(hk) : null].filter(Boolean));
+  box.replaceChildren(...[...sleepCards, morning, history, settings, G.bulb ? bulb : null, setup, hk && G.watch ? nightShortcutGuide(hk) : null].filter(Boolean));
 }
 setInterval(() => { if (S.tab === 'despertar') renderDespertar(); }, 60000);
 // Solo se guarda si hay algún dispositivo con avisos y si la lista ha cambiado
 var planTimer = null, planSig = '';   // var: la primera vez se llama antes de llegar aquí
 function queuePushPlan() { clearTimeout(planTimer); planTimer = setTimeout(savePushPlan, 3000); }
 function savePushPlan() {
-  if (!db || !authUser || (!(S.pushSubs || []).length && !sunrisePrefs().on && !sunrisePrefs().testAt)) return;
+  saveAtajo();   // la tabla del atajo de dormir, aunque no haya avisos
+  if (!db || !authUser ||(!(S.pushSubs || []).length && !sunrisePrefs().on && !sunrisePrefs().testAt)) return;
   const items = buildPushPlan(), sig = JSON.stringify(items);
   if (sig === planSig) return;
   planSig = sig;
@@ -9113,7 +9212,7 @@ async function checkPushHere() {
 function renderNotify() {
   const p = notifyPrefs(), subs = (S.pushSubs || []).length;
   $('#ntBefore').checked = p.before; $('#ntBeforeMin').value = String(p.beforeMin);
-  $('#ntUni').checked = p.uni; $('#ntEnd').checked = p.end; $('#ntMorning').checked = p.morning;
+  $('#ntUni').checked = p.uni; $('#ntEnd').checked = p.end; $('#ntMorning').checked = p.morning; $('#ntBed').checked = p.bed;
   $('#ntUni').closest('label').hidden = !p.before;
   let state;
   if (!pushSupported()) state = isIOS && !standalone()
@@ -9161,8 +9260,8 @@ $('#ntTest').addEventListener('click', async () => {
     setMsg('#ntMsg', 'Te acaba de llegar uno de muestra. En unos 10 minutos te llegará otro desde el servidor: si llega con la app cerrada, todo funciona.', true);
   } catch { setMsg('#ntMsg', 'No se ha podido mandar la prueba.'); }
 });
-['#ntBefore', '#ntBeforeMin', '#ntUni', '#ntEnd', '#ntMorning'].forEach(s => $(s).addEventListener('change', () => {
-  const prefs = { before: $('#ntBefore').checked, beforeMin: Number($('#ntBeforeMin').value) || 10, uni: $('#ntUni').checked, end: $('#ntEnd').checked, morning: $('#ntMorning').checked };
+['#ntBefore', '#ntBeforeMin', '#ntUni', '#ntEnd', '#ntMorning', '#ntBed'].forEach(s => $(s).addEventListener('change', () => {
+  const prefs = { before: $('#ntBefore').checked, beforeMin: Number($('#ntBeforeMin').value) || 10, uni: $('#ntUni').checked, end: $('#ntEnd').checked, morning: $('#ntMorning').checked, bed: $('#ntBed').checked };
   $('#ntUni').closest('label').hidden = !prefs.before;
   if (db) db.collection('private').doc('notify').set(prefs, { merge: true }).catch(e => toast(errMsg(e)));
 }));
@@ -9307,8 +9406,15 @@ function renderHealth() {
   $('#hsState').textContent = !h ? 'Conéctala para que el reloj mande a la app tus calorías, pasos y minutos de ejercicio cada día. Con 3 días completos, Menús usará tu gasto real.'
     : last ? `Conectada. Último dato recibido: ${hsWhen(last)}.` : 'Conectada. Falta crear el Atajo en el iPhone: sigue los pasos.';
   $('#hsOn').textContent = !h ? 'Conectar Apple Salud' : hsGuideOpen ? 'Ocultar los pasos' : 'Ver los pasos del Atajo';
-  if (h) $('#hsConsent').hidden = true;
-  $('#hsOffRow').hidden = !(h || Object.keys(H).length || Object.keys(S.sleep || {}).length);
+  if (healthOk()) $('#hsConsent').hidden = true;
+  const anyData = !!(h || Object.keys(H).length || Object.keys(S.sleep || {}).length);
+  $('#hsOffRow').hidden = !anyData;
+  // Sin reloj no se enseña; si solo hay la clave del atajo de dormir, sirve para quitarlo y borrar sus noches
+  const G = gear(), alarmOnly = !G.watch && !Object.keys(H).length && !(S.priv || {}).hkLast;
+  $('#hsSec').classList.toggle('gear-off', alarmOnly && !anyData);
+  $('#hsOn').parentElement.hidden = alarmOnly;
+  if (!$('#hsOff').dataset.armed) $('#hsOff').textContent = alarmOnly ?'Quitar el atajo de dormir y borrar sus noches' : 'Desconectar y borrar los datos del reloj';
+  if (alarmOnly) { $('#hsState').textContent = 'Tienes una clave para el atajo «Me voy a dormir». Si algún día usas un reloj, márcalo en Yo › Qué usas.'; hsGuideOpen = false; }
   const g = $('#hsGuide');
   g.hidden = !(h && hsGuideOpen);
   if (g.hidden || !authUser) return;
@@ -9339,7 +9445,8 @@ function renderHealth() {
     el('div', {}, el('button', { type: 'button', class: 'ghost', onclick: hsNewKey }, 'Cambiar la clave')));
 }
 // Los datos del reloj son datos de salud: antes de la primera clave se pide permiso expreso (Mi cuenta › Apple Salud)
-const healthOk = () => !!(S.priv || {}).health || !!(((S.priv || {}).consent || {}).health);
+// (la clave creada solo para el atajo de dormir no cuenta: ese atajo no manda datos del reloj)
+const healthOk = () => !!(((S.priv || {}).consent || {}).health) || !!((S.priv || {}).health && !(S.priv || {}).health.alarm);
 async function hsNewKey() {
   if (!healthOk()) {
     acctOpen();
@@ -9352,15 +9459,18 @@ async function hsNewKey() {
   catch (e) { toast(errMsg(e)); }
 }
 $('#hsOn').addEventListener('click', async () => {
+  // Primero el permiso (también si ya había una clave, pero solo para el atajo de dormir)
+  if (!healthOk()) {
+    if ($('#hsConsent').hidden) { $('#hsConsent').hidden = false; setMsg('#hsMsg', 'Marca la casilla y vuelve a pulsar.', true); return; }
+    if (!$('#hsOk').checked) { setMsg('#hsMsg', 'Para conectar Apple Salud hace falta marcar la casilla.'); return; }
+    const consent = { health: new Date().toISOString(), healthPolicy: PRIVACY_VER };
+    try { await db.collection('private').doc('consent').set(consent, { merge: true }); }
+    catch (e) { setMsg('#hsMsg', errMsg(e)); return; }
+    S.priv = { ...(S.priv || {}), consent: { ...((S.priv || {}).consent || {}), ...consent } };
+    setMsg('#hsMsg', '');
+    if ((S.priv || {}).health) { hsGuideOpen = true; renderHealth(); return; }
+  }
   if (!(S.priv || {}).health) {
-    if (!healthOk()) {
-      if ($('#hsConsent').hidden) { $('#hsConsent').hidden = false; setMsg('#hsMsg', 'Marca la casilla y vuelve a pulsar.', true); return; }
-      if (!$('#hsOk').checked) { setMsg('#hsMsg', 'Para conectar Apple Salud hace falta marcar la casilla.'); return; }
-      const consent = { health: new Date().toISOString(), healthPolicy: PRIVACY_VER };
-      try { await db.collection('private').doc('consent').set(consent, { merge: true }); }
-      catch (e) { setMsg('#hsMsg', errMsg(e)); return; }
-      S.priv = { ...(S.priv || {}), consent: { ...((S.priv || {}).consent || {}), ...consent } };
-    }
     setMsg('#hsMsg', '');
     await hsNewKey();
     return;
@@ -9373,8 +9483,9 @@ $('#hsOk').addEventListener('change', () => setMsg('#hsMsg', ''));
 $('#hsOff').addEventListener('click', async e => {
   const b = e.currentTarget;
   if (!b.dataset.armed) {
+    const label = b.textContent;
     b.dataset.armed = '1'; b.textContent = '¿Seguro? Se borran tus noches, pulso, pasos… Pulsa otra vez';
-    setTimeout(() => { delete b.dataset.armed; b.textContent = 'Desconectar y borrar los datos del reloj'; }, 4000);
+    setTimeout(() => { delete b.dataset.armed; b.textContent = label; }, 4000);
     return;
   }
   delete b.dataset.armed; b.disabled = true;
@@ -9392,9 +9503,9 @@ $('#hsOff').addEventListener('click', async e => {
     await Promise.all(['health', 'hkLast'].map(d => db.collection('private').doc(d).delete()));
     await db.collection('private').doc('consent').set({ health: null, healthOff: new Date().toISOString() }, { merge: true });
     hsGuideOpen = false;
-    setMsg('#hsMsg', 'Hecho: Apple Salud desconectada y sus datos borrados. Borra también los atajos del iPhone.', true);
+    setMsg('#hsMsg', 'Hecho: la clave y sus datos están borrados. Borra también los atajos del iPhone.', true);
   } catch (err) { setMsg('#hsMsg', errMsg(err)); }
-  b.disabled = false; b.textContent = 'Desconectar y borrar los datos del reloj';
+  b.disabled = false; renderHealth();
 });
 
 /* ---------- sueño, recuperación y esfuerzo (datos del reloj) ---------- */
@@ -10147,11 +10258,13 @@ function tonightCard() {
   const now = new Date(), day = nextWakeDay(now), L = wakeLimit(day), rec = sleepOf(day), slot = bedSlot(now), P = bedPlan(day);
   const box = el('section', { class: 'sl-tonight' }), small = t => el('p', { class: 'sl-t-small' }, t);
   const lateNow = (slot.m >= 18 * 60 || slot.m < 5 * 60) && P && slot.bed > P.bed + 20;
+  let wake = null;
   if (rec && rec.alarm) box.append(small(`Te acostaste a las ${bedText(rec.bed)}`), el('b', { class: 'sl-t-big' }, `Alarma a las ${rec.alarm}`), small('Buenas noches.'));
   else if (L.off) box.append(small(L.chosenOff ? 'Has quitado la alarma de ese día' : 'Mañana no tienes nada con hora'), el('b', { class: 'sl-t-big' }, 'Sin alarma'),
     small(`Para no desajustarte, acuéstate hacia las ${dayMin(usualBed())}.`));
   else if (P) {
     const bed = lateNow ? slot.bed : P.bed, a = alarmFor(day, bed, L), left = bed - slot.bed;
+    wake = a.wake;
     box.append(small(lateNow ? `Ya es tarde: si te acuestas ahora (${dayMin(slot.m)})` : a.manual ? `Para levantarte a las ${dayMin(a.wake)}` : a.n ? `Para despertarte a las ${dayMin(a.wake)} con ${a.n} ciclos` : `Para despertarte a las ${dayMin(a.wake)}`),
       el('b', { class: 'sl-t-big' }, lateNow ? `Alarma a las ${dayMin(a.wake)}` : `Acuéstate a las ${dayMin(bed)}`),
       ...(!lateNow && left > 0 && left <= 12 * 60 ? [small(`Faltan ${durText(left)}.`)] : []));
@@ -10159,7 +10272,8 @@ function tonightCard() {
   }
   const D = sleepDebt(), last = hkNight(ymd(now));
   if (((D.debt || 0) >= 120 || (last && last.hk.asleep < 360)) && now.getHours() < 15) box.append(small('Si puedes, una siesta de 20 min antes de las 15:30.'));
-  box.append(el('p', { class: 'sl-t-foot' }, 'La alarma se pone sola en el iPhone cuando se activa el modo Dormir.'));
+  if (alarmByShortcut()) box.append(el('p', { class: 'sl-t-foot' }, 'La alarma se pone sola en el iPhone cuando se activa el modo Dormir.'));
+  else if (wake != null) box.append(el('p', { class: 'sl-t-foot' }, `La alarma la pones tú: antes de dormir, ponla a las ${dayMin(wake)} en el Reloj del móvil.`));
   return box;
 }
 
