@@ -31,7 +31,7 @@ Mi Agenda como app instalable: la página se publica gratis en **GitHub Pages** 
 
 ### Cómo queda protegida
 
-- **Solo con invitación:** la **primera cuenta** que entra se queda como dueña (`config/owner`). Desde **Mi cuenta › Invitar a un amigo** puedes invitar a otras personas por su correo.
+- **Solo con invitación:** la **primera cuenta** que entra se queda como dueña (`config/owner`). Desde **Mi cuenta › Invitar a un amigo** puedes invitar a otras personas por su correo. Junto a cada correo pone si ya ha entrado, el día de la primera vez y el de la última (la app del amigo lo apunta en su invitación; nada más de sus datos).
 - Un amigo invitado crea su cuenta con ese mismo correo y lo confirma con el enlace que le llega. Después entra y **solo ve lo suyo**: las reglas del servidor no dejan a nadie leer ni guardar los datos de otro.
 - Si alguien sin invitación crea una cuenta, la app la borra al momento. Si quedara alguna, puedes borrarla en *Authentication › Users*.
 - Si quitas una invitación, esa persona deja de poder entrar, pero sus datos no se borran. Ojo: quien administra el proyecto de Firebase puede ver desde la consola los datos de todas las cuentas; la app no los enseña.

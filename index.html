@@ -1069,6 +1069,7 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .inv-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
 .inv-list li:first-child{border-top:0}
 .inv-list .inv-mail{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.inv-list .inv-state{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
 .inv-list button{font-size:.85rem;padding:6px 12px}
 .inv-list button[data-armed]{color:var(--hot)}
 .acct-danger summary{cursor:pointer;font-weight:700;color:var(--hot)}
@@ -8578,7 +8579,7 @@ const AUTH_ERR = {
 };
 const setMsg = (sel, t, ok) => { $(sel).textContent = t; $(sel).classList.toggle('ok', !!ok); };
 const authMsg = (t, ok) => setMsg('#authMsg', t, ok);
-const PRIVACY_VER = '2026-12-06';   // la fecha de privacidad.html que se acepta al crear la cuenta
+const PRIVACY_VER = '2026-12-08';   // la fecha de privacidad.html que se acepta al crear la cuenta
 const badPass = e => e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password');
 var authUser = null, fbReady = false;   // var: renderAll ya las consulta antes de llegar aquí
 
@@ -8719,6 +8720,27 @@ function renderAcct() {
 /* ---------- invitar a un amigo (solo la cuenta dueña) ---------- */
 // El correo invitado es el nombre del documento (invites/<correo>); las reglas solo dejan entrar a ese correo
 const appLink = () => location.origin + location.pathname;
+// Los amigos apuntan en su invitación cuándo entraron por primera vez y la última (como mucho, una vez cada 3 horas).
+// Es lo único que la cuenta dueña sabe de ellos: lo que apuntan en la app no lo puede ver nadie más
+function markSeen(fsdb, u) {
+  if (!u) return;
+  const k = 'orbital-seen-' + u.uid;
+  try { if (Date.now() - (Number(localStorage.getItem(k)) || 0) < 3 * 3600e3) return; } catch (e) { }
+  const ref = fsdb.collection('invites').doc(mailOf(u)), now = firebase.firestore.FieldValue.serverTimestamp();
+  ref.get().then(s => s.exists ? ref.update(s.get('joined') ? { seen: now } : { joined: now, seen: now }) : null)
+    .then(() => { try { localStorage.setItem(k, String(Date.now())); } catch (e) { } })
+    .catch(() => {});   // con las reglas antiguas no se puede apuntar: no pasa nada
+}
+// «hoy», «ayer» o «el 3 de diciembre»
+function invWhen(v) {
+  const d = v && v.toDate ? v.toDate() : v ? new Date(v) : null;
+  if (!d || isNaN(d)) return '';
+  const days = Math.round((parse(ymd(new Date())) - parse(ymd(d))) / 864e5);
+  return days === 0 ? 'hoy' : days === 1 ? 'ayer' : `el ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+}
+const invState = inv => inv.joined
+  ? `Entró por primera vez ${invWhen(inv.joined)}. Última vez: ${invWhen(inv.seen || inv.joined)}.`
+  : `Le invitaste ${invWhen(inv.at)}. Aún no ha entrado.`;
 function renderInvites() {
   const sec = $('#invSec');
   if (!sec) return;
@@ -8726,7 +8748,7 @@ function renderInvites() {
   if (sec.hidden) return;
   const list = S.invites || [];
   $('#invList').replaceChildren(...list.map(inv => el('li', {},
-    el('span', { class: 'inv-mail' }, inv.id),
+    el('span', { class: 'inv-mail' }, inv.id, el('small', { class: 'inv-state' }, invState(inv))),
     el('button', { type: 'button', 'aria-label': `Mandar el enlace de orbital a ${inv.id}`, onclick: () => shareInvite(inv.id) }, 'Mandar el enlace'),
     invDelBtn(inv.id))));
 }
@@ -10459,6 +10481,11 @@ $('#imFile').addEventListener('change', async e => {
     S.invites = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
     renderInvites();
   }, () => {});
+  // Los amigos dejan en su invitación cuándo entraron (al abrir la app y al volver a ella)
+  if (acctRole === 'friend') {
+    markSeen(fsdb, authUser);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) markSeen(fsdb, authUser); });
+  }
   checkPushHere();
 })();
 // Para instalarla y abrirla sin conexión

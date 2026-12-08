@@ -35,7 +35,13 @@ service cloud.firestore {
         && email == email.lower() && email.size() < 200 && email.matches('[^@ ]+@[^@ ]+[.][^@ ]+')
         && request.resource.data.keys().hasOnly(['at'])
         && request.resource.data.at is string;
-      allow update: if false;
+      // El amigo invitado solo puede apuntar cuándo entró la primera vez y la última, con la hora del servidor
+      // (así la cuenta dueña sabe si ha entrado, sin ver nada de sus datos). La primera vez no se cambia después.
+      allow update: if request.auth != null && request.auth.token.email_verified == true && myMail() == email
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joined', 'seen'])
+        && request.resource.data.seen == request.time
+        && (('joined' in resource.data && request.resource.data.joined == resource.data.joined)
+          || (!('joined' in resource.data) && request.resource.data.joined == request.time));
       allow delete: if isOwner();
     }
 
