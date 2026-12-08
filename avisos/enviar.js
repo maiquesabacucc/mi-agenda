@@ -2,9 +2,11 @@
 // (.github/workflows/avisos.yml).
 // Cada cuenta prepara su lista en la app (users/<id>/private/pushPlan); aquí solo se hace cada cosa a su hora, una sola vez.
 // Se recorren la cuenta dueña (config/owner) y cada amigo invitado (invites/<correo>) que ya ha confirmado su correo.
+// También descarga los calendarios que cada cuenta ha conectado (calendarios.js).
 // El repositorio es público y sus registros también: no se escribe en ellos nada de nadie (ni correos, ni identificadores).
 const admin = require('firebase-admin');
 const webpush = require('web-push');
+const { syncCalendars } = require('./calendarios');
 
 const VAPID_PUBLIC = 'BPk4Y2G_EssfIHo-tZOb2UlaFjN0VR5h6aFy-UiWE-Xo-H1-m3elCdkLiMDRqYKNLUMcDnrb136j2L8PsjdodfE';
 const SITE = 'https://maiquesabacucc.github.io/mi-agenda/';
@@ -26,6 +28,13 @@ async function main() {
   if (!people.length) { console.log('La agenda aún no tiene cuenta.'); return; }
   const until = Date.now() + WINDOW;
   let sent = 0;
+  // Los calendarios conectados (Google, Outlook…) se descargan a la vez, sin retrasar los avisos.
+  // Un enlace que ya no funciona no pone la ejecución en rojo: se ve en la app de esa persona.
+  const cals = Promise.all(people.map(p => syncCalendars(p.user).catch(e => {
+    failed = true;
+    console.log('Los calendarios de una cuenta no se han podido revisar:', e.code || 'error');
+    return {};
+  })));
 
   for (;;) {
     let lit = 0, next = Infinity;
@@ -43,6 +52,8 @@ async function main() {
     await sleep(lit ? 60e3 : Math.min(next - Date.now(), 60e3));
   }
   for (const p of people) await cleanup(p.user).catch(() => {});
+  const synced = await cals, ok = synced.reduce((a, r) => a + (r.done || 0), 0), bad = synced.reduce((a, r) => a + (r.bad || 0), 0);
+  if (ok || bad) console.log(`Calendarios actualizados: ${ok}${bad ? `. Sin poder actualizar: ${bad}` : ''}`);
   console.log(`Avisos enviados en esta ejecución: ${sent}`);
   if (failed) process.exitCode = 1;
 }

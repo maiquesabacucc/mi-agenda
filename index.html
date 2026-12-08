@@ -1069,9 +1069,24 @@ button.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .inv-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
 .inv-list li:first-child{border-top:0}
 .inv-list .inv-mail{flex:1 1 160px;min-width:0;overflow-wrap:anywhere;font-weight:600}
-.inv-list .inv-state{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px}
+.inv-list .inv-state{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
 .inv-list button{font-size:.85rem;padding:6px 12px}
 .inv-list button[data-armed]{color:var(--hot)}
+.cal-list{list-style:none;margin:0;padding:0;display:grid}
+.cal-list:empty{display:none}
+.cal-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.cal-list li:first-child{border-top:0}
+.cal-list .cal-dot{flex:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:10px solid transparent;background:var(--c);background-clip:padding-box;box-shadow:inset 0 0 0 1px var(--edge)}
+.cal-list .cal-name{flex:1 1 auto;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.cal-list .cal-name small{display:block;font-weight:400;font-size:.8rem;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.cal-list .cal-name small.bad{color:var(--hot)}
+.cal-list button.ghost{flex:none;font-size:.85rem;padding:6px 12px}
+.cal-list button[data-armed]{color:var(--hot)}
+.cal-form{display:grid;gap:10px}
+.cal-help summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.cal-help-in{display:grid;gap:6px;margin-top:8px;font-size:.88rem;line-height:1.45}
+.cal-help-in p{margin:0}
+.cal-help-in ol{margin:0 0 4px;padding-left:1.25em;display:grid;gap:3px}
 .acct-danger summary{cursor:pointer;font-weight:700;color:var(--hot)}
 .acct-danger[open]{gap:10px}
 .acct-danger[open] > *:not(summary){margin-top:2px}
@@ -2504,6 +2519,42 @@ span.ln-body{cursor:default}
       <p class="auth-msg" id="invMsg" role="status"></p>
       <ul class="inv-list" id="invList" aria-label="Amigos invitados"></ul>
     </section>
+    <section class="acct-sec acct-need" id="calSec">
+      <h3>Calendarios conectados</h3>
+      <p class="qa-hint" style="margin:0">Los eventos de tu Google Calendar, Outlook o iCloud salen en la Agenda y en Hoy, y cuentan para la alarma y los avisos. orbital solo los lee: para cambiarlos, hazlo en tu calendario de siempre. Se actualizan cada media hora.</p>
+      <ul class="cal-list" id="calList" aria-label="Calendarios conectados"></ul>
+      <div class="acct-row" id="calRefreshRow" hidden><button type="button" id="calRefresh">Actualizar ahora</button></div>
+      <form class="cal-form" id="calForm" novalidate>
+        <label>Enlace privado del calendario (iCal) <input type="url" id="calUrl" inputmode="url" placeholder="https://…/basic.ics" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label>Nombre (opcional) <input id="calName" maxlength="30" placeholder="Trabajo, Uni, Familia…" autocomplete="off"></label>
+        <button type="submit" class="primary">Conectar el calendario</button>
+      </form>
+      <p class="auth-msg" id="calMsg" role="status"></p>
+      <details class="cal-help">
+        <summary>Dónde encuentro el enlace</summary>
+        <div class="cal-help-in">
+          <p><b>Google Calendar.</b> Se hace en la web (en el móvil, abre calendar.google.com en Safari y pide la versión para ordenador).</p>
+          <ol>
+            <li>En la lista de la izquierda, toca los tres puntos junto al calendario y elige «Configuración y uso compartido».</li>
+            <li>Baja hasta «Integrar el calendario».</li>
+            <li>Copia la «Dirección secreta en formato iCal» y pégala aquí.</li>
+          </ol>
+          <p><b>Outlook.</b> En outlook.com o en Outlook en la web.</p>
+          <ol>
+            <li>Abre Configuración, luego Calendario y luego Calendarios compartidos.</li>
+            <li>En «Publicar un calendario», elige el calendario y «Puede ver todos los detalles». Toca Publicar.</li>
+            <li>Copia el enlace ICS (no el HTML) y pégalo aquí.</li>
+          </ol>
+          <p><b>iCloud.</b> En la app Calendario del iPhone.</p>
+          <ol>
+            <li>Toca «Calendarios» y la (i) junto al calendario.</li>
+            <li>Activa «Calendario público» y toca «Compartir enlace» y luego Copiar.</li>
+            <li>Pégalo aquí.</li>
+          </ol>
+          <p>Ese enlace deja ver el calendario a quien lo tenga: no se lo pases a nadie. Para cortarlo cuando quieras: en Google, «Restablecer» junto a la dirección secreta; en Outlook, «Dejar de publicar»; en iCloud, desactiva «Calendario público».</p>
+        </div>
+      </details>
+    </section>
     <section class="acct-sec">
       <h3>Copias de seguridad</h3>
       <p class="qa-hint" style="margin:0">Un archivo con todo lo que has apuntado. Guárdalo de vez en cuando; con «Importar» lo recuperas.</p>
@@ -2747,7 +2798,7 @@ function el(tag, attrs = {}, ...kids) {
 }
 
 const S = {
-  events: [], workouts: [], menus: {}, cats: [], uni: [], uniByDay: {}, acts: [], routines: [], notes: {}, nutri: {}, foods: [], weights: [], favs: [], habits: [], habLog: {}, habDay: ymd(new Date()), agView: 'mes', agWeek: mondayOf(new Date()), nuDay: ymd(new Date()),
+  events: [], workouts: [], menus: {}, cats: [], uni: [], uniByDay: {}, calext: [], calByDay: {}, calCats: {}, acts: [], routines: [], notes: {}, nutri: {}, foods: [], weights: [], favs: [], habits: [], habLog: {}, habDay: ymd(new Date()), agView: 'mes', agWeek: mondayOf(new Date()), nuDay: ymd(new Date()),
   nuMeal: new Date().getHours() < 11 ? 'desayuno' : new Date().getHours() < 16 ? 'comida' : new Date().getHours() < 19 ? 'merienda' : 'cena',
   sel: ymd(new Date()),
   month: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
@@ -2771,7 +2822,8 @@ function errMsg(e) {
 }
 const listOf = col => ({ events: S.events, workouts: S.workouts, categories: S.cats, uni: S.uni, activities: S.acts, routines: S.routines, foods: S.foods, weights: S.weights, favMeals: S.favs, habits: S.habits })[col];
 const safeColor = c => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#6b7785';
-const catOf = id => id ? S.cats.find(c => c.id === id) : null;
+// Los calendarios conectados hacen de categoría (su nombre y su color): cal:<id>
+const catOf = id => id ? S.cats.find(c => c.id === id) || S.calCats[id] || null : null;
 
 async function addDoc(col, data) {
   if (!db) { listOf(col).push({ id: 'm' + Math.random().toString(36).slice(2), ...data }); renderAll(); return true; }
@@ -2822,6 +2874,8 @@ function gcalUrl(ev) {
 /* ---------- agenda ---------- */
 // Lo hecho no se toca por accidente: sus opciones aparecen al pulsar Editar
 const fixing = new Set();
+// Lo que viene de fuera (clases de la uni, calendarios conectados) no se mueve ni se edita desde aquí
+const isRO = ev => ev.src === 'uni' || ev.src === 'cal';
 const fixKey = ev => ev.id + '|' + ev.date;
 const canChange = ev => !ev.done || fixing.has(fixKey(ev));
 const fixBtn = ev => el('button', { type: 'button', onclick: () => { fixing.add(fixKey(ev)); renderAll(); } }, 'Editar');
@@ -2838,7 +2892,7 @@ function eventItem(ev, showDate) {
       el('div', { class: 't' }, ev.title),
       el('div', { class: 'meta' },
         isPend(ev) && ev.prio && ev.prio !== 'n' ? el('span', { class: `chip pend prio-${ev.prio}` }, flagIcon(ev.prio), prioOf(ev).t) : null,
-        ev.src === 'uni' || !canChange(ev) ? el('span', { class: 'chip' + (cat ? ' cat' : '') }, cat ? cat.name : isTask ? 'Tarea' : 'Cita') : catSelect(ev, cat, isTask),
+        isRO(ev) || !canChange(ev) ? el('span', { class: 'chip' + (cat ? ' cat' : '') }, cat ? cat.name : isTask ? 'Tarea' : 'Cita') : catSelect(ev, cat, isTask),
         isPend(ev) && !showDate ? 'Fecha límite' : '',
         showDate ? longDate(ev.date) + (ev.time ? ` · ${ev.time}–${endOf(ev)}` : '') : (isTask && ev.time ? `${ev.time}–${endOf(ev)}` : ''),
         ev.notes ? (showDate || (isTask && ev.time) ? ' · ' : '') + ev.notes : '',
@@ -2847,11 +2901,11 @@ function eventItem(ev, showDate) {
         ev.missed ? el('span', { class: 'state no' }, isTask ? ' · ✗ No la hice' : ' · ✗ No fui') : null)),
     el('div', { class: 'acts' },
       ev.src === 'act' && isGym(ev) && !ev.done && !ev.missed ? el('button', { type: 'button', class: 'primary', onclick: () => startFromPlan(ev) }, ev.session ? 'Continuar' : 'Iniciar entreno') : null,
-      el('a', { class: 'btn gcal', href: gcalUrl(ev), target: '_blank', rel: 'noopener' }, 'Avisarme en el móvil'),
-      ev.src === 'uni' || ev.done || ev.session ? null : moveBtn(ev),
-      ev.src === 'uni' || !canChange(ev) ? null : el('button', { type: 'button', onclick: () => startEdit(ev.id) }, 'Editar'),
-      ev.src === 'uni' ? null : el('button', { type: 'button', class: 'pin', 'aria-pressed': String(pinned), onclick: () => togglePin(ev, pinned) }, pinned ? 'Desfijar' : 'Fijar cada semana'),
-      canChange(ev) ? deleteBtn(() => ev.src === 'uni' ? skipClass(ev) : removeDoc('events', ev.id)) : fixBtn(ev))
+      ev.src === 'cal' ? null : el('a', { class: 'btn gcal', href: gcalUrl(ev), target: '_blank', rel: 'noopener' }, 'Avisarme en el móvil'),
+      isRO(ev) || ev.done || ev.session ? null : moveBtn(ev),
+      isRO(ev) || !canChange(ev) ? null : el('button', { type: 'button', onclick: () => startEdit(ev.id) }, 'Editar'),
+      isRO(ev) ? null : el('button', { type: 'button', class: 'pin', 'aria-pressed': String(pinned), onclick: () => togglePin(ev, pinned) }, pinned ? 'Desfijar' : 'Fijar cada semana'),
+      ev.src === 'cal' ? null : canChange(ev) ? deleteBtn(() => ev.src === 'uni' ? skipClass(ev) : removeDoc('events', ev.id)) : fixBtn(ev))
   );
   return li;
 }
@@ -2874,7 +2928,7 @@ function eventsOnRaw(day) {
         out.push({ ...ev, start: ev.date, date: day, done: (ev.doneDates || []).includes(day), missed: (ev.missDates || []).includes(day), log: (ev.logs || {})[day] || '' });
     } else if (ev.date === day) out.push({ ...ev, start: ev.date });
   }
-  return out.concat(S.uniByDay[day] || []);
+  return out.concat(S.uniByDay[day] || [], S.calByDay[day] || []);
 }
 
 /* ---------- horario de la uni ---------- */
@@ -2900,6 +2954,40 @@ function skipClass(ev) {
   if (!sub) return;
   patchDoc('uni', sub.id, { skip: [...new Set([...(sub.skip || []), ev.key])] });
   toast('Clase quitada');
+}
+/* ---------- calendarios conectados (Google, Outlook, iCloud) ---------- */
+// Cada calendario se conecta con su enlace privado iCal (private/cals). Un proceso de GitHub (avisos/calendarios.js)
+// lo descarga cada media hora y deja sus eventos en calext/<id>. Aquí se enseñan como las clases de la uni: solo para ver.
+const CAL_COLORS = ['#2B54D6', '#177A50', '#C2185B', '#E0802A', '#8E44AD', '#00897B'];
+const CAL_MAX = 6;
+const CAL_ERR = {
+  enlace: 'El enlace ya no funciona. Si lo has cambiado o has dejado de compartirlo, quita este calendario y conéctalo con el enlace nuevo.',
+  formato: 'Ese enlace no lleva a un calendario. Revisa que sea el de formato iCal.',
+  direccion: 'Ese enlace no se puede usar. Tiene que empezar por https:// o webcal://.',
+  grande: 'Este calendario es demasiado grande para descargarlo.',
+  red: 'Esta vez no se ha podido descargar. Se vuelve a probar en media hora.'
+};
+const calDoc = () => (S.priv || {}).cals || {};
+const calList = () => (Array.isArray(calDoc().list) ? calDoc().list : []).filter(c => c && c.id);
+const calDeleting = new Set();
+function indexCal() {
+  S.calByDay = {}; S.calCats = {};
+  const on = new Map(calList().filter(c => c.on !== false).map(c => [c.id, c]));
+  on.forEach(c => { S.calCats['cal:' + c.id] = { id: 'cal:' + c.id, name: c.name || 'Calendario', color: safeColor(c.color) }; });
+  const hm = v => /^\d{2}:\d{2}$/.test(v || '') ? v : '';
+  (S.calext || []).forEach(doc => {
+    if (!on.has(doc.id)) {
+      // Lo de un calendario que ya has quitado se borra
+      if (db && S.privLoaded && !calList().some(c => c.id === doc.id) && !calDeleting.has(doc.id)) { calDeleting.add(doc.id); db.collection('calext').doc(doc.id).delete().catch(() => {}); }
+      return;
+    }
+    (Array.isArray(doc.events) ? doc.events : []).forEach((x, i) => {
+      if (!x || !/^\d{4}-\d{2}-\d{2}$/.test(x.d || '')) return;
+      const time = hm(x.s);
+      (S.calByDay[x.d] ||= []).push({ id: `cal-${doc.id}-${x.k || i}`, src: 'cal', calId: doc.id, title: String(x.t || 'Ocupado'), kind: 'cita', cat: 'cal:' + doc.id,
+        date: x.d, start: x.d, time, end: time ? hm(x.e) : '', notes: String(x.l || '') });
+    });
+  });
 }
 function renderUni() {
   $('#uniPanel').hidden = !S.uni.length;
@@ -2989,7 +3077,7 @@ function renderTimeline(evs, wos) {
     tl.append(el('button', {
       type: 'button', class: 'tl-ev' + (e.done ? ' done' : ''), title: `${e.title} · ${e.time}–${endOf(e)}`,
       style: `--c:${c ? safeColor(c.color) : 'var(--accent)'};top:${y(s) + 1}px;height:${Math.max(h - 2, 20)}px;left:calc(${col} * (100% - 8px) / ${n} + 4px);width:calc((100% - 8px) / ${n} - 4px)`,
-      onclick: () => { if (e.src === 'uni') { S.dayMode = 'lista'; $('#dayMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === 'lista'))); renderAgenda(); } else if (!e.done) startEdit(e.id); }
+      onclick: () => { if (isRO(e)) { S.dayMode = 'lista'; $('#dayMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === 'lista'))); renderAgenda(); } else if (!e.done) startEdit(e.id); }
     }, el('b', {}, e.title), h >= 36 ? el('span', {}, `${e.time}–${endOf(e)}`) : null));
   });
 
@@ -6153,7 +6241,7 @@ function lnGesture(li, card, { right, left, onMove, onDrop }) {
 
 // Una fila de la línea. o: { today, nowMin, focus, cur, done, later, pend, dim, when }
 function lnRow(e, o) {
-  const { today, nowMin } = o, task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), uni = e.src === 'uni';
+  const { today, nowMin } = o, task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), uni = e.src === 'uni', ro = isRO(e);
   const key = evKey(e), done = !!o.done, open = !done && !o.later && !o.pend && !!lnOpen && lnOpen.k === key;
   const late = !done && task && !o.later && !o.pend && (e.date < today || (!!e.time && e.date === today && toMin(endOf(e)) <= nowMin));
   const sub = o.pend ? [prioOf(e).w < 4 ? prioOf(e).t : '', pendDue(e).t].filter(Boolean).join('. ')
@@ -6163,13 +6251,14 @@ function lnRow(e, o) {
     : gym ? (e.plan && e.plan.length ? `${e.plan.length} ejercicios` : 'Gimnasio')
     : sport ? 'Al acabar te pregunto si fuiste'
     : uni ? (e.notes || 'Clase').replace(/ · /g, ', ')
+    : e.src === 'cal' ? [(catOf(e.cat) || {}).name, e.notes].filter(Boolean).join(', ')
     : (catOf(e.cat) || {}).name || 'Cita';
   const li = el('li', { class: 'ln-row' + (o.focus ? ' focus' : '') + (done ? ' done' : '') + (late ? ' late' : '') + (o.dim ? ' dim' : '') + (lnFlash && e.id === lnFlash ? ' flash' : ''), 'data-k': key, style: `--ac:${evColor(e)}` });
   const tm = o.later ? el('span', { class: 'ln-tm none' }, o.later, e.time ? el('small', {}, e.time) : null)
     : o.pend ? el('span', { class: 'ln-tm none' }, e.date ? capFirst(shortDay(e.date)) : 'Sin fecha')
     : e.time && e.date === today ? el('span', { class: 'ln-tm' }, el('span', { class: 'tms' }, e.time), el('small', { class: 'tme' }, endOf(e)))
-    : el('span', { class: 'ln-tm none' }, e.date < today ? capFirst(dayWordOf(e.date)) : 'Sin hora');
-  const toDay = () => { showTab('agenda'); openDay(e.date); window.scrollTo(0, 0); };
+    : el('span', { class: 'ln-tm none' }, e.date < today ? capFirst(dayWordOf(e.date)) : e.src === 'cal' ? 'Todo el día' : 'Sin hora');
+  const toDay =() => { showTab('agenda'); openDay(e.date); window.scrollTo(0, 0); };
   const body = el('button', { type: 'button', class: 'ln-body', 'data-f': 'b:' + key, 'aria-expanded': o.focus || o.later || o.pend || done ? null : String(open),
     onclick: () => {
       if (o.pend) return pendOpen({ edit: e });
@@ -6183,8 +6272,8 @@ function lnRow(e, o) {
   const card = el('div', { class: 'ln-card' }, tm, el('span', { class: 'ln-dot', 'aria-hidden': 'true' }), body, right);
   li.append(el('div', { class: 'ln-under', 'aria-hidden': 'true' }, el('span', {}, task ? 'Hecha' : 'Hecho'), el('span', {}, 'Posponer')), card);
   if ((o.focus || open) && !done && !o.later) li.append(lnActs(e, o, open && lnOpen.post));
-  const canDone = !done && !o.later && (task || (!sport && !uni));
-  const canMove = !done && !o.later && !o.pend && !uni;
+  const canDone = !done && !o.later && (task || (!sport && !ro));
+  const canMove = !done && !o.later && !o.pend && !ro;
   if (canDone || canMove) lnGesture(li, card, {
     right: canDone ? () => lnDone(e, nowMin) : null,
     left: canMove ? () => { lnOpen = { k: key, post: true }; renderHoy(); } : null,
@@ -6199,7 +6288,7 @@ function lnRow(e, o) {
 }
 // Los botones de una fila abierta, de lo siguiente o de lo que se está posponiendo
 function lnActs(e, o, post) {
-  const key = evKey(e), task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), uni = e.src === 'uni';
+  const key = evKey(e), task = e.kind === 'tarea', gym = e.src === 'act' && isGym(e), sport = !!sportOfEv(e), uni = isRO(e);
   const timed = !!e.time && e.date === o.today, canDone = task || (!sport && !uni);
   let n = 0;
   const b = (txt, fn, cls) => el('button', { type: 'button', class: cls || null, 'data-f': `a:${key}:${n++}`, onclick: fn }, txt);
@@ -6391,7 +6480,9 @@ function renderHoy() {
   // Lo hecho por adelantado se queda en su hora, tachado; solo se pliega lo que ya empezó
   const past = timed.filter(t => t !== focus && !asked.has(t.e) && (((t.e.done || t.e.missed) && t.s <= nowMin) || (t.f <= nowMin && t.e.kind !== 'tarea')));
   const rest = timed.filter(t => !past.includes(t) && !asked.has(t.e));
-  const loose = evs.filter(e => !e.time && !isPend(e) && !e.done && !e.missed);
+  // Lo de todo el día de un calendario conectado (un cumpleaños, un festivo) va arriba, aparte: no es algo por hacer
+  const allDay = evs.filter(e => !e.time && e.src === 'cal');
+  const loose = evs.filter(e => !e.time && !isPend(e) && !e.done && !e.missed && e.src !== 'cal');
   const looseDone = evs.filter(e => !e.time && !isPend(e) && (e.done || e.missed));
   const late = Array.from({ length: 7 }, (_, i) => eventsOn(ymd(addDays(now, i - 7)))).flat().filter(e => e.kind === 'tarea' && !e.done && !e.missed && !isPend(e));
   const pends = openPends().sort(pendSort);
@@ -6438,6 +6529,7 @@ function renderHoy() {
       if (P || txt) marks.push({ s: P ? Math.max(todayM(P.bed), nowMin + 1) : 1439, bed: true, li: () => lnMark(P ? dayMin(P.bed) : '', 'A dormir', txt, dm) });
     } catch (e) { }
   }
+  allDay.forEach(e => ol.push(lnRow(e, { ...o, dim: dimOf(areaOfEv(e)) })));
   const entries = [...rest.map(t => ({ s: t.s, t })), ...marks].sort((a, b) => a.s - b.s || (a.t ? 0 : 1) - (b.t ? 0 : 1));
   let nowPut = false, grpPut = false, prevEnd = null;
   const putNow = () => {
@@ -8439,13 +8531,14 @@ function renderAll() {
   applyLook();
   dayCache.clear();
   indexUni();
+  indexCal();
   renderCheckins();
   tickSession();
   Object.keys(TAB_RENDER).forEach(t => staleTabs.add(t));
   renderTab(S.tab || 'hoy');
   if (qa) renderQA();
   queuePushPlan();
-  if (authUser && !$('#acctSheet').hidden) { renderNotify(); renderHealth(); }
+  if (authUser && !$('#acctSheet').hidden) { renderNotify(); renderHealth(); renderCals(); }
 }
 // Cuando llegan varias colecciones casi a la vez se pinta una sola vez
 let renderQueued = false;
@@ -8710,7 +8803,7 @@ function renderAcct() {
   $('#acctMail').textContent = u ? u.email : fbReady ? 'No has entrado con tu cuenta.' : 'La app aún no está conectada con Firebase: lo que apuntes no se guarda.';
   $('#pwUser').value = u ? u.email : '';
   if (!u) return;
-  renderNotify(); renderHealth();
+  renderNotify(); renderHealth(); renderCals();
   $('#acctVer').replaceChildren(...(u.emailVerified
     ? [el('span', { class: 'acct-ok' }, '✓ Correo verificado')]
     : [el('span', { class: 'muted' }, 'Correo sin verificar.'), el('button', { type: 'button', onclick: sendVerify }, 'Enviarme el correo de verificación')]));
@@ -8741,6 +8834,97 @@ function invWhen(v) {
 const invState = inv => inv.joined
   ? `Entró por primera vez ${invWhen(inv.joined)}. Última vez: ${invWhen(inv.seen || inv.joined)}.`
   : `Le invitaste ${invWhen(inv.at)}. Aún no ha entrado.`;
+function calAgo(ms) {
+  const m = Math.round((Date.now() - Number(ms)) / 60000);
+  return m < 2 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`;
+}
+function calState(c) {
+  const d = (S.calext || []).find(x => x.id === c.id);
+  if (!d) return { t: 'Conectando. En unos minutos salen sus eventos.' };
+  if (d.error) return { t: (CAL_ERR[d.error] || CAL_ERR.red) + (d.at ? ` Ves lo de la última vez (${calAgo(d.at)}).` : ''), bad: d.error !== 'red' };
+  return { t: `${d.n || 0} ${d.n === 1 ? 'evento' : 'eventos'}. Actualizado ${calAgo(d.at)}.` };
+}
+function renderCals() {
+  const box = $('#calList');
+  if (!box) return;
+  const list = calList();
+  box.replaceChildren(...list.map(c => {
+    const st = calState(c);
+    return el('li', { style: `--c:${safeColor(c.color)}` },
+      el('button', { type: 'button', class: 'cal-dot', 'aria-label': `Cambiar el color de ${c.name || 'este calendario'}`, onclick: () => calRecolor(c) }),
+      el('span', { class: 'cal-name' }, c.name || 'Calendario', el('small', { class: st.bad ? 'bad' : null }, st.t)),
+      calDelBtn(c));
+  }));
+  $('#calRefreshRow').hidden = !list.length;
+  $('#calForm').hidden = list.length >= CAL_MAX;
+}
+// Guarda la lista con la zona horaria de este móvil; con refresh, el proceso de GitHub la descarga en la siguiente vuelta
+async function saveCals(list, refresh) {
+  let tz = 'Europe/Madrid';
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch {}
+  const data = { list, tz };
+  if (!db) { S.priv.cals = { ...calDoc(), ...data }; renderAll(); return true; }
+  if (refresh) data.refresh = firebase.firestore.FieldValue.serverTimestamp();
+  try { await db.collection('private').doc('cals').set(data, { merge: true }); return true; }
+  catch (e) { setMsg('#calMsg', errMsg(e)); return false; }
+}
+// El enlace tal como lo copias: webcal:// vale igual. Se avisa si es el de una página web en vez del de iCal
+function calUrlCheck(raw) {
+  let u;
+  try { u = new URL(String(raw || '').trim().replace(/^webcals?:\/\//i, 'https://')); } catch { return { err: 'Pega el enlace entero: empieza por https:// o webcal://.' }; }
+  const host = u.hostname.toLowerCase();
+  if (u.protocol !== 'https:' || !host.includes('.') || /^[\d.]+$|^\[/.test(host) || u.username || u.password) return { err: 'El enlace tiene que empezar por https:// o webcal://.' };
+  if (/(^|\.)google\.com$/.test(host) && !/\/ical\//.test(u.pathname)) return { err: 'Ese enlace de Google no es el de iCal. Copia la «Dirección secreta en formato iCal» (mira «Dónde encuentro el enlace»).' };
+  if (/(^|\.)(outlook\.office365|outlook\.live|outlook\.office)\.com$/.test(host) && !/\.ics$/i.test(u.pathname)) return { err: 'De Outlook hace falta el enlace ICS (termina en .ics), no el HTML.' };
+  return { url: u.href };
+}
+const calGuess = url => /google\./i.test(url) ? 'Google' : /outlook|office|live\.com/i.test(url) ? 'Outlook' : /icloud/i.test(url) ? 'iCloud' : 'Calendario';
+function calRecolor(c) {
+  // El siguiente color de la lista que no lleve otro calendario
+  const used = new Set(calList().filter(x => x.id !== c.id).map(x => x.color)), i = CAL_COLORS.indexOf(c.color);
+  const next = CAL_COLORS.map((_, k) => CAL_COLORS[(i + 1 + k) % CAL_COLORS.length]);
+  const color = next.find(x => !used.has(x) && x !== c.color) || next[0];
+  saveCals(calList().map(x => x.id === c.id ? { ...x, color } : x));
+}
+// Quitar pide un segundo toque; se dejan de ver sus eventos (en tu calendario no cambia nada)
+function calDelBtn(c) {
+  let t;
+  const b = el('button', { type: 'button', class: 'ghost', 'aria-label': `Quitar ${c.name || 'el calendario'}` }, 'Quitar');
+  b.addEventListener('click', async () => {
+    if (!b.hasAttribute('data-armed')) {
+      b.setAttribute('data-armed', ''); b.textContent = '¿Seguro?';
+      t = setTimeout(() => { b.removeAttribute('data-armed'); b.textContent = 'Quitar'; }, 3000);
+      return;
+    }
+    clearTimeout(t); b.disabled = true;
+    if (!await saveCals(calList().filter(x => x.id !== c.id))) { b.disabled = false; return; }
+    if (db) db.collection('calext').doc(c.id).delete().catch(() => {});
+    setMsg('#calMsg', `${c.name || 'El calendario'} ya no sale en orbital. En tu calendario no ha cambiado nada.`, true);
+  });
+  return b;
+}
+$('#calForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const chk = calUrlCheck($('#calUrl').value), list = calList();
+  if (!$('#calUrl').value.trim()) { setMsg('#calMsg', 'Pega el enlace del calendario.'); $('#calUrl').focus(); return; }
+  if (chk.err) { setMsg('#calMsg', chk.err); $('#calUrl').focus(); return; }
+  if (list.some(c => c.url === chk.url)) { setMsg('#calMsg', 'Ese calendario ya está conectado.'); return; }
+  if (list.length >= CAL_MAX) { setMsg('#calMsg', `Puedes conectar hasta ${CAL_MAX} calendarios.`); return; }
+  const used = new Set(list.map(c => c.color));
+  const c = { id: newId('c'), name: ($('#calName').value.trim() || calGuess(chk.url)).slice(0, 30), url: chk.url,
+    color: CAL_COLORS.find(x => !used.has(x)) || CAL_COLORS[list.length % CAL_COLORS.length] };
+  const b = e.submitter || $('#calForm button[type=submit]');
+  b.disabled = true;
+  const ok = await saveCals([...list, c], true);
+  b.disabled = false;
+  if (!ok) return;
+  $('#calForm').reset();
+  setMsg('#calMsg', `${c.name} conectado. En unos minutos salen sus eventos en la Agenda y en Hoy.`, true);
+});
+$('#calRefresh').addEventListener('click', async () => {
+  if (await saveCals(calList(), true)) setMsg('#calMsg', 'Pedido. En unos minutos se actualizan.', true);
+});
+
 function renderInvites() {
   const sec = $('#invSec');
   if (!sec) return;
@@ -8832,7 +9016,7 @@ $('#delBtn').addEventListener('click', async () => {
     await reauth(pass);
     setMsg('#delMsg', 'Borrando tus datos…', true);
     const fsdb = firebase.firestore();
-    for (const col of [...IMPORT_COLS, 'shopping', 'private', 'push', 'pushLog', 'inbox', 'atajo']) {
+    for (const col of [...IMPORT_COLS, 'shopping', 'private', 'push', 'pushLog', 'inbox', 'atajo', 'calext']) {
       const snap = await db.collection(col).get();
       for (let i = 0; i < snap.docs.length; i += 400) {
         const batch = fsdb.batch();
@@ -8903,7 +9087,7 @@ function buildPushPlan(nowMs = Date.now()) {
       if (ev.done || ev.missed) continue;
       if (p.before && (ev.src !== 'uni' || p.uni))
         items.push({ id: safeId(`b-${ev.id}-${day}-${ev.time}`), at: at(day, t.s - p.beforeMin), exp: at(day, t.s), title: ev.title,
-          body: `Empieza a las ${ev.time}` + (ev.src === 'uni' && ev.notes ? ` · ${ev.notes}` : ''), url: './' });
+          body: `Empieza a las ${ev.time}` + (isRO(ev) && ev.notes ? ` · ${ev.notes}` : ''), url: './' });
       const isTask = ev.kind === 'tarea', sport = ev.src === 'act' || (ev.cat && S.acts.some(a => a.cat === ev.cat));
       if (p.end && (isTask || sport) && !ev.session)
         items.push({ id: safeId(`e-${ev.id}-${day}-${ev.time}`), at: at(day, t.f), exp: at(day, t.f + 180), title: ev.title,
@@ -10434,7 +10618,7 @@ $('#imFile').addEventListener('change', async e => {
   const timer = setTimeout(() => status.textContent = navigator.onLine ? 'Tus datos todavía no han cargado. Revisa la conexión.' : OFF, navigator.onLine ? 10000 : 600);
   addEventListener('offline', () => { status.textContent = OFF; });
   addEventListener('online', () => { if (status.textContent === OFF) status.textContent = ''; });
-  let pending = 21, firstAny = 21;
+  let pending = 22, firstAny = 22;
   const sub = (col, apply) => {
     let first = true, seen = false;
     let shown = false;
@@ -10476,6 +10660,7 @@ $('#imFile').addEventListener('change', async e => {
     S.sleep = Object.fromEntries(rows.filter(r => !(r.bed && isTestBed(new Date(r.bed)))).map(r => [r.id, r]));
   });
   sub('inbox', rows => { processInbox(rows); });
+  sub('calext', rows => { S.calext = rows; });
   // Solo la cuenta dueña: la lista de amigos invitados (Mi cuenta › Invitar a un amigo)
   if (acctRole === 'owner') fsdb.collection('invites').onSnapshot(snap => {
     S.invites = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.at).localeCompare(String(a.at)));

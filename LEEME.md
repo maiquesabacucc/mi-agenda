@@ -81,6 +81,17 @@ Abajo del todo, en cualquier pestaña: **Mi cuenta y copias de seguridad**. Ahí
 
 Si olvidas la contraseña, pulsa **He olvidado la contraseña** en la pantalla de entrada.
 
+## Calendarios conectados (Google, Outlook, iCloud)
+
+En *Mi cuenta › Calendarios conectados* cada persona pega el **enlace privado iCal** de sus calendarios (hasta 6). Dentro, en *Dónde encuentro el enlace*, están los pasos de Google («Dirección secreta en formato iCal»), Outlook («Publicar un calendario», enlace ICS) e iCloud («Calendario público»).
+
+- Sus eventos salen en la Agenda y en Hoy con el nombre y el color del calendario, y cuentan para la alarma, los huecos libres y los avisos de «antes de empezar». Tocar el punto de color lo cambia.
+- **Solo se leen**: no se pueden mover, editar ni borrar desde orbital (igual que las clases de la uni). Para cambiarlos, en su calendario.
+- Los descarga el mismo proceso de GitHub de los avisos (`avisos/calendarios.js`) cada media hora, o en unos minutos si pulsas **Actualizar ahora** o acabas de conectar uno. Se guardan los de una semana atrás a dos meses adelante, en `users/<id>/calext`. El enlace queda en `users/<id>/private/cals`.
+- No necesita paquetes nuevos ni reglas nuevas. Solo descarga de direcciones públicas por https; en los registros de GitHub solo sale cuántos calendarios se han actualizado.
+- Si un enlace deja de funcionar, la app lo dice en ese calendario y sigue enseñando lo de la última vez.
+- Los avisos de los eventos de un calendario se preparan al abrir la app: uno que añadas en Google con orbital cerrada no avisa hasta que la abras.
+
 ## Avisos en el móvil
 
 Te llegan aunque la app esté cerrada: **antes de empezar** algo, **«¿Has ido?»** al acabar un entreno o una tarea con hora, y un **resumen del día** a tu hora de levantarte (una hora antes de lo primero que tengas). Cada uno se puede apagar en *Mi cuenta*.
@@ -88,7 +99,7 @@ Te llegan aunque la app esté cerrada: **antes de empezar** algo, **«¿Has ido?
 Cómo funciona:
 
 - La app prepara la lista de avisos de los próximos 3 días y la guarda en tu Firebase.
-- Un proceso gratuito de GitHub (`.github/workflows/avisos.yml` y `avisos/enviar.js`) mira si toca mandar alguno o encender la bombilla.
+- Un proceso gratuito de GitHub (`.github/workflows/avisos.yml` y `avisos/enviar.js`) mira si toca mandar alguno o encender la bombilla, y de paso descarga los calendarios conectados.
 - Lo hace para la cuenta dueña y para cada amigo invitado que haya confirmado su correo. Si quitas una invitación, esa persona deja de recibir avisos. Cada aviso solo llega a los móviles de su propia cuenta, y los registros de GitHub (que son públicos) no muestran correos ni identificadores.
 - Lo lanza **cron-job.org cada 5 minutos** (cronjob «Avisos Mi Agenda»: POST a `https://api.github.com/repos/maiquesabacucc/mi-agenda/actions/workflows/avisos.yml/dispatches` con el cuerpo `{"ref":"main"}` y una clave de GitHub de grano fino con permiso *Actions: Read and write* solo en mi-agenda). GitHub, por su cuenta, solo lo lanza cada pocas horas.
 - Si un día dejan de llegar avisos, mira en cron-job.org que el cronjob siga activo y responda 204.
