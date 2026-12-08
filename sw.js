@@ -1,10 +1,12 @@
 // orbital (antes Mi Agenda): guarda la app en el móvil para que se abra al momento y sin conexión.
 // Los datos no pasan por aquí: Firebase los guarda por su cuenta.
 // Al cambiar algo de la app, sube el número de VERSION para que los móviles cojan la nueva.
-const VERSION = 'v37';
+const VERSION = 'v38';
 const CACHE = 'mi-agenda-' + VERSION;
 const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
-  'fonts/figtree-latin.woff2', 'fonts/instrument-sans-latin.woff2'];
+  'fonts/figtree-latin.woff2', 'fonts/instrument-sans-latin.woff2', 'privacidad.html'];
+// La lista de alimentos (grande) se guarda la primera vez que se usa; aquí solo se pasa de la versión anterior si ya estaba
+const CARRY = ['alimentos.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,7 +14,12 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('mi-agenda-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(async keys => {
+      const old = keys.filter(k => k.startsWith('mi-agenda-') && k !== CACHE), c = await caches.open(CACHE);
+      // Sin conexión, la lista de alimentos sigue sirviendo tras actualizar la app
+      for (const k of old) for (const f of CARRY) { const hit = await (await caches.open(k)).match(f); if (hit && !(await c.match(f))) await c.put(f, hit); }
+      await Promise.all(old.map(k => caches.delete(k)));
+    })
     .then(() => self.clients.claim()));
 });
 
