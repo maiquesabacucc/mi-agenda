@@ -6,7 +6,7 @@
 <title>orbital</title>
 <meta name="description" content="Agenda personal: día, clases, entrenos, comidas y hábitos.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#040810">
+<meta name="theme-color" content="#0C111D">
 <script>
 /* Día o noche antes de pintar nada: lo que elegiste en Yo, o tu horario (guardado la última vez que se abrió).
    Noche desde 2 h antes de acostarte hasta 1 h antes de levantarte, como en «Hoy». */
@@ -17,7 +17,7 @@
     var night = a <= z ? (m >= a && m < z) : (m >= a || m < z);
     if (pref === 'dia' || (pref === 'auto' && !night)) {
       document.documentElement.setAttribute('data-scheme', 'day');
-      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F5F1E9');
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', '#F6F2E9');
     }
   } catch (e) {}
 })();
@@ -50,50 +50,69 @@
 @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;src:url(fonts/instrument-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;src:url(fonts/instrument-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{
-  --bg:oklch(13.2% .022 258); --surface:oklch(16.4% .022 258); --ink:oklch(93.5% .012 85); --muted:oklch(72% .02 255); --line:oklch(25% .022 258); --edge:oklch(36% .02 258);
-  --accent:oklch(82% .095 68); --accent-ink:oklch(20% .03 62); --accent-soft:oklch(27% .04 68);
-  --hot:oklch(74% .13 25); --hot-ink:oklch(18% .03 25); --brand:oklch(93.5% .012 85); --brand-ink:oklch(13.2% .022 258); --tile-lbl:oklch(58% .1 90); --hl:oklch(86% .12 88);
+  --bg:oklch(17.5% .03 264); --surface:oklch(22.5% .032 264); --ink:oklch(94% .018 88); --muted:oklch(75% .024 258); --line:oklch(31% .03 264); --edge:oklch(52% .03 262);
+  --accent:#FFC46B; --accent-ink:#1A1406; --accent-soft:oklch(33% .045 70);
+  --hot:oklch(76% .12 32); --hot-ink:oklch(18% .03 25); --brand:oklch(94% .018 88); --brand-ink:oklch(17.5% .03 264); --tile-lbl:oklch(58% .1 90); --hl:oklch(86% .12 88);
   --bar:oklch(11.5% .02 258); --bar-ink:oklch(64% .02 255); --bar-on:oklch(82% .095 68);
-  --fit:oklch(80% .1 160); --fit-soft:oklch(25% .04 160); --food:oklch(80% .1 70); --food-soft:oklch(26% .04 70); --warn:oklch(76% .13 25);
+  --fit:oklch(82% .1 165); --fit-soft:oklch(31% .045 165); --food:oklch(82% .1 72); --food-soft:oklch(32% .045 70); --warn:oklch(76% .12 32);
   --display:'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
   --body:'Figtree', 'Segoe UI', system-ui, sans-serif;
   --mono:'Instrument Sans', 'Segoe UI', system-ui, sans-serif;
-  --r:20px;
+  --r:24px;
   /* Noche: piezas iluminadas desde arriba, pozos hundidos y un resplandor de horizonte al fondo */
-  --edge-light:inset 0 1px 0 oklch(100% 0 0 / .07); --lit-top:oklch(100% 0 0 / .35);
-  --sheen:linear-gradient(oklch(100% 0 0 / .06),oklch(0% 0 0 / .12)); --sheen-lit:linear-gradient(oklch(100% 0 0 / .2),oklch(0% 0 0 / .06));
-  --panel-light:linear-gradient(oklch(100% 0 0 / .035),transparent 45%);
-  --shadow-part:0 1px 0 oklch(0% 0 0 / .4),0 10px 18px -6px oklch(0% 0 0 / .5); --shadow-panel:0 1px 0 oklch(0% 0 0 / .35),0 24px 48px -16px oklch(0% 0 0 / .6);
-  --glow-low:oklch(30% .05 240 / .55); --glow-high:oklch(45% .07 68 / .16);
-  --well:oklch(11% .02 258); --well-shade:oklch(0% 0 0 / .5); --day:oklch(15% .022 258); --toast:oklch(22% .022 258);
+  --edge-light:0 0 0 0 transparent; --lit-top:oklch(100% 0 0 / .35);
+  --sheen:none; --sheen-lit:none;
+  --panel-light:none;
+  --shadow-part:0 0 0 0 transparent; --shadow-panel:0 0 0 0 transparent;
+  --glow-low:transparent; --glow-high:transparent;
+  --well:oklch(27.5% .032 264); --well-shade:transparent; --day:oklch(26% .032 264); --toast:oklch(26% .032 264);
   /* Colores fijos de la app, con nombre: sombras, la noche y la luna de Sueño, señales */
-  --shade-10:rgba(0,0,0,.1); --shade-12:rgba(0,0,0,.12); --shade-18:rgba(0,0,0,.18); --shade-25:rgba(0,0,0,.25); --shade-30:rgba(0,0,0,.3); --shade-fab:rgba(22,25,29,.28);
+  --shade-10:rgba(0,0,0,.2); --shade-12:rgba(0,0,0,.28); --shade-18:rgba(0,0,0,.18); --shade-25:rgba(0,0,0,.45); --shade-30:rgba(0,0,0,.3); --shade-fab:rgba(22,25,29,.28);
   --paper:#FBFBF8; --fit-ink:oklch(18% .03 160); --scrim-base:#11141A; --ink-deep:#16191D; --ink-night:#121417; --hl-yellow:#F3E04B; --undo-dark:#6B5B00; --crater:#0B0D12;
-  --night:#0E1630; --night-ink:#E8ECFA; --night-dim:#A9B3DA; --night-line:#22305E; --night-line-2:#24315F; --night-edge:#3A4780; --night-tick:#7F8AC4;
-  --night-tile:#18234A; --night-moon:#1B2547; --night-panel:#131C3B; --night-deep:#0B1229; --night-eve:#16243F;
-  --night-accent:#A5A6FF; --night-accent-soft:#232E63; --night-btn:#1F2A56; --night-btn-h:#28356B;
+  --night:oklch(11.5% .024 266); --night-ink:oklch(94% .018 88); --night-dim:oklch(83% .03 262); --night-line:oklch(28% .035 264); --night-line-2:oklch(26% .035 264); --night-edge:oklch(48% .045 264); --night-tick:#7F8AC4;
+  --night-tile:oklch(22% .04 266); --night-moon:oklch(20% .036 266); --night-panel:oklch(11.5% .024 266); --night-deep:oklch(17.5% .032 266); --night-eve:oklch(11.5% .024 266);
+  --night-accent:#A5A6FF; --night-accent-soft:#232E63; --night-btn:oklch(23% .042 266); --night-btn-h:oklch(29% .046 266);
   --moon:#F3E9C8; --moon-2:#D9CFAE; --moon-3:#9E9478; --moon-ink:#26215C; --moon-ink-2:#4A4290; --moon-ink-3:#655FA0;
   --sig-amber:#FFC46B; --sig-mint:#7FE0B5; --sig-red:#FF8A8A; --sig-rose:#FF9A9A; --sl-minus:#D6623A;
   color-scheme:dark;
+  --tint:26%;
+  --seg-on:oklch(37% .036 264);
+  --night-on:#0E1630;
 }
 /* De día (Ribbon «dawn»): papel cálido, tinta casi negra y un verde azulado para lo que se toca.
    La app cambia sola a Noche con tu horario, o como elijas en Yo › Aspecto. */
 :root[data-scheme="day"]{
-  --bg:oklch(95.8% .011 82); --surface:oklch(98.2% .008 82); --ink:oklch(18% .006 80); --muted:oklch(47% .012 80); --line:oklch(89.5% .011 82); --edge:oklch(80% .012 82);
-  --accent:oklch(44% .075 190); --accent-ink:oklch(98% .006 85); --accent-soft:oklch(92% .028 190);
-  --hot:oklch(54% .15 28); --hot-ink:oklch(98% .006 85); --brand:oklch(18% .006 80); --brand-ink:oklch(98.2% .008 82); --tile-lbl:oklch(50% .1 90); --hl:oklch(88% .13 95);
+  --bg:oklch(96.6% .012 84); --surface:oklch(99.4% .005 84); --ink:oklch(25% .035 264); --muted:oklch(47% .03 262); --line:oklch(88% .016 84); --edge:oklch(66% .025 262);
+  --accent:oklch(47% .088 215); --accent-ink:oklch(98.5% .008 84); --accent-soft:oklch(93% .028 210);
+  --hot:oklch(50% .15 28); --hot-ink:oklch(98% .006 85); --brand:oklch(25% .035 264); --brand-ink:oklch(98.5% .008 84); --tile-lbl:oklch(50% .1 90); --hl:oklch(88% .13 95);
   --bar:oklch(98.2% .008 82); --bar-ink:oklch(47% .012 80); --bar-on:oklch(44% .075 190);
-  --fit:oklch(48% .1 160); --fit-soft:oklch(92% .04 160); --fit-ink:oklch(98% .006 85); --food:oklch(50% .11 65); --food-soft:oklch(93% .035 75); --warn:oklch(52% .16 28);
-  --edge-light:inset 0 1px 0 oklch(100% 0 0 / .6); --lit-top:oklch(100% 0 0 / .4);
-  --sheen:linear-gradient(oklch(100% 0 0 / .5),oklch(0% 0 0 / .03)); --sheen-lit:linear-gradient(oklch(100% 0 0 / .18),oklch(0% 0 0 / .08));
-  --panel-light:linear-gradient(oklch(100% 0 0 / .5),transparent 45%);
-  --shadow-part:0 1px 0 oklch(20% .01 80 / .16),0 8px 16px -8px oklch(20% .01 80 / .28); --shadow-panel:0 1px 0 oklch(20% .01 80 / .08),0 20px 40px -20px oklch(20% .02 80 / .3);
-  --glow-low:oklch(90% .035 190 / .55); --glow-high:oklch(92% .06 75 / .45);
-  --well:oklch(92.3% .014 82); --well-shade:oklch(20% .01 80 / .12); --day:oklch(95.8% .011 82); --toast:oklch(99% .005 85);
-  --c-hoy:oklch(44% .075 190); --c-agenda:oklch(48% .11 260); --c-estudios:oklch(50% .09 225); --c-entrenos:oklch(50% .13 55); --c-menus:oklch(48% .1 155);
-  --c-compra:oklch(52% .14 30); --c-notas:oklch(50% .08 90); --c-progreso:oklch(44% .075 190); --c-yo:oklch(48% .08 300); --c-despertar:#4B4DD9; --sec-ink:oklch(98% .006 85);
+  --fit:oklch(48% .095 165); --fit-soft:oklch(92% .04 160); --fit-ink:oklch(98% .006 85); --food:oklch(50% .11 65); --food-soft:oklch(93% .035 75); --warn:oklch(52% .16 28);
+  --edge-light:0 0 0 0 transparent; --lit-top:oklch(100% 0 0 / .4);
+  --sheen:none; --sheen-lit:none;
+  --panel-light:none;
+  --shadow-part:0 0 0 0 transparent; --shadow-panel:0 0 0 0 transparent;
+  --glow-low:transparent; --glow-high:transparent;
+  --well:oklch(93.4% .014 84); --well-shade:transparent; --day:oklch(96% .012 84); --toast:oklch(99.4% .005 84);
+  --c-hoy:oklch(47% .088 215); --c-agenda:oklch(48% .1 262); --c-estudios:oklch(52% .095 222); --c-entrenos:oklch(54% .115 66); --c-menus:oklch(50% .1 162);
+  --c-compra:oklch(54% .13 36); --c-notas:oklch(51% .065 92); --c-progreso:oklch(47% .088 215); --c-yo:oklch(50% .075 300); --c-despertar:#4B4DD9; --sec-ink:oklch(98% .006 85);
   --tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%235F6670' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   color-scheme:light;
+  --tint:20%;
+  --seg-on:oklch(99.4% .005 84);
+  --shade-10:rgba(30,38,66,.1);
+  --shade-12:rgba(30,38,66,.12);
+  --shade-25:rgba(30,38,66,.22);
+  --night:oklch(25% .052 266);
+  --night-line:oklch(37% .055 266);
+  --night-line-2:oklch(35% .055 266);
+  --night-edge:oklch(56% .05 266);
+  --night-tile:oklch(33% .06 266);
+  --night-panel:oklch(25% .052 266);
+  --night-deep:oklch(30% .056 266);
+  --night-moon:oklch(33% .06 266);
+  --night-eve:oklch(25% .052 266);
+  --night-btn:oklch(33% .06 266);
+  --night-btn-h:oklch(38% .062 266);
 }
 
 *{box-sizing:border-box}
@@ -1279,7 +1298,7 @@ button.danger-solid{background:var(--hot);border-color:var(--hot);color:var(--ho
    Botones con relleno suave (sin bordes), campos de 16 px (el iPhone no hace zoom al escribir),
    desplegables con su flecha, casillas propias: cuadradas en formularios, redondas en tareas y compra,
    e interruptores en los ajustes. Va al final para que mande sobre las capas anteriores. */
-:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--knob:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23FFFFFF'/%3E%3C/svg%3E");--btn:color-mix(in srgb,var(--ink) 9%,var(--surface));--btn-h:color-mix(in srgb,var(--ink) 14%,var(--surface))}
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23121417' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%239AA1AB' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");--knob:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='11' fill='%23FFFFFF'/%3E%3C/svg%3E");--btn:var(--well);--btn-h:color-mix(in oklab,var(--ink) 7%,var(--well))}
 
 button,.btn{border:1px solid transparent;background:var(--btn);color:var(--ink);border-radius:10px;padding:9px 14px;font:600 .92rem var(--body);letter-spacing:0;transition:background-color .15s,color .15s,border-color .15s}
 @media (hover:hover){button:hover,.btn:hover{background:var(--btn-h)}}
@@ -1323,7 +1342,7 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 
 /* ===== Cada apartado, su color: el de su sección en el anillo del logo =====
    Las tarjetas se tiñen un poco de ese color, y botones principales, casillas y títulos lo usan. Sueño va entero en azul noche. */
-:root{--c-hoy:oklch(82% .095 68);--c-agenda:oklch(80% .075 235);--c-notas:oklch(86% .09 95);--c-entrenos:oklch(79% .1 40);--c-menus:oklch(82% .09 150);--c-compra:oklch(77% .1 15);--c-despertar:#A5A6FF;--sec-ink:oklch(18% .03 62);--surface0:var(--surface);--line0:var(--line)}
+:root{--c-hoy:#FFC46B;--c-agenda:oklch(80% .075 250);--c-notas:#CDBE93;--c-entrenos:#FFC46B;--c-menus:#7FE0B5;--c-compra:#F0997B;--c-despertar:#A5A6FF;--sec-ink:oklch(18% .03 62);--surface0:var(--surface);--line0:var(--line)}
 #v-hoy{--sec:var(--c-hoy)}
 #v-agenda{--sec:var(--c-agenda)}
 #v-notas{--sec:var(--c-notas)}
@@ -1338,21 +1357,16 @@ details[open] > summary::before{transform:rotate(45deg);margin-bottom:5px}
 .tabs button[data-tab="menus"][aria-selected="true"]{color:var(--c-menus)}
 .tabs button[data-tab="compra"][aria-selected="true"]{color:var(--c-compra)}
 .tabs button[data-tab="despertar"][aria-selected="true"]{color:var(--c-despertar)}
-.view:not(#v-despertar){--accent:var(--sec);--accent-ink:var(--sec-ink);--accent-soft:color-mix(in srgb,var(--sec) 18%,var(--surface0));
-  --surface:color-mix(in srgb,var(--sec) 10%,var(--surface0));--line:color-mix(in srgb,var(--sec) 22%,var(--line0));
-  --btn:color-mix(in srgb,var(--sec) 14%,var(--surface0));--btn-h:color-mix(in srgb,var(--sec) 22%,var(--surface0))}
-.view:not(#v-despertar) .panel > header h2{color:var(--sec)}
-.view:not(#v-despertar) input[type=checkbox]:checked{background-color:var(--sec);border-color:var(--sec)}
 /* Sueño: todas sus tarjetas en azul noche, como la luna */
 #v-despertar .panel{--surface:var(--night-panel);--bg:var(--night-deep);--ink:var(--night-ink);--muted:var(--night-dim);--line:var(--night-line-2);--edge:var(--night-edge);
-  --accent:var(--night-accent);--accent-ink:var(--night);--accent-soft:var(--night-accent-soft);--btn:var(--night-btn);--btn-h:var(--night-btn-h);
+  --accent:var(--sig-amber);--accent-ink:var(--night-on);--accent-soft:var(--night-tile);--well:var(--night-deep);--surface0:var(--night-tile);--btn:var(--night-btn);--btn-h:var(--night-btn-h);
   --hot:var(--sig-red);--food:var(--sig-amber);--fit:var(--sig-mint);--warn:var(--sig-rose);--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%230E1630' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background:var(--surface);color:var(--ink);border-color:transparent}
 #v-despertar .panel > header h2,#v-despertar .panel h2{color:var(--ink)}
 .ds-warn{margin:6px 0 0;width:100%;font-size:.85rem;color:var(--warn)}
 
 /* ===== Estructura nueva: barra de 5, áreas y Hoy según la hora ===== */
-:root{--c-agenda:oklch(80% .075 235);--c-estudios:oklch(80% .07 195);--c-progreso:oklch(82% .095 68);--c-yo:oklch(80% .06 300)}
+:root{--c-estudios:oklch(76% .1 215);--c-progreso:#FFC46B;--c-yo:oklch(80% .06 300)}
 #v-estudios{--sec:var(--c-estudios)}#v-progreso{--sec:var(--c-progreso)}#v-yo{--sec:var(--c-yo)}
 .tabs button[data-tab="progreso"][aria-selected="true"],.tabs button[data-tab="yo"][aria-selected="true"]{color:var(--c-hoy)}
 .fx-fab{display:none!important}
@@ -1552,7 +1566,6 @@ button:where(:not(.tabs button)):active{transform:translateY(1px)}
 .pr-tile{border-radius:18px;box-shadow:var(--edge-light),var(--shadow-part)}
 .pr-tile b{font-family:var(--display);font-weight:400;font-size:2rem;letter-spacing:-.03em}
 #toast{background:var(--panel-light),var(--toast);color:var(--ink);box-shadow:var(--edge-light),var(--shadow-panel)}
-:root[data-scheme="day"] .tabs .tab-add{background:var(--night);color:var(--moon)}
 /* ===== Hoy en una línea (A + B): filtro por área, la tira de la semana, el día por horas y la barra de escribir =====
    Las piezas que se tocan son píldoras iluminadas desde arriba, como en el resto de la app. El movimiento solo dice qué ha cambiado. */
 #v-hoy{padding-bottom:64px}
@@ -1737,6 +1750,172 @@ label.ln-cchip:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .wz-other{display:flex;gap:8px}
 .wz-other input{flex:1}
 @media (max-width:360px){.wz-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== Estilo «entre dos noches» (v40) =====
+   Papel cálido de día y azul casi negro de noche, piezas planas sin brillos, un solo color para lo que se toca
+   (azul verdoso de día, ámbar de noche) y el color de cada área solo en sus cosas. El día va entre anoche y esta noche.
+   Va al final para que mande. */
+/* Lo que pasa por debajo de las barras flotantes se desvanece en vez de cortarse */
+body::after{inset:auto 0 0;z-index:18;height:calc(76px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 62%)}
+body:has(#v-hoy:not([hidden]))::after{height:calc(168px + env(safe-area-inset-bottom,0px))}
+.pg-head h1{font-weight:500;letter-spacing:-.02em}
+.pg-date b{font-weight:500}
+.pg-search{border-color:transparent;background:var(--well)}
+.panel{background:var(--surface)}
+.sheet-in{border-radius:28px 28px 0 0}
+.sheet-x,.wz-back{background:var(--well)}
+h2,.view:not(#v-despertar) .panel > header h2{color:var(--ink)}
+#v-despertar .panel h2{color:var(--moon)}
+button.primary,.btn.primary{font-weight:600;box-shadow:none}
+button:where(:not(.tabs button)):active{transform:scale(.97)}
+input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]),select,textarea{border-radius:14px}
+.seg,.pd-seg{background:var(--well);border:0;box-shadow:none}
+.seg button[aria-pressed="true"],.seg button[aria-checked="true"],.pd-seg button[aria-checked="true"]{background:var(--seg-on);color:var(--ink);box-shadow:0 1px 2px var(--shade-10)}
+.panel .seg button[aria-pressed="true"],.panel .seg button[aria-checked="true"],.panel .pd-seg button[aria-checked="true"]{background:var(--ink);color:var(--surface)}
+.pd-seg{border-radius:999px}.pd-seg button{border-radius:999px}
+.day{border-radius:10px}
+.area-card,.pr-tile{border-radius:20px;background:color-mix(in oklab,var(--ac,var(--accent)) var(--tint),var(--surface0))}
+@media (hover:hover){.area-card:hover,.pr-tile:hover{background:color-mix(in oklab,var(--ac,var(--accent)) calc(var(--tint) + 8%),var(--surface0))}}
+.area-card .ui-ico,.ln-chip .ui-ico,.ln-wk-top .ui-ico,.wz-tile .ui-ico{color:color-mix(in oklab,var(--ac) 78%,var(--ink))}
+.pr-tile b{font-weight:500}
+.wz-tile{border-radius:20px;background:color-mix(in oklab,var(--ac) var(--tint),var(--surface0))}
+@media (hover:hover){.wz-tile:hover{background:color-mix(in oklab,var(--ac) calc(var(--tint) + 8%),var(--surface0))}}
+#toast{background:var(--ink);color:var(--bg);padding:6px 10px 6px 20px;min-height:52px;border-radius:20px;font-weight:500;box-shadow:0 12px 34px var(--shade-25)}
+#toast .toast-undo{min-height:40px;padding:0 10px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* La barra de abajo: una pieza de noche que flota, de día y de noche */
+nav.tabs{left:50%;right:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(420px,calc(100% - 28px));padding:6px;gap:2px;border:0;border-radius:999px;background:var(--night);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 10px 30px var(--shade-25),0 0 0 1px var(--night-line)}
+nav.tabs button[data-tab]{min-height:54px;justify-content:center;gap:2px;padding:0;border-radius:999px;color:var(--night-dim);font:500 .76rem var(--body)}
+nav.tabs button[data-tab] svg{width:21px;height:21px}
+nav.tabs button[data-tab][aria-selected="true"]{background:var(--night-tile);color:var(--moon);font-weight:500}
+nav.tabs button:focus-visible{outline-color:var(--sig-amber)}
+nav.tabs .tab-add{width:54px;height:54px;margin:0;background:var(--sig-amber);color:var(--night-on);box-shadow:none}
+nav.tabs .badge{top:3px}
+
+/* Hoy: los filtros y la tira de la semana */
+.ln-chip{min-height:42px;border-color:transparent;background:var(--well);color:var(--ink)}
+.ln-chip[aria-pressed="true"],.ln-chip.all[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ln-chip[aria-pressed="true"] .ui-ico{color:inherit}
+@media (hover:hover){.ln-chip:hover{background:var(--btn-h)}.ln-chip[aria-pressed="true"]:hover,.ln-chip.all[aria-pressed="true"]:hover{background:var(--ink);color:var(--bg)}}
+.ln-note{border-radius:20px;background:color-mix(in oklab,var(--ac) var(--tint),var(--surface0))}
+.ln-wk{width:158px;min-height:118px;padding:14px;border-radius:20px;background:var(--surface0)}
+.ln-wk-top{font-weight:500}
+.ln-bar{height:6px}
+.ln-wk.moment{background:var(--night)}
+.ln-wk.moment .fig{color:var(--moon)}
+.ln-wk.moment .ui-ico{color:var(--moon)}
+.ln-moon-btn{background:var(--night-tile);color:var(--moon)}
+@media (hover:hover){.ln-moon-btn:hover{background:var(--night-btn-h)}}
+
+/* El día entre dos noches: anoche arriba, esta noche abajo y lo demás en medio */
+.dia{position:relative;overflow:clip;border-radius:28px;background:var(--surface)}
+.nt{position:relative;display:flex;align-items:center;gap:18px;width:100%;margin:0;padding:20px 22px;border:0;border-radius:0;background:var(--night);box-shadow:none;color:var(--night-dim);font:400 .92rem/1.4 var(--body);text-align:left}
+.nt.am{min-height:104px;padding-bottom:34px;border-radius:0 0 50% 50%/0 0 30px 30px}
+.nt.pm{min-height:104px;padding-top:36px;border-radius:50% 50% 0 0/30px 30px 0 0}
+@media (hover:hover){.nt:hover{background:var(--night)}.nt:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+.nt:focus-visible{outline:2px solid var(--sig-amber);outline-offset:-6px}
+.nt:active{transform:none}
+.nt > span{flex:1;min-width:0}
+.nt b{display:block;color:var(--moon);font:500 1.15rem/1.2 var(--display);letter-spacing:-.01em}
+.nt.dim > *{opacity:.5}
+.dia .ln{padding:10px 10px 14px 4px}
+.ln-tom{margin-top:-8px;padding:0 10px 0 4px}
+.ln-tom:empty{display:none}
+
+.ln::before,.ln-dot,.ln-fold .knot{display:none}
+.ln-card{isolation:isolate;grid-template-columns:44px minmax(0,1fr) auto;gap:0 20px;align-items:start;min-height:max(52px,min(132px,var(--d,0)*.9px));padding:0 6px 0 2px;border-radius:14px}
+.ln-card::before{content:"";position:absolute;z-index:-1;inset:0 0 0 54px;border-radius:14px;background:color-mix(in oklab,var(--ac) var(--tint),var(--surface0))}
+.ln-tm{padding-top:8px;color:var(--muted);font-weight:400;font-size:.84rem}
+.ln-body{min-height:52px;padding:7px 0}
+.ln-body small{color:color-mix(in oklab,var(--ink) 80%,var(--ac))}
+.ln-body em{color:var(--ink)}
+.ln-chk,.ln-go{margin-top:9px}
+.ln-chk{border-color:color-mix(in oklab,var(--ac) 55%,var(--ink));width:30px;height:30px;margin-top:11px}
+.ln-chk[aria-pressed="true"]{background:color-mix(in oklab,var(--ac) 55%,var(--ink));border-color:transparent;color:var(--surface0)}
+@media (hover:hover){.ln-chk:hover{background:color-mix(in oklab,var(--ac) 30%,transparent);border-color:color-mix(in oklab,var(--ac) 55%,var(--ink))}.ln-chk[aria-pressed="true"]:hover{background:color-mix(in oklab,var(--ac) 55%,var(--ink))}}
+.ln-go{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.ln-row.done .ln-card::before{background:color-mix(in oklab,var(--ac) 9%,var(--surface0))}
+.ln-row.focus .ln-card{padding:0 6px 0 2px;background:none;box-shadow:none}
+.ln-row.focus .ln-card::before{box-shadow:inset 0 0 0 2px color-mix(in oklab,var(--ac) 80%,var(--ink))}
+.ln-row.focus .t{font:500 1.12rem/1.2 var(--display)}
+.ln-row.lift .ln-card{background:none;box-shadow:none}
+.ln-row.lift .ln-card::before{box-shadow:0 14px 34px var(--shade-25)}
+.ln-row[data-swipe] .ln-card{background:var(--surface)}
+.ln-under{border-radius:14px}
+.ln-row.ask .ln-card{align-items:center}.ln-row.ask .ln-tm{padding-top:0}
+.ln-acts{padding:8px 0 8px 54px}
+.ln-mark .ln-card{min-height:44px;align-items:center}
+.ln-mark .ln-card::before{background:none;border:1px dashed var(--edge)}
+.ln-mark .ln-body{min-height:44px;padding:4px 0}.ln-mark .ln-tm{padding-top:0}
+.ln-fold{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:4px 8px 10px 12px;margin-bottom:2px;font-size:.9rem}
+.ln-fold .see{color:var(--accent);font-weight:600}
+.ln-tape{grid-column:1/-1;position:relative;display:block;height:9px;border-radius:5px;background:var(--well);overflow:hidden}
+.ln-tape i{position:absolute;top:0;bottom:0;min-width:4px;border-radius:3px;background:var(--ac)}
+.ln-gap{display:block;min-height:max(44px,min(104px,var(--d,0)*.5px));padding:0 0 0 54px}
+.ln-gap .box{height:100%;align-items:center;justify-content:center;gap:10px;padding:0;border:0;font-size:.88rem}
+.ln > li.ln-now{grid-template-columns:44px 14px minmax(0,1fr);gap:0 3px;margin:8px 0 12px;color:var(--ink);font:700 .84rem/1 var(--body)}
+.ln-now .knob{background:var(--sig-amber);box-shadow:none}
+.ln-now .rule{margin:0 -10px 0 -4px;background:var(--sig-amber)}
+.ln > li.ln-next{margin-left:54px;padding:14px;border:0;border-radius:20px;background:var(--well)}
+.ln-next-h span{color:var(--muted);font-weight:500}
+.ln-next > b{font:500 1.12rem/1.2 var(--display)}
+.ln-next-acts button:not(.primary):not(.quiet){background:var(--surface)}
+.ln > li.ln-grp{margin:18px 6px 8px 12px;color:var(--ink);font:500 1.05rem/1.2 var(--display)}
+.ln > li.ln-empty{margin-left:12px}
+.ln-hint{margin:-8px 0 0 12px}
+.ln > li.ln-habs{margin:12px 0 4px 8px}
+
+/* Los hábitos, como anillos */
+.ln-habs .fx-habs{display:flex;flex-wrap:wrap;gap:10px 4px}
+.ln-habs .fx-hab{flex:1 1 150px;border-radius:16px;background:var(--well);box-shadow:none}
+.hb{flex:0 0 calc(25% - 3px);display:grid;justify-items:center;align-content:start;gap:6px;min-width:70px;padding:2px;border:0;border-radius:16px;background:none;box-shadow:none;color:var(--muted);font:400 .8rem/1.2 var(--body);text-align:center}
+.hb svg{display:block;width:50px;height:50px}
+.hb .t{fill:none;stroke:var(--line);stroke-width:4.5}
+.hb .p{fill:none;stroke:var(--accent);stroke-width:4.5;stroke-linecap:round}
+.hb text{font:600 14px var(--display);fill:var(--ink);text-anchor:middle}
+.hb .ok{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hb.on{color:var(--ink)}
+.hb.dim{opacity:.32}
+.hb > span{overflow-wrap:anywhere}
+@media (hover:hover){.hb:hover{background:var(--well)}}
+@media (min-width:640px){.hb{flex-basis:84px}}
+
+/* La barra de escribir */
+.ln-cap{bottom:calc(90px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 28px))}
+.ln-cap-box{border-color:transparent;background:var(--surface);box-shadow:0 0 0 1px var(--line),0 8px 24px var(--shade-12)}
+.ln-cap-box:focus-within{border-color:transparent;box-shadow:0 0 0 2px var(--accent),0 8px 24px var(--shade-12)}
+.ln-cchip{background:var(--surface);box-shadow:0 0 0 1px var(--line),0 4px 12px var(--shade-12)}
+.ln-cap-go{background:var(--accent);box-shadow:none}
+@media (prefers-reduced-motion:reduce){button:where(:not(.tabs button)):active{transform:none}}
+
+/* Listas dentro de una tarjeta: bloques redondeados del color de su área, como en Hoy */
+.item.has-cat,.ex-item.has-cat,.hoy-row.has-cat,.hoy-task.has-cat{margin-bottom:6px;padding:12px;border:0;border-radius:14px;background:color-mix(in oklab,var(--c) var(--tint),var(--surface))}
+.panel.checkin{border:0}
+.chip.cat{background:color-mix(in oklab,var(--c) calc(var(--tint) + 6%),var(--surface));color:color-mix(in oklab,var(--c) 38%,var(--ink))}
+.sp-card > button.hot,.fx-go,.fx-acts .go,#sessBanner{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ag-view button{justify-content:center}
+.app-foot #acctFoot{border-color:transparent;background:none;box-shadow:none;color:var(--muted)}
+.day.today{border-color:transparent;box-shadow:inset 0 0 0 2px var(--accent)}
+.acct-check > input[type=checkbox]:not(#delOk):checked,form.grid label.check > input[type=checkbox]:checked,.nu-dyn > input[type=checkbox]:checked,.gx-check > input[type=checkbox]:checked,input[type=checkbox].switch:checked,.pd-switch input:checked + i{background-color:var(--accent)}
+:is(.item,.ex-item,.hoy-row,.hoy-task).has-cat button:not(.primary):not(.ghost):not(.chip){background:var(--surface)}
+.pr-tile span{color:color-mix(in oklab,var(--ink) 82%,var(--ac,var(--accent)))}
+/* Modo entreno, selectores y añadir rápido */
+.gx{border:0;border-radius:20px;background:var(--surface)}
+.seg button{justify-content:center;text-align:center}
+.qa-chip{border-color:transparent;background:var(--well)}
+.qa-chip input:is([type=date],[type=time]){border:0;background:none;box-shadow:none;border-radius:8px;min-height:34px}
+#qaPanel .qa-chip input{border:0;background:none;box-shadow:none;padding-inline:2px;min-height:34px}
+@media (min-width:760px){body::after{display:none}.sl-hyp{display:block;max-width:560px}}
+@media (max-width:359px){.yo-times{flex-wrap:wrap;justify-content:flex-end;gap:4px}}
+/* «Hoy no» es un descarte: en la esquina, no como un botón más */
+.ln-next{position:relative}
+.ln-next-h{padding-right:76px}
+.ln-next-acts .quiet{position:absolute;top:6px;right:6px;min-height:44px;padding:0 12px;font-size:.88rem}
+/* La pantalla de carga lleva el azul con el que está dibujado el Saturno (y el del manifiesto) */
+:root{--carga:#0E1630}
+.splash{background:var(--carga)}
+details.fx-more > summary,.ex-add summary,.hab-manage summary,details.add summary{color:var(--ink)}
+.fx-habs .row{justify-content:flex-start;gap:8px}
+.app-foot{padding-top:8px}
 </style>
 </head>
 <body>
@@ -1920,7 +2099,12 @@ label.ln-cchip:focus-within{outline:2px solid var(--accent);outline-offset:2px}
     <div class="ln-chips" id="lnChips" role="toolbar" aria-label="Ver solo un área"></div>
     <div class="ln-note" id="lnNote" hidden></div>
     <div class="ln-rail" id="lnRail" role="list" tabindex="0" aria-label="Tu semana: momento del día, examen, comida y metas"></div>
-    <ol class="ln" id="lnLine" aria-label="Tu día, por horas"></ol>
+    <div class="dia">
+      <button type="button" class="nt am" id="lnAm" data-f="nt:am"></button>
+      <ol class="ln" id="lnLine" aria-label="Tu día, por horas"></ol>
+      <button type="button" class="nt pm" id="lnPm" data-f="nt:pm"></button>
+    </div>
+    <ol class="ln ln-tom" id="lnTom" aria-label="Mañana"></ol>
     <p class="ln-hint" id="lnHint" hidden>Desliza una fila a la derecha para hacerla y a la izquierda para posponerla. Mantenla pulsada y muévela para cambiar la hora.</p>
     <details class="panel fx-more" id="wkSum">
       <summary>Resumen de la semana</summary>
@@ -6467,7 +6651,7 @@ function lnRow(e, o) {
     : uni ? (e.notes || 'Clase').replace(/ · /g, ', ')
     : e.src === 'cal' ? [(catOf(e.cat) || {}).name, e.notes].filter(Boolean).join(', ')
     : (catOf(e.cat) || {}).name || 'Cita';
-  const li = el('li', { class: 'ln-row' + (o.focus ? ' focus' : '') + (done ? ' done' : '') + (late ? ' late' : '') + (o.dim ? ' dim' : '') + (lnFlash && e.id === lnFlash ? ' flash' : ''), 'data-k': key, style: `--ac:${evColor(e)}` });
+  const li = el('li', { class: 'ln-row' + (o.focus ? ' focus' : '') + (done ? ' done' : '') + (late ? ' late' : '') + (o.dim ? ' dim' : '') + (lnFlash && e.id === lnFlash ? ' flash' : ''), 'data-k': key, style: `--ac:${evColor(e)}${e.time && e.date === today && !done && !o.later && !o.pend ? `;--d:${spanOf(e)}` : ''}` });
   const tm = o.later ? el('span', { class: 'ln-tm none' }, o.later, e.time ? el('small', {}, e.time) : null)
     : o.pend ? el('span', { class: 'ln-tm none' }, e.date ? capFirst(shortDay(e.date)) : 'Sin fecha')
     : e.time && e.date === today ? el('span', { class: 'ln-tm' }, el('span', { class: 'tms' }, e.time), el('small', { class: 'tme' }, endOf(e)))
@@ -6558,12 +6742,11 @@ function lnHabs(day) {
   const dimH = h => lnFilter !== 'todo' && areaOfHab(h) !== lnFilter ? ' dim' : '';
   return el('li', { class: 'ln-habs' }, el('div', { class: 'fx-habs', role: 'group', 'aria-label': 'Tus hábitos de hoy' }, habSorted().map(h => {
     const v = habVal(day, h.id), done = habDone(h, v), name = el('span', { class: 'n' }, h.name), cls = 'fx-hab' + (done ? ' on' : '') + dimH(h);
-    if (h.type === 'check') return el('button', { type: 'button', class: cls, 'data-f': 'h:' + h.id, 'aria-pressed': String(done), onclick: () => habSet(day, h.id, done ? null : true) }, name, el('b', {}, done ? 'Hecho' : 'Marcar'));
+    if (h.type === 'check') return el('button', { type: 'button', class: 'hb' + (done ? ' on' : '') + dimH(h), 'data-f': 'h:' + h.id, 'aria-pressed': String(done), onclick: () => habSet(day, h.id, done ? null : true) }, lnRing(done ? 1 : 0), el('span', {}, h.name));
     if (h.type === 'count') {
       const step = h.goal && !Number.isInteger(Number(h.goal)) ? 0.25 : 1;
-      return el('div', { class: cls }, name,
-        el('div', { class: 'row' }, el('b', { class: 'num' }, `${kgText(Number(v) || 0)}${h.goal ? `/${kgText(h.goal)}` : ''}`),
-          el('button', { type: 'button', class: 'plus', 'data-f': 'h:' + h.id, 'aria-label': `Añadir a ${h.name}`, onclick: () => { const nv = Math.round(((Number(v) || 0) + step) * 100) / 100; habSet(day, h.id, nv); toast(`${h.name}: ${kgText(nv)}${h.goal ? ` de ${kgText(h.goal)}` : ''}`, () => habSet(day, h.id, v ?? null)); } }, '+')));
+      return el('button', { type: 'button', class: 'hb' + (done ? ' on' : '') + dimH(h), 'data-f': 'h:' + h.id, 'aria-label': `Añadir a ${h.name}; llevas ${kgText(Number(v) || 0)}${h.goal ? ` de ${kgText(h.goal)}` : ''}`, onclick: () => { const nv = Math.round(((Number(v) || 0) + step) * 100) / 100; habSet(day, h.id, nv); toast(`${h.name}: ${kgText(nv)}${h.goal ? ` de ${kgText(h.goal)}` : ''}`, () => habSet(day, h.id, v ?? null)); } },
+        lnRing(h.goal ? (Number(v) || 0) / h.goal : v ? 1 : 0, kgText(Number(v) || 0)), el('span', {}, h.name));
     }
     if (h.type === 'hours') return el('label', { class: cls }, name,
       el('div', { class: 'row' }, el('input', { type: 'number', min: 0, max: 24, step: 0.5, inputmode: 'decimal', value: v ?? '', placeholder: h.goal || '', 'aria-label': `${h.name}, horas`,
@@ -6583,23 +6766,7 @@ function lnRail(fil, c) {
     el('div', { class: 'ln-wk-top' }, top), el('div', {}, el('b', { class: 'fig' }, fig), sub ? el('small', {}, sub) : null, extra), plus);
   let moment = 'dia';
   try { moment = dayMoment(now); } catch (e) { }
-  // Por la mañana, tu energía (la luna); por la noche, cómo ha ido el día y pasar a mañana lo que no ha dado tiempo
-  // Sin reloj, en vez de la luna de energía: las horas que pasaste en la cama (si el atajo de dormir lo apuntó)
-  let bedNight = null;
-  if (moment === 'manana' && want('despertar') && !gear().watch) try { bedNight = inBed(c.today); } catch (e) { }
-  if (bedNight) out.push(el('div', { class: 'ln-wk moment', role: 'listitem' },
-    el('button', { type: 'button', class: 'ln-wk-hit', 'data-f': 'w:luna', 'aria-label': `Anoche, ${hShort(bedNight.min)} en la cama. Abrir Descanso`, onclick: go('despertar') }),
-    el('div', { class: 'row-m' }, moonSvg(Math.min(1, bedNight.min / sleepNeed()), 44),
-      el('span', {}, el('b', { class: 'fig' }, `${hShort(bedNight.min)} en la cama`), el('small', {}, `Buenos días${nm}. Anoche te acostaste a las ${bedNight.bed}.`)))));
-  else if (moment === 'manana' && want('despertar') && gear().watch) {
-    let E = null;
-    try { E = energyToday(); } catch (e) { }
-    out.push(el('div', { class: 'ln-wk moment', role: 'listitem' },
-      el('button', { type: 'button', class: 'ln-wk-hit', 'data-f': 'w:luna', 'aria-label': `Tu energía de hoy: ${E ? E.name : 'sin datos de anoche'}. Abrir Descanso`, onclick: go('despertar') }),
-      el('div', { class: 'row-m' }, moonSvg(E ? E.f : null, 44),
-        el('span', {}, el('b', { class: 'fig' }, E ? E.name : 'Sin datos de anoche'), el('small', {}, `Buenos días${nm}. ${E ? E.why : 'Se llenará cuando llegue tu noche del reloj.'}`))),
-      E ? el('small', {}, E.what) : null));
-  }
+  // Por la noche, cómo ha ido el día y pasar a mañana lo que no ha dado tiempo (la luna de anoche va en «lnNites»)
   if (moment === 'noche' && fil === 'todo') {
     const day = now.getHours() < 12 ? ymd(addDays(now, -1)) : c.today;
     // Hecho: lo marcado, y lo que tenía hora, ya acabó y no espera un «¿Fuiste?»
@@ -6664,6 +6831,38 @@ function lnRail(fil, c) {
       { open: goWeigh, say: last ? `Hace ${days} días que no te pesas. Apuntar mi peso` : 'Apuntar mi peso' }));
   }
   return out;
+}
+
+// Los dos bordes del día: anoche (la luna y cómo has dormido) y esta noche (a qué hora acostarte). Tocarlos abre Descanso
+function lnNites(today, dim) {
+  const go = () => { showTab('despertar'); window.scrollTo(0, 0); }, P = perfil();
+  const put = (id, moon, title, sub) => { const b = $(id); b.classList.toggle('dim', dim); b.onclick = go; b.replaceChildren(moon, el('span', {}, el('b', {}, title), sub)); };
+  // Al arrancar, la luna aún no existe: se queda en azul y se repinta al acabar de cargar
+  try {
+    const hi = dayMoment() === 'manana' ? `Buenos días${P.name ? `, ${P.name}` : ''}. ` : '', E = gear().watch ? energyToday() : null, B = E ? null : inBed(today);
+    if (E) put('#lnAm', moonSvg(E.f, 66, null, true), E.name, `${hi}${E.why}${dayMoment() === 'noche' ? '' : ` ${E.what}`}`);
+    else if (B) put('#lnAm', moonSvg(Math.min(1, B.min / sleepNeed()), 66, null, true), `${hShort(B.min)} en la cama`, `${hi}Anoche te acostaste a las ${B.bed}.`);
+    else put('#lnAm', moonSvg(null, 66), 'Anoche', hi + (gear().watch ? 'La luna se llenará cuando llegue tu noche del reloj.' : 'Sin datos de cómo has dormido.'));
+  } catch (e) { }
+  try {
+    const B = bedPlan(), txt = alarmText(), end = txt ? `${txt}.` : '';
+    if (B) put('#lnPm', moonSvg(Math.min(1, B.sleep / sleepNeed()), 52, null, true), `A dormir a las ${dayMin(B.bed)}`, `Dormirías ${hShort(B.sleep)}. ${end}`);
+    else put('#lnPm', moonSvg(1, 52, null, true), 'Esta noche', end || 'Mira tu plan de sueño.');
+  } catch (e) { }
+}
+// Lo que ya ha pasado hoy, en una cinta: de lo primero hasta ahora, cada cosa en su color y con lo que duró
+function lnTape(past, nowMin) {
+  const a = Math.min(...past.map(t => t.s)), z = Math.max(nowMin, a + 1), pct = m => `${((Math.min(z, m) - a) / (z - a) * 100).toFixed(2)}%`;
+  return el('span', { class: 'ln-tape', 'aria-hidden': 'true' }, past.map(t => el('i', { style: `left:${pct(t.s)};width:${pct(a + Math.min(z, t.f) - t.s)};--ac:${evColor(t.e)}` })));
+}
+// Un anillo que se llena: el número dentro o, al completarlo, una marca
+function lnRing(v, txt) {
+  const g = svg('svg', { viewBox: '0 0 50 50', 'aria-hidden': 'true' });
+  g.append(svg('circle', { cx: 25, cy: 25, r: 21, class: 't' }));
+  if (v > 0) g.append(svg('circle', { cx: 25, cy: 25, r: 21, class: 'p', pathLength: 100, 'stroke-dasharray': `${(Math.min(1, v) * 100).toFixed(1)} 100`, transform: 'rotate(-90 25 25)' }));
+  if (txt) g.append(svg('text', { x: 25, y: 30 }, txt));
+  else if (v >= 1) g.append(svg('path', { d: 'M17.5 25.5l5 5 10-10.5', class: 'ok' }));
+  return g;
 }
 
 // Tu siguiente paso: con un rato libre, una sola propuesta y de dónde sale (otra si no te convence; «Hoy no» la quita hasta mañana)
@@ -6773,6 +6972,7 @@ function renderHoy() {
   let rail = [];
   try { rail = lnRail(fil, { today, nowMin, total, goal, passable }); } catch (e) { }
   $('#lnRail').replaceChildren(...rail);
+  lnNites(today, dimOf('despertar'));
 
   // La línea
   const ol = [];
@@ -6780,17 +6980,16 @@ function renderHoy() {
   const pastAll = [...past.map(t => t.e), ...looseDone];
   if (pastAll.length) {
     ol.push(el('li', {}, el('button', { type: 'button', class: 'ln-fold', 'data-f': 'fold', 'aria-expanded': String(lnShowPast), onclick: () => { lnShowPast = !lnShowPast; renderHoy(); } },
-      el('span', { class: 'ln-tm' }, past[0] ? past[0].e.time : ''), el('span', { class: 'knot', 'aria-hidden': 'true' }),
-      el('span', {}, el('b', {}, `${pastAll.length} ${pastAll.length === 1 ? 'cosa' : 'cosas'} antes de ahora`), lnShowPast ? ', ocultar' : ', ver'))));
+      past.length ? lnTape(past, nowMin) : null,
+      el('span', {}, el('b', {}, `${pastAll.length} ${pastAll.length === 1 ? 'cosa' : 'cosas'}`), ' antes de ahora'), el('span', { class: 'see' }, lnShowPast ? 'Ocultar' : 'Ver'))));
     if (lnShowPast) pastAll.forEach(e => ol.push(lnRow(e, { ...o, done: true, dim: dimOf(areaOfEv(e)) })));
   }
-  // El plan de sueño, en su sitio: el último café (antes de las 18) y la hora de dormir
+  // El último café (antes de las 18); la hora de dormir va en el borde de abajo, en «lnNites»
   const marks = [];
   if (nowMin >= 300) {
     try {
-      const P = bedPlan(), txt = alarmText(), dm = dimOf('despertar');
+      const P = bedPlan(), dm = dimOf('despertar');
       if (P && now.getHours() < 18) { const c = todayM(P.coffee); if (c > nowMin && c < 1440) marks.push({ s: c, li: () => lnMark(dayMin(P.coffee), 'Último café', `Para dormirte a las ${dayMin(P.bed)}`, dm) }); }
-      if (P || txt) marks.push({ s: P ? Math.max(todayM(P.bed), nowMin + 1) : 1439, bed: true, li: () => lnMark(P ? dayMin(P.bed) : '', 'A dormir', txt, dm) });
     } catch (e) { }
   }
   allDay.forEach(e => ol.push(lnRow(e, { ...o, dim: dimOf(areaOfEv(e)) })));
@@ -6818,14 +7017,14 @@ function renderHoy() {
     ol.push(el('li', { class: 'ln-grp' }, el('span', {}, 'Cuando puedas'),
       pends.length > 3 ? el('button', { type: 'button', class: 'ghost', 'data-f': 'pends', onclick: () => { showTab('notas'); window.scrollTo(0, 0); } }, `Ver los ${pends.length} pendientes`) : null), ...items, habs);
   };
-  // «Cuando puedas» va al final de lo que tiene hora, justo antes de «A dormir»: la línea se lee seguida
+  // «Cuando puedas» va al final de lo que tiene hora, justo antes de la noche: la línea se lee seguida
   entries.forEach(x => {
     if (!nowPut && (x.t ? x.t.f : x.s) > nowMin) putNow();
-    if (!x.t) { if (x.bed && !grpPut) putGroup(); ol.push(x.li()); return; }
+    if (!x.t) { ol.push(x.li()); return; }
     if (fil === 'todo' && prevEnd != null) {
       const g0 = ceil15(Math.max(prevEnd, nowMin)), g1 = x.t.s;
-      if (g1 - g0 >= 45) ol.push(el('li', {}, el('button', { type: 'button', class: 'ln-gap', 'data-f': 'gap:' + g0, onclick: () => openWizard({ date: today, slot: [g0, g1] }) },
-        el('span'), el('span'), el('span', { class: 'box' }, el('span', {}, `Libre de ${fromMin(g0)} a ${hhmm(g1)}`), el('b', {}, 'Llenar')))));
+      if (g1 - g0 >= 45) ol.push(el('li', {}, el('button', { type: 'button', class: 'ln-gap', 'data-f': 'gap:' + g0, style: `--d:${g1 - g0}`, 'aria-label': `Libre de ${fromMin(g0)} a ${hhmm(g1)}. Llenar`, onclick: () => openWizard({ date: today, slot: [g0, g1] }) },
+        el('span', { class: 'box' }, el('span', {}, `${waitText(g1 - g0)} libres`), el('b', {}, 'Llenar')))));
     }
     const isF = x.t === focus, more = current.slice(1).map(t => t.e.title).join(', ');
     ol.push(lnRow(x.t.e, { ...o, focus: isF, cur: isF && x.t === cur, done: !isF && !!(x.t.e.done || x.t.e.missed), dim: dimOf(areaOfEv(x.t.e)),
@@ -6834,17 +7033,19 @@ function renderHoy() {
   });
   if (!nowPut) putNow();
   if (!grpPut) putGroup();
-  // De noche, cómo queda mañana
+  // De noche, cómo queda mañana (debajo de esta noche)
+  const tom = [];
   if (nowMin >= 20 * 60) {
     const tm = ymd(addDays(now, 1)), p = parse(tm), tevs = eventsOn(tm).filter(e => !isPend(e)).sort(byTime);
-    ol.push(el('li', { class: 'ln-grp' }, el('span', {}, `Mañana, ${DAYS[(p.getDay() + 6) % 7].toLowerCase()} ${p.getDate()}`),
+    tom.push(el('li', { class: 'ln-grp' }, el('span', {}, `Mañana, ${DAYS[(p.getDay() + 6) % 7].toLowerCase()} ${p.getDate()}`),
       el('button', { type: 'button', class: 'ghost', 'data-f': 'tm:add', onclick: () => openWizard({ date: tm }) }, 'Añadir')));
-    if (tevs.length) tevs.forEach(e => ol.push(lnRow(e, { ...o, later: 'Mañana', dim: dimOf(areaOfEv(e)) })));
-    else ol.push(el('li', { class: 'ln-empty' }, 'Mañana no tienes nada apuntado.'));
+    if (tevs.length) tevs.forEach(e => tom.push(lnRow(e, { ...o, later: 'Mañana', dim: dimOf(areaOfEv(e)) })));
+    else tom.push(el('li', { class: 'ln-empty' }, 'Mañana no tienes nada apuntado.'));
   }
   line.replaceChildren(...ol.filter(Boolean));
+  $('#lnTom').replaceChildren(...tom);
   $('#lnHint').hidden = lnGestUsed() || !line.querySelector('.ln-row:not(.ask):not(.ln-mark):not(.done)');
-  const fl = lnFlash && line.querySelector('.ln-row.flash');
+  const fl = lnFlash && $('#v-hoy').querySelector('.ln-row.flash');
   if (fl && lnFlashSeen !== lnFlash) { lnFlashSeen = lnFlash; fl.scrollIntoView({ block: 'nearest', behavior: lnSmooth() }); }
   if (fk) { const n = $('#v-hoy').querySelector(`[data-f="${CSS.escape(fk)}"]`); if (n) n.focus(); }
 }
@@ -8627,7 +8828,7 @@ function applyLook() {
   const root = document.documentElement;
   if (night) root.removeAttribute('data-scheme'); else root.setAttribute('data-scheme', 'day');
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', night ? '#040810' : '#F5F1E9');
+  if (meta) meta.setAttribute('content', night ? '#0C111D' : '#F6F2E9');
 }
 function setLook(k) {
   try { localStorage.setItem('orbital-look', k); } catch (e) {}
