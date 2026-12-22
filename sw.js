@@ -1,7 +1,7 @@
 // orbital (antes Mi Agenda): guarda la app en el móvil para que se abra al momento y sin conexión.
 // Los datos no pasan por aquí: Firebase los guarda por su cuenta.
 // Al cambiar algo de la app, sube el número de VERSION para que los móviles cojan la nueva.
-const VERSION = 'v38';
+const VERSION = 'v39';
 const CACHE = 'mi-agenda-' + VERSION;
 const SHELL = ['./', 'index.html', 'firebase-config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
   'fonts/figtree-latin.woff2', 'fonts/instrument-sans-latin.woff2', 'privacidad.html'];
@@ -29,6 +29,12 @@ const cacheable = url =>
   (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) ||
   url.hostname === 'cdn.jsdelivr.net';
 
+// Con qué nombre se guarda cada página: la app siempre como index.html (se abra como se abra) y las demás con el suyo.
+// Si no, al abrir privacidad.html se guardaba encima de la app y sin conexión salía esa página en vez de orbital
+const HOME = new URL('./', self.location).href;
+const isApp = url => url.origin + url.pathname === HOME || url.origin + url.pathname === HOME + 'index.html';
+const pageKey = url => isApp(url) ? 'index.html' : url.origin + url.pathname;
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -38,9 +44,12 @@ self.addEventListener('fetch', e => {
   // La página y la configuración: primero la versión nueva; sin conexión, la guardada
   if (req.mode === 'navigate' || (url.origin === self.location.origin && /\/(index\.html|firebase-config\.js)?$/.test(url.pathname))) {
     // «no-cache»: pregunta siempre a GitHub si hay versión nueva (si no, el móvil podía usar la vieja 10 minutos más)
+    const key = req.mode === 'navigate' ? pageKey(url) : req;
     e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
-      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.mode === 'navigate' ? 'index.html' : req, copy)); } return res; })
-      .catch(() => caches.match(req.mode === 'navigate' ? 'index.html' : req, { ignoreSearch: true })));
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return res; })
+      .catch(async () => await caches.match(key, { ignoreSearch: true })
+        // Sin conexión y con una página que nunca se abrió: se vuelve a la app
+        || (req.mode === 'navigate' && !isApp(url) ? Response.redirect(HOME) : Response.error())));
     return;
   }
 
