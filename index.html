@@ -1972,6 +1972,16 @@ details.fx-more > summary,.ex-add summary,.hab-manage summary,details.add summar
 .gr-items input[inputmode=decimal]{text-align:center;padding-inline:6px}
 .gr-own{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:4px;align-items:center}
 
+/* Entrada directa a Cuerpo desde Hoy */
+.cu-go{--ac:var(--c-entrenos);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:6px;margin:0;border-radius:20px;background:color-mix(in oklab,var(--ac) var(--tint),var(--surface0))}
+.cu-go[hidden]{display:none}
+#cuGo button{min-height:48px;border:0;border-radius:14px;box-shadow:none;color:var(--ink);font-size:.88rem;padding:0 12px;background:color-mix(in oklab,var(--ac) 16%,var(--surface0));transition:scale .16s var(--ease-out)}
+#cuGo button:active{scale:.97}
+#cuGo .cu-main{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;padding:0 8px;text-align:left;background:none}
+#cuGo .cu-main .ui-ico{grid-row:1/3;color:color-mix(in oklab,var(--ac) 78%,var(--ink))}
+#cuGo .cu-main b{align-self:end;font-size:.95rem;line-height:1.2}
+#cuGo .cu-main span{align-self:start;font-size:.8rem;font-weight:400;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:color-mix(in srgb,var(--ac) 45%,var(--ink))}
+@media (prefers-reduced-motion:reduce){#cuGo button:active{scale:none}}
 /* ===== Cuerpo: plan de la semana y músculos ===== */
 #v-entrenos[data-en="plan"] > :not(#enSeg,#vPlan,.sheet),#v-entrenos[data-en="cuerpo"] > :not(#enSeg,#mvPanel,.sheet),#v-entrenos:not([data-en="plan"]) > #vPlan,#v-entrenos:not([data-en="cuerpo"]) > #mvPanel{display:none!important}
 #enSeg button{min-height:42px;justify-content:center}
@@ -2326,6 +2336,7 @@ details.fx-more > summary,.ex-add summary,.hab-manage summary,details.add summar
     <!-- Hoy en una línea: arriba se filtra por área, luego la tira de la semana y el día por horas -->
     <div class="ln-chips" id="lnChips" role="toolbar" aria-label="Ver solo un área"></div>
     <div class="ln-note" id="lnNote" hidden></div>
+    <div class="cu-go" id="cuGo" role="group" aria-label="Cuerpo" hidden></div>
     <div class="ln-rail" id="lnRail" role="list" tabindex="0" aria-label="Tu semana: momento del día, examen, comida y metas"></div>
     <div class="dia">
       <button type="button" class="nt am" id="lnAm" data-f="nt:am"></button>
@@ -7538,6 +7549,13 @@ function renderHoy() {
     note.replaceChildren(uiIcon(A.ico, 20), el('p', {}, `${areaNow(A.tab) || A.n}.`),
       el('button', { type: 'button', 'data-f': 'open:' + A.tab, onclick: () => { showTab(A.tab); window.scrollTo(0, 0); } }, `Abrir ${A.n}`));
   }
+  // Entrada directa a Cuerpo: con un toque se abren los entrenos, el plan o los músculos
+  const cu = areas.find(a => a.tab === 'entrenos'), goCu = v => () => { showTab('entrenos'); if (v) EN.setView(v); window.scrollTo(0, 0); };
+  $('#cuGo').hidden = !cu || fil !== 'todo';
+  if (cu) $('#cuGo').replaceChildren(
+    el('button', { type: 'button', class: 'cu-main', 'data-f': 'cu:', onclick: goCu('') }, uiIcon(cu.ico, 22), el('b', {}, cu.n), el('span', {}, areaNow('entrenos') || 'Tus entrenos')),
+    el('button', { type: 'button', 'data-f': 'cu:plan', onclick: goCu('plan') }, 'Plan'),
+    el('button', { type: 'button', 'data-f': 'cu:cuerpo', onclick: goCu('cuerpo') }, 'Músculos'));
   const passable = [...late, ...loose].filter(e => e.kind === 'tarea' && e.repeat !== 'weekly');
   // Al arrancar, la luna y otras piezas de la tira aún no existen: se queda vacía y se repinta al acabar de cargar
   let rail = [];
