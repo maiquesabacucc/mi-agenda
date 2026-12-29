@@ -11143,11 +11143,11 @@ const RP = (() => {
     // El jiu-jitsu solo sale si lo tienes entre tus deportes
     const K = Object.keys(NAME).filter(k => k !== 'jiu' || S.acts.some(a => keyOf(typeName(a)) === 'jiu')), on = Object.fromEntries(K.map(k => [k, L.map((_, i) => (week[i] || []).includes(k))]));
     dlg.innerHTML = `<form novalidate>
-      <div class="f2"><label class="w">Nombre de la carrera <input data-rn maxlength="30" autocomplete="off" value="${esc(neu && !date ? '' : old.name || '')}"></label><label>Fecha <input type="date" data-rd required min="${ymd(addDays(new Date(), 1))}" value="${date}"></label></div>
+      <div class="f2 rc"><label class="w">Nombre de la carrera <input data-rn maxlength="30" autocomplete="off" value="${esc(neu && !date ? '' : old.name || '')}"></label><label>Fecha <input type="date" data-rd required min="${ymd(addDays(new Date(), 1))}" value="${date}"></label></div>
       <p class="muted pl-note" data-rs aria-live="polite" hidden></p>
       ${K.map(k => `<fieldset><legend>${NAME[k]}</legend><div class="pl-opts days">${L.map((n, i) => `<label class="pl-opt"><input type="checkbox" data-w="${k},${i}"${on[k][i] ? ' checked' : ''} aria-label="${NAME[k]}, ${n}">${w[i]}</label>`).join('')}</div></fieldset>`).join('')}
       <p class="muted pl-note">Vale para todas las semanas. Para cambiar solo una, mueve ese entreno en el plan.</p>
-      <div class="f2"><label class="w">Otra meta por el camino, si la tienes <input data-an maxlength="30" autocomplete="off" value="${esc(alt.name || '')}"></label><label>Su fecha <input type="date" data-ad value="${isDay(alt.date) ? alt.date : ''}"></label></div>
+      <div class="f2 rc"><label class="w">Otra meta por el camino, si la tienes <input data-an maxlength="30" autocomplete="off" value="${esc(alt.name || '')}"></label><label>Su fecha <input type="date" data-ad value="${isDay(alt.date) ? alt.date : ''}"></label></div>
       <div class="pl-end">${c.on ? '<button type="button" class="ghost" data-off>Quitar el plan</button>' : ''}<button class="primary" type="submit">${neu ? 'Hacer el plan' : 'Guardar'}</button></div></form>`;
     const q = x => dlg.querySelector(`[data-${x}]`);
     // Con pocas semanas el plan empieza ya por las tiradas largas: se avisa antes de guardar
@@ -11165,7 +11165,7 @@ const RP = (() => {
     note(); dlg.showModal();
   }
   const click = b => { if (b.dataset.rp === 'edit') return edit(); saveEnt({ carrera: { ...saved(), on: true } }); pMsg = 'Plan de la carrera puesto.'; renderAll(); };
-  return { get c() { return C(); }, get steps() { return C().steps; }, months, RATIO, NAME, fill, list, week, progress, act, moved, real, done, label, what, road, at, stepAt, dayMonth, strip, click, on: () => C().on };
+  return { get c() { return C(); }, get steps() { return C().steps; }, months, RATIO, NAME, fill, list, week, progress, act, moved, real, done, label, what, road, at, stepAt, dayMonth, strip, edit, click, get fresh() { return saved().on !== false; }, on: () => C().on };
 })();
 
 /* --- guardar --- */
@@ -13957,6 +13957,8 @@ html:has(#authGate:not([hidden])) #dkN,html:has(#onb:not([hidden])) #dkN{display
   .dk-card>.mz-btn{min-height:40px}
 }
 @media(max-height:720px) and (min-width:1080px){.dk-hb.bed{gap:8px;padding-top:4px}}
+.dk-sd{display:flex;gap:4px;flex:none}
+@media(max-width:1240px){.dk-px .dk-ab{padding:0 11px}.dk-px h2{white-space:nowrap}}@media(max-width:1240px) and (max-height:700px){.dk-px li:nth-child(n+4){display:none}}
 
 /* ===== El plan de la carrera dentro de «Plan de la semana» ===== */
 .en .rp{display:grid;grid-template-columns:minmax(0,1fr) clamp(112px,32%,190px);gap:14px 18px;align-items:center;margin-bottom:var(--space-md)}
@@ -13979,6 +13981,7 @@ html:has(#authGate:not([hidden])) #dkN,html:has(#onb:not([hidden])) #dkN{display
 .mt-sh,.mt-lo{position:absolute;pointer-events:none}.mt-sh{inset:0;background:radial-gradient(56% 52% at 0 0,rgb(20 22 62/.66),rgb(20 22 62/.3) 55%,transparent)}.mt-lo{left:0;right:0;bottom:0;background:linear-gradient(transparent,rgb(14 18 44/.55))}
 .mt-h{position:absolute;z-index:1;left:var(--pad);top:var(--pad);width:min(500px,38vw);pointer-events:none}
 .mz .mt-h h1{font-size:clamp(2.1rem,4.1vw,4.1rem);letter-spacing:-.035em;line-height:1.02}.mz .mt-h p{margin-top:12px;font-size:1.03rem;line-height:1.48;max-width:36ch;text-shadow:0 1px 10px rgb(10 12 40/.5)}
+.mt-no .mt-go{margin-top:22px;pointer-events:auto}
 .mt-pn{background:rgb(22 26 58/.62);backdrop-filter:blur(18px) saturate(1.2);box-shadow:inset 0 0 0 1px var(--line),0 18px 50px rgb(10 12 40/.28);border-radius:26px}
 .mt-dk{position:absolute;z-index:1;left:var(--pad);right:calc(var(--side) + var(--pad) + 18px);bottom:var(--dkh);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)}
 .mt-dk>div{padding:18px 22px;min-width:0}.mt-dk>div+div{border-left:1px solid var(--line)}
@@ -14010,6 +14013,7 @@ html:has(#authGate:not([hidden])) #dkN,html:has(#onb:not([hidden])) #dkN{display
 @media(prefers-reduced-motion:reduce){.mt-pu,.mt.go .mt-in,.mt.go .mt-dn{animation:none}.mz .mt-go,.mt-fg [data-k]{transition:none}}
 .en .pl-c .pl-ok{display:flex;justify-content:center;align-items:center;text-align:center}
 @media (max-width:860px){.en .pl-day.now{min-height:84px}} /* «mié 30 · hoy» ocupa dos líneas: que quepa también el tiempo */
+@media (min-width:561px){.en .f2.rc{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
 </style>
 <script>
 /* ===== La mezcla: el día en una línea y, al entrar en algo, la pantalla entera. Usa los datos y las acciones de siempre; solo cambia cómo se ve y cómo se entra ===== */
@@ -14494,11 +14498,12 @@ function nextSport() {
   for (let i = 0; i < 15; i++) { const d = ymd(addDays(new Date(), i)), e = eventsOn(d).filter(x => sportOfEv(x) && !x.done && !x.missed && !isPend(x) && !(d === t && x.time && toMin(x.time) + spanOf(x) < n)).sort(byTime)[0]; if (e) return e; }
   return null;
 }
+const toWeek = (c = 'mz-btn q', t = 'Planificar la semana') => btn(c, () => goTab('entrenos', () => EN.setView('plan')), t);
 function viewCuerpo() {
   const D = muscles(), kgW = weeksBack(8, k => gymEvs(k).reduce((a, e) => a + lifted(e), 0)), has = kgW.some(w => w.v), e = nextSport(), F = strength();
   const plan = e ? (rtNorm(((S.routines.find(r => r.id === e.routine) || {}).exercises) || e.plan) || []) : [];
-  const nx = e ? card('Próximo entreno', { cls: 'za-cue', side: btn('dk-ab', () => openEv(e), 'Abrir') }, bigN(titleOf(e), '', `${dayT(e.date)}${e.time ? `, a las ${e.time}` : ''}`), plan.length ? rowsB(plan.slice(0, 6).map(x => { const l = lastSetsFor(x.name, today()), q = Math.max(0, ...planSets(l ? l.sets : null, x.ranges, stepOf(x.name)).map(s => s.kg || 0)); return [x.name, '', `${x.sets} × ${rangeText(x.range)}${q ? `, ${kgText(q)} kg` : ''}`]; })) : null)
-    : card('Próximo entreno', { cls: 'za-cue' }, el('p', { class: 'm' }, 'No tienes ninguno en las próximas dos semanas.'), btn('mz-btn q', () => goTab('entrenos', () => EN.setView('plan')), 'Planificar la semana'));
+  const nx = e ? card('Lo próximo', { cls: 'za-cue dk-px', side: el('span', { class: 'dk-sd' }, toWeek('dk-ab', 'Planificar'), btn('dk-ab', () => openEv(e), 'Abrir')) }, bigN(titleOf(e), '', `${dayT(e.date)}${e.time ? `, a las ${e.time}` : ''}`), plan.length ? rowsB(plan.slice(0, 6).map(x => { const l = lastSetsFor(x.name, today()), q = Math.max(0, ...planSets(l ? l.sets : null, x.ranges, stepOf(x.name)).map(s => s.kg || 0)); return [x.name, '', `${x.sets} × ${rangeText(x.range)}${q ? `, ${kgText(q)} kg` : ''}`]; })) : null)
+    : card('Próximo entreno', { cls: 'za-cue' }, el('p', { class: 'm' }, 'No tienes ninguno en las próximas dos semanas.'), toWeek());
   const past = S.events.filter(x => sportOfEv(x) && x.done).sort((a, b) => b.date.localeCompare(a.date)), top = F || routines();
   const low = [has ? card('Kilos por semana', { cls: 'za-cue' }, lastBar(kgW, kg, 'kg'), bars(kgW, v => kg(v), `Kilos movidos por semana: ${kgW.map(x => `${x.t}, ${kg(x.v)}`).join('; ')}`)) : past.length ? card('Tus últimos entrenos', { cls: 'za-cue' }, rowsB(past.slice(0, 5).map(x => [titleOf(x), '', dayOld(x.date), () => openEv(x)]))) : null, nx];
   if (!D.mx) {
@@ -14556,7 +14561,8 @@ function viewDescanso() {
 const VIEW = { cuerpo: viewCuerpo, estudios: viewEstudios, descanso: viewDescanso };
 
 /* --- pintar --- */
-function dockNow() { const m = $('#dkN [data-v=camino]'), on = EN.RP.on(); if (m) { m.hidden = !on; if (on) m.lastChild.textContent = `Mi ${EN.RP.c.date.slice(0, 4)}`; } if (Z.view === 'camino' && !on) Z.view = 'hoy'; const tab = S.tab || 'hoy', v = tab === 'hoy' ? Z.view : TAB_AT[tab] || ''; document.querySelectorAll('#dkN [data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+// «Mi 2027» sale con la carrera puesta. En la cuenta dueña también antes, para ponerla desde ahí; si se quita el plan, se va
+function dockNow() { const m = $('#dkN [data-v=camino]'), on = EN.RP.on(), ver = on || acctRole === 'owner' && S.privLoaded && EN.RP.fresh && hasArea('entrenos'); if (m) { m.hidden = !ver; if (ver) m.lastChild.textContent = `Mi ${(on ? EN.RP.c.date : ymd(addDays(new Date(), 60))).slice(0, 4)}`; } if (Z.view === 'camino' && !ver) Z.view = 'hoy'; const tab = S.tab || 'hoy', v = tab === 'hoy' ? Z.view : TAB_AT[tab] || ''; document.querySelectorAll('#dkN [data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 function desk() {
   if (!Z.wide || (S.tab || 'hoy') !== 'hoy') return;
   dockNow(); const mt = Z.view === 'camino'; document.body.classList.toggle('dk-mt', mt); if (mt) { ro.disconnect(); plots.clear(); hideTip(); return mountain(); }
@@ -14596,9 +14602,18 @@ const mtLv = (v, m) => v < 1 ? 0 : v > m.mrv ? 3 : v >= Math.max(m.mev, 4) ? 2 :
 const mtColor = x => { const a = x.e ? sportOfEv(x.e) : S.acts.find(a => (a.name || '') === x.s.type || x.s.type === 'gym' && typeOf(a) === 'gimnasio'); return safeColor((a && catOf(a.cat) || {}).color); };
 const toPlan = () => goTab('entrenos', () => EN.setView('plan'));
 
+// Aún sin carrera: el camino vacío y el botón para ponerla
+function mtEmpty() {
+  const box = mtBox, w = box.clientWidth, h = box.clientHeight, Q = EN.RP, ih = Math.max(w / Q.RATIO, h * 1.02), iw = ih * Q.RATIO, N = v => v.toFixed(1), a = Q.at(0), z = Q.at(1), foc = box.contains(document.activeElement);
+  const ty = Math.max(h - ih, Math.min(0, h - 130 - a[1] * ih)), tx = Math.max(w - iw, Math.min(0, w * .6 - z[0] * iw)), b = btn('mt-go', () => Q.edit(), 'Poner mi carrera'); mtSize = w + 'x' + h;
+  box.replaceChildren(el('div', { class: 'mt' }, mtHtml('div', { class: 'mt-sc' }, `<div class="mt-in" style="left:${N(tx)}px;top:${N(ty)}px;width:${N(iw)}px;height:${N(ih)}px"><img src="${MT_AT}montana.webp" alt=""><svg aria-hidden="true" viewBox="0 0 ${N(iw)} ${N(ih)}"><path d="${Q.road(0, 1, iw, ih)}" fill="none" stroke="#0A1624" stroke-opacity=".55" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="${Q.road(0, 1, iw, ih)}" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/></svg></div><div class="mt-sh"></div>`),
+    el('div', { class: 'mt-h mt-no' }, el('h1', {}, '¿Qué carrera preparas?'), el('p', {}, 'Pon la fecha de tu media maratón. orbital reparte los entrenos de cada semana y cada día que entrenes subes un paso.'), b)));
+  if (foc) b.focus({ preventScroll: true });
+}
+
 function mountain() {
   const box = mtBox, a = document.activeElement, foc = box.contains(a) ? a.dataset.f : null; if (!box.clientWidth) return;
-  const vw = box.clientWidth, vh = box.clientHeight; mtSize = vw + 'x' + vh;
+  if (!EN.RP.on()) return mtEmpty(); const vw = box.clientWidth, vh = box.clientHeight; mtSize = vw + 'x' + vh;
   EN.refresh(); const Q = EN.RP, R = Q.c, X = EN.MV.x, P = Q.progress(), mon = mondayOf(new Date()), W = Q.week(mon), ti = (new Date().getDay() + 6) % 7, vol = X.week(mon, P.t).t, lvl = k => mtLv(vol[k], X.M.find(m => m.k === k));
 
   /* hoy y la semana */
