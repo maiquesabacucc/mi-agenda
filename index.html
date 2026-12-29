@@ -359,11 +359,40 @@ details.gym > summary{cursor:pointer;font-family:var(--display);font-weight:800;
 .wg-form{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px}
 .wg-note{font-size:.85rem;margin-top:8px}
 .wg-note button{margin-left:4px;padding:3px 8px}
-.ch-wrap{position:relative}
-.ch-svg{border-radius:8px}
+/* Gráficas: conclusión arriba, una tinta de acento y la fecha que se mueve por el eje */
+.ch-wrap{position:relative;min-width:0}
+.ch-svg{display:block;overflow:visible;touch-action:pan-y;border-radius:8px}
 .ch-svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ch-sum{margin:6px 0 0;font-size:.82rem;color:var(--muted)}
-.ch-tip{position:absolute;top:0;width:150px;padding:4px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:.78rem;pointer-events:none;text-align:center}
+.ch-svg text{font:400 12px var(--body);fill:var(--muted);font-variant-numeric:tabular-nums}
+.ch-svg .ch-now{fill:var(--ink);font-weight:600}
+.ch-svg .ch-day{fill:var(--surface);font-weight:600}
+.ch-grid{stroke:var(--line)}
+.ch-cross{stroke:var(--muted)}
+.ch-gap{stroke:var(--ink)}
+.ch-goal{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+.ch-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ch-dot{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+.ch-ring{fill:var(--surface);stroke:var(--accent);stroke-width:2}
+.ch-raw{fill:var(--edge);opacity:.75}
+.ch-pill{fill:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.ch-line{stroke-dasharray:1;animation:ch-draw .9s cubic-bezier(.3,.7,.2,1) backwards}}
+@keyframes ch-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ch-top{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;margin-bottom:10px}
+.ch-big{font:500 2.1rem/1.1 var(--display);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ch-big small{font-size:1rem;letter-spacing:0}
+.ch-top p{flex:1 1 170px;min-width:0;margin:0;color:var(--muted);font-size:.95rem;line-height:1.35}
+.ch-tip{position:absolute;top:0;left:0;max-width:100%;padding:7px 11px;border-radius:12px;background:var(--ink);color:var(--surface);font-size:.88rem;line-height:1.3;white-space:nowrap;pointer-events:none;z-index:2}
+.ch-tip b{display:block;font-weight:600}
+.ch-leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:.88rem;color:var(--muted)}
+.ch-leg i{display:inline-block;vertical-align:middle;margin-right:7px;width:10px;height:10px;border-radius:50%}
+.ch-leg .ln{width:18px;height:2px;border-radius:0;background:var(--accent)}
+.ch-leg .ds{width:18px;height:0;border-radius:0;border-top:2px dashed var(--muted)}
+.ch-leg .pt{width:8px;height:8px;background:var(--edge)}
+.ch-leg .rec{background:var(--accent)}
+.ch-leg .ring{border:2px solid var(--accent)}
+.ch-note{margin:8px 0 0;font-size:.88rem;color:var(--muted)}
+.ch-ask{display:flex;flex-wrap:wrap;gap:0 10px;align-items:center}
+.ch-ask .linkish{padding-inline:0}
 .ch-data{margin-top:6px;font-size:.85rem}
 .ch-data summary{cursor:pointer;color:var(--muted)}
 .rest-len{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--muted)}
@@ -2532,6 +2561,12 @@ details.fx-more > summary,.ex-add summary,.hab-manage summary,details.add summar
           <div class="full"><button class="primary" type="submit">Añadir</button></div>
         </form>
       </details>
+    </div>
+
+    <div class="panel" id="etPanel" hidden>
+      <header><h2>¿Llegas a tiempo?</h2><span class="label" id="etName"></span></header>
+      <select id="etExam" aria-label="Elegir examen o entrega" style="margin-bottom:10px" hidden></select>
+      <div id="etChart"></div>
     </div>
 
     <div class="panel" id="grPanel" hidden>
@@ -4706,23 +4741,20 @@ function rmSets(ex) {
   const names = RM_EX[ex].names, out = [];
   (S.events || []).forEach(ev => (ev.ex || []).forEach(x => {
     if (!names.includes((x.name || '').trim().toLowerCase())) return;
-    (x.sets || []).forEach(st => { const reps = Number(st.reps) || 0; if (reps) out.push({ kg: Number(st.kg) || 0, reps, rpe: Number(st.rpe) || 10, date: ev.date }); });
+    (x.sets || []).forEach(st => { const reps = Number(st.reps) || 0; if (reps) out.push({ kg: Number(st.kg) || 0, reps, rpe: Number(st.rpe) || 10, range: st.range, date: ev.date }); });
   }));
   return out;
 }
+// 1RM estimado de una serie, con tu peso de ese día en las dominadas; si aún no te habías pesado, el primero que tengas
+function rmScore(ex, st) {
+  const bw = RM_EX[ex].bw ? (bwOn(st.date) || [...(S.weights || [])].sort((x, y) => x.date.localeCompare(y.date)).map(w => Number(w.kg))[0] || 0) : 0;
+  if (RM_EX[ex].bw && !bw) return null;
+  const r = rmEstimate({ ex, load: st.kg, reps: st.reps, rpe: st.rpe, bw });
+  return r.onlyReps ? null : { ...st, bw, r, score: r.e1rm - (r.conf === 'baja' ? 1000 : 0) };
+}
 // La serie con el mejor 1RM estimado (fiable o aproximado si hay; si no, la que haya)
 function rmBestSet(ex) {
-  let best = null;
-  rmSets(ex).forEach(st => {
-    // Tu peso de ese día; si aún no te habías pesado, el primero que tengas
-    const bw = RM_EX[ex].bw ? (bwOn(st.date) || [...(S.weights || [])].sort((x, y) => x.date.localeCompare(y.date)).map(w => Number(w.kg))[0] || 0) : 0;
-    if (RM_EX[ex].bw && !bw) return;
-    const r = rmEstimate({ ex, load: st.kg, reps: st.reps, rpe: st.rpe, bw });
-    if (r.onlyReps) return;
-    const score = r.e1rm - (r.conf === 'baja' ? 1000 : 0);
-    if (!best || score > best.score) best = { ...st, bw, r, score };
-  });
-  return best;
+  return rmSets(ex).reduce((best, st) => { const b = rmScore(ex, st); return b && (!best || b.score > best.score) ? b : best; }, null);
 }
 let rmEx = 'banca';
 function renderRmCalc() {
@@ -5051,78 +5083,115 @@ function renderGymNext() {
 }
 
 /* ---------- gráficas ---------- */
-function lineChart(box, points, unit, emptyText) {
-  box.replaceChildren();
-  if (!points.length) { box.append(el('p', { class: 'empty', style: 'margin:0' }, emptyText)); return; }
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = (t, a = {}, text) => { const e = document.createElementNS(NS, t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); if (text != null) e.textContent = text; return e; };
-  const W = Math.max(280, box.clientWidth || 600), H = 200, L = 42, R = 16, T = 22, B = 26;
-  const pts = points.map(p => ({ ...p, t: parse(p.date).getTime() }));
-  const vals = pts.map(p => p.v);
-  let lo = Math.min(...vals), hi = Math.max(...vals);
-  if (lo === hi) { lo -= Math.max(1, lo * 0.05); hi += Math.max(1, hi * 0.05); }
-  const pad = (hi - lo) * 0.15; lo -= pad; hi += pad;
-  const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
-  const x = t => t1 === t0 ? (L + W - R) / 2 : L + (t - t0) / (t1 - t0) * (W - L - R);
-  const y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  const fmt = v => kgText(Math.round(v * 10) / 10);
-  const vMin = Math.min(...vals), vMax = Math.max(...vals);
-  const said = pts.length > 1 ? `Del ${shortDate(pts[0].date)} al ${shortDate(pts[pts.length - 1].date)}: de ${fmt(vals[0])} a ${fmt(vals[vals.length - 1])} ${unit}. Mínimo ${fmt(vMin)}, máximo ${fmt(vMax)}, ${pts.length} registros. Usa las flechas para recorrerlos.`
-    : `${shortDate(pts[0].date)}: ${fmt(vals[0])} ${unit}`;
-  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', tabindex: 0, class: 'ch-svg', 'aria-label': said, style: 'display:block;touch-action:pan-y' });
-  [0, 1, 2, 3].forEach(i => {
-    const v = lo + (hi - lo) * i / 3, yy = y(v);
-    s.append(svg('line', { x1: L, x2: W - R, y1: yy, y2: yy, stroke: 'var(--line)', 'stroke-width': 1 }),
-      svg('text', { x: L - 6, y: yy + 4, 'text-anchor': 'end', fill: 'var(--muted)', 'font-size': 11, 'font-family': 'var(--mono)' }, fmt(v)));
-  });
-  const labelAt = (p, anchor) => s.append(svg('text', { x: x(p.t), y: H - 8, 'text-anchor': anchor, fill: 'var(--muted)', 'font-size': 11 }, shortDate(p.date)));
-  labelAt(pts[0], pts.length > 1 ? 'start' : 'middle');
-  if (pts.length > 1) labelAt(pts[pts.length - 1], 'end');
-  if (pts.length > 1) s.append(svg('polyline', { points: pts.map(p => `${x(p.t)},${y(p.v)}`).join(' '), fill: 'none', stroke: 'var(--accent)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-  pts.forEach(p => s.append(svg('circle', { cx: x(p.t), cy: y(p.v), r: 4, fill: 'var(--accent)', stroke: 'var(--surface)', 'stroke-width': 2 })));
-  const last = pts[pts.length - 1];
-  s.append(svg('text', { x: Math.min(x(last.t), W - R), y: Math.max(y(last.v) - 10, 12), 'text-anchor': pts.length > 1 ? 'end' : 'middle', fill: 'var(--ink)', 'font-size': 12, 'font-weight': 600 }, `${fmt(last.v)} ${unit}`));
-  // Pasar el dedo o el ratón muestra el punto más cercano
-  const cross = svg('line', { y1: T, y2: H - B, stroke: 'var(--muted)', 'stroke-width': 1, visibility: 'hidden' });
-  s.append(cross);
-  const tip = el('div', { class: 'ch-tip', hidden: true, 'aria-live': 'polite' });
-  const wrap = el('div', { class: 'ch-wrap' }, s, tip);
-  let at = pts.length - 1;
-  const showPoint = p => {
-    const r = s.getBoundingClientRect();
-    at = pts.indexOf(p);
-    cross.setAttribute('x1', x(p.t)); cross.setAttribute('x2', x(p.t)); cross.setAttribute('visibility', 'visible');
-    tip.textContent = `${shortDate(p.date)}: ${p.note || `${fmt(p.v)} ${unit}`}`;
-    tip.hidden = false;
-    const px = x(p.t) / W * r.width;
-    tip.style.left = Math.max(0, Math.min(px - 60, r.width - 150)) + 'px';
+// Se dibujan al ancho real: si cambia (giras el móvil) o estaban ocultas, se repintan; si no cambia nada, se quedan como están
+const chRO = new ResizeObserver(l => l.forEach(({ target: b }) => { if (b._draw && b.clientWidth && b.clientWidth !== b._w) b._draw(); }));
+function chFit(box, sig, draw) {
+  const same = box._sig === sig, first = !box._draw;
+  box._sig = sig;
+  box._draw = () => {
+    const open = !!box.querySelector('details[open]');
+    box._w = box.clientWidth;
+    box.replaceChildren(...draw(Math.max(260, box._w)).filter(Boolean));
+    const d = box.querySelector('details');
+    if (d && open) d.open = true;
   };
-  const show = e => {
-    const r = s.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * W;
-    showPoint(pts.reduce((a, b) => Math.abs(x(b.t) - mx) < Math.abs(x(a.t) - mx) ? b : a));
-  };
-  const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
-  s.addEventListener('pointermove', show);
-  s.addEventListener('pointerdown', show);
-  s.addEventListener('pointerleave', hide);
-  // Con teclado: las flechas recorren los puntos
-  s.addEventListener('keydown', e => {
-    const n = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: pts.length - 1 }[e.key];
-    if (n == null) return;
-    e.preventDefault();
-    showPoint(pts[Math.max(0, Math.min(pts.length - 1, n))]);
-  });
-  s.addEventListener('focus', () => showPoint(pts[at]));
-  s.addEventListener('blur', hide);
-  box.append(wrap);
-  // En palabras, para leerlo de un vistazo
-  if (pts.length > 1) {
-    const d = Math.round((vals[vals.length - 1] - vals[0]) * 10) / 10;
-    box.append(el('p', { class: 'ch-sum' }, d === 0 ? `Igual que el ${shortDate(pts[0].date)}.` : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} ${unit} desde el ${shortDate(pts[0].date)}. Máximo: ${fmt(vMax)} ${unit}.`));
+  if (first) chRO.observe(box);
+  if (same && box._w === box.clientWidth) return;
+  if (box.clientWidth) box._draw(); else box._w = 0;
+}
+// Ejes con números redondos y como mucho cinco rayas
+function chTicks(lo, hi, min = 1, floor = -Infinity) {
+  let a = 0, b = 0, s = 0;
+  for (s of [.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].filter(x => x >= min)) {
+    a = Math.floor(lo / s + 1e-9); b = Math.ceil(hi / s - 1e-9);
+    if (a === b) { a--; b++; } else if (b - a < 2) { if (hi - a * s >= b * s - lo) b++; else a--; }
+    if (a * s < floor) { a = Math.ceil(floor / s); b = Math.max(b, a + 2); }
+    if (b - a <= 4) break;
   }
-  if (pts.length === 1) box.append(el('p', { class: 'muted', style: 'margin:4px 0 0;font-size:.82rem' }, 'Con el siguiente registro ya verás la línea.'));
-  box.append(el('details', { class: 'ch-data' }, el('summary', {}, 'Ver los datos'),
-    el('ul', { class: 'records' }, [...pts].reverse().slice(0, 30).map(p => el('li', {}, el('span', {}, shortDate(p.date)), el('span', { class: 'num' }, p.note || `${fmt(p.v)} ${unit}`))))));
+  return Array.from({ length: b - a + 1 }, (_, i) => Math.round((a + i) * s * 100) / 100);
+}
+const chKg = v => kgText(Math.round(v * 10) / 10);
+const chHead = (big, unit, say) => el('div', { class: 'ch-top' }, el('b', { class: 'ch-big' }, big, unit ? el('small', {}, ` ${unit}`) : null), ' ', el('p', {}, say));
+const chLeg = items => el('div', { class: 'ch-leg' }, items.map(([k, t]) => el('span', {}, el('i', { class: k }), t)));
+function chBase({ W, H, L, R, T, B, ticks, fmt, aria }) {
+  const lo = ticks[0], hi = ticks[ticks.length - 1], y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, width: '100%', height: H, role: 'img', tabindex: 0, class: 'ch-svg', 'aria-label': aria });
+  ticks.forEach(v => s.append(svg('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'ch-grid' }), svg('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, fmt(v))));
+  return { s, y };
+}
+// Tocar, pasar el ratón o usar las flechas: sale el dato y la fecha se mueve por el eje
+function chTouch(s, axis, { W, H, T, B, pts }) {
+  const line = svg('line', { y1: T - 6, y2: H - B, class: 'ch-cross' }), dot = svg('circle', { r: 6, class: 'ch-dot' });
+  const pill = svg('rect', { y: H - 22, width: 56, height: 21, rx: 10.5, class: 'ch-pill' }), day = svg('text', { y: H - 7, 'text-anchor': 'middle', class: 'ch-day' });
+  const g = svg('g', { visibility: 'hidden' }, line, dot, pill, day), tip = el('div', { class: 'ch-tip', hidden: true, 'aria-live': 'polite' }), wrap = el('div', { class: 'ch-wrap' }, s, tip);
+  s.append(g);
+  let at = pts.length - 1, late = 0;
+  const go = i => {
+    clearTimeout(late);
+    at = Math.max(0, Math.min(pts.length - 1, i));
+    const p = pts[at], k = wrap.clientWidth / W, px = Math.max(28, Math.min(W - 28, p.x));
+    line.setAttribute('x1', p.x); line.setAttribute('x2', p.x);
+    dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y);
+    pill.setAttribute('x', px - 28); day.setAttribute('x', px); day.textContent = shortDate(p.date);
+    g.setAttribute('visibility', 'visible'); axis.setAttribute('visibility', 'hidden');
+    tip.replaceChildren(el('b', {}, p.t), p.sub || '');
+    tip.hidden = false;
+    tip.style.transform = `translate(${Math.max(0, Math.min(wrap.clientWidth - tip.offsetWidth, p.x * k - tip.offsetWidth / 2))}px,${Math.max(-8, p.y - tip.offsetHeight - 14)}px)`;
+  };
+  const hide = () => { clearTimeout(late); tip.hidden = true; g.setAttribute('visibility', 'hidden'); axis.setAttribute('visibility', 'visible'); };
+  const near = e => { const r = s.getBoundingClientRect(), mx = (e.clientX - r.left) / r.width * W; go(pts.reduce((b, p, i) => Math.abs(p.x - mx) < Math.abs(pts[b].x - mx) ? i : b, 0)); };
+  s.addEventListener('pointermove', near);
+  s.addEventListener('pointerdown', near);
+  // Con el dedo se queda un momento al levantarlo, para poder leerlo
+  s.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') { clearTimeout(late); late = setTimeout(hide, 4000); } else hide(); });
+  s.addEventListener('pointercancel', hide);
+  s.addEventListener('keydown', e => { const n = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: pts.length - 1 }[e.key]; if (n != null) { e.preventDefault(); go(n); } });
+  s.addEventListener('focus', () => { if (s.matches(':focus-visible')) go(at); });
+  s.addEventListener('blur', hide);
+  return wrap;
+}
+const chPath = (pts, cls) => svg('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(''), pathLength: cls === 'ch-line' ? 1 : null, class: cls });
+/* pts: [{ date, v, raw (dato suelto), rec (récord), t y sub (lo que sale al tocar), row (en «Ver los datos») }] */
+function lineChart(box, pts, { unit, empty, step = 1, floor, goal, big, say, legend, note, aria }) {
+  chFit(box, JSON.stringify([pts, goal, big, say, note]), W => {
+    if (!pts.length) return [el('p', { class: 'empty', style: 'margin:0' }, empty)];
+    const n = pts.length, vals = pts.flatMap(p => p.raw != null ? [p.v, p.raw] : [p.v]).concat(goal ? [goal.v] : []);
+    const ticks = chTicks(Math.min(...vals), Math.max(...vals), step, floor), o = { W, H: 212, L: 36, R: 12, T: 22, B: 28, ticks, fmt: chKg, aria };
+    const { s, y } = chBase(o), t = p => parse(p.date).getTime(), t0 = t(pts[0]), t1 = t(pts[n - 1]);
+    const at = pts.map(p => ({ ...p, x: t1 === t0 ? (o.L + W - o.R) / 2 : o.L + 8 + (t(p) - t0) / (t1 - t0) * (W - o.L - o.R - 16), y: y(p.v) }));
+    const axis = svg('g', {}, svg('text', { x: at[0].x, y: o.H - 7, 'text-anchor': n > 1 ? 'start' : 'middle' }, shortDate(pts[0].date)), n > 1 ? svg('text', { x: at[n - 1].x, y: o.H - 7, 'text-anchor': 'end' }, shortDate(pts[n - 1].date)) : null);
+    s.append(axis);
+    if (goal) s.append(svg('line', { x1: o.L, x2: W - o.R, y1: y(goal.v), y2: y(goal.v), class: 'ch-goal' }), svg('text', { x: o.L + 4, y: y(goal.v) - 7 }, goal.t));
+    at.forEach(p => { if (p.raw != null) s.append(svg('circle', { cx: p.x, cy: y(p.raw), r: n > 120 ? 2 : n > 50 ? 3 : 4, class: 'ch-raw' })); });
+    if (n > 1) s.append(chPath(at, 'ch-line'));
+    const marks = pts.some(p => p.rec != null);
+    at.forEach((p, i) => { if (i === n - 1 || (marks && (p.rec || n <= 30))) s.append(svg('circle', { cx: p.x, cy: p.y, r: n > 30 ? 4 : p.rec || !marks ? 5.5 : 4.5, class: marks && !p.rec ? 'ch-ring' : 'ch-dot' })); });
+    return [chHead(big, unit, say), chTouch(s, axis, { ...o, pts: at }), legend && legend.length > 1 ? chLeg(legend) : null, note ? el('p', { class: 'ch-note' }, note) : null,
+      el('details', { class: 'ch-data' }, el('summary', {}, 'Ver los datos'),
+        el('ul', { class: 'records' }, [...pts].reverse().slice(0, 30).map(p => el('li', {}, el('span', {}, shortDate(p.date)), el('span', { class: 'num' }, p.row)))))];
+  });
+}
+// Hacia dónde va el peso: en cada pesaje, la recta que mejor sigue a los de alrededor (cuanto más cerca en el tiempo, más cuentan)
+function weightTrend(w) {
+  const at = w.map(x => ({ date: x.date, t: parse(x.date).getTime() / 864e5, kg: Number(x.kg) }));
+  return at.map(p => {
+    let s = 0, sx = 0, sy = 0, xx = 0, xy = 0;
+    at.forEach(q => { const x = q.t - p.t, k = Math.exp(-Math.abs(x) / 8); s += k; sx += k * x; sy += k * q.kg; xx += k * x * x; xy += k * x * q.kg; });
+    const d = s * xx - sx * sx;
+    return { ...p, v: d > 1e-6 ? (sy * xx - sx * xy) / d : sy / s };
+  });
+}
+function weightSay(tr) {
+  const n = tr[tr.length - 1];
+  if (tr.length < 2) return 'Con otro pesaje ya verás la línea.';
+  // El ritmo se mira contra hace unas cuatro semanas; con menos de dos semanas o tres pesajes aún no dice nada
+  const back = tr.filter(p => n.t - p.t >= 14 && n.t - p.t <= 45).sort((a, b) => Math.abs(n.t - a.t - 28) - Math.abs(n.t - b.t - 28))[0];
+  if (!back || tr.filter(p => p.t >= back.t).length < 3) {
+    const d = Math.round((n.kg - tr[0].kg) * 10) / 10;
+    return `${d ? `${d > 0 ? '+' : '−'}${chKg(Math.abs(d))} kg desde` : 'Igual que'} el ${shortDate(tr[0].date)}. Con más pesajes verás el ritmo.`;
+  }
+  const g = Math.round((n.v - back.v) / ((n.t - back.t) / 7) * 20) * 50;
+  return `de tendencia. ${g ? `${g < 0 ? 'Bajas' : 'Subes'} unos ${Math.abs(g)} g por semana` : 'Te mantienes'} desde el ${shortDate(back.date)}.`;
 }
 
 /* progreso de cada ejercicio: la mejor serie de cada día */
@@ -5134,7 +5203,7 @@ function liftSeries() {
     let best = null;
     (x.sets || []).forEach(s => {
       const kg = Number(s.kg) || 0, reps = Number(s.reps) || 0;
-      if (reps && (!best || kg > best.kg || (kg === best.kg && reps > best.reps))) best = { kg, reps };
+      if (reps && (!best || kg > best.kg || (kg === best.kg && reps > best.reps))) best = { kg, reps, range: s.range };
     });
     if (!best) return;
     const entry = series.get(k) || { name: x.name.trim(), days: new Map() };
@@ -5143,6 +5212,42 @@ function liftSeries() {
     series.set(k, entry);
   }));
   return series;
+}
+// Lo que se dibuja de un ejercicio. En los de la calculadora, fuerza estimada (así cuenta también una repetición más); en el resto, los kilos
+function liftChart(key, name, days) {
+  const o = { empty: 'Termina un entreno de gimnasio y aquí verás cómo progresa cada ejercicio.' };
+  if (!days.length) return [[], o];
+  const ex = Object.keys(RM_EX).find(k => RM_EX[k].names.some(n => fold(n) === key)), est = new Map();
+  if (ex) rmSets(ex).forEach(st => { const b = rmScore(ex, st), p = est.get(st.date); if (b && (!p || b.score > p.score)) est.set(st.date, b); });
+  const useE = est.size * 2 >= days.length && est.size > 0, useKg = days.some(([, b]) => b.kg > 0);
+  const list = useE ? [...est.entries()].sort((a, b) => a[0].localeCompare(b[0])) : days;
+  const setText = b => useE && RM_EX[ex].bw ? `${b.reps} ${b.kg ? `con ${b.kg > 0 ? '+' : '−'}${kgText(Math.abs(b.kg))} kg` : 'sin lastre'}` : b.kg ? `${kgText(b.kg)} kg × ${b.reps}` : `${b.reps} reps`;
+  const val = b => useE ? b.r.e1rm : useKg ? b.kg : b.reps;
+  let top = null;
+  const pts = list.map(([date, b]) => {
+    const v = val(b), more = !top || v > top.v || (!useE && v === top.v && b.reps > top.b.reps), rec = !!top && more;
+    if (more) top = { v, b, date };
+    return { date, v, rec, t: setText(b), sub: [useE ? `Fuerza estimada, ${kgText(v)} kg` : '', rec ? 'Récord' : ''].filter(Boolean).join('. '), row: useE ? `${setText(b)} (${kgText(v)} kg)` : setText(b) };
+  });
+  // El siguiente récord: una repetición más o, si ya estás en el tope de tu rango o de lo que se puede estimar, subir el peso
+  const B = top.b, step = stepOf(name), full = rangeTop(B.range) && B.reps >= rangeTop(B.range), low = Number((String(B.range || '').match(/\d+/) || [1])[0]);
+  const e1 = (kg, reps) => (rmScore(ex, { ...B, kg, reps }) || { r: {} }).r.e1rm || 0;
+  let next = full ? null : { ...B, reps: B.reps + 1 }, goal = null;
+  if (useE) {
+    if (!next || !(e1(next.kg, next.reps) > top.v)) { next = null; for (let r = 1; r <= 12 && !next; r++) if (e1(B.kg + step, r) > top.v) next = { ...B, kg: B.kg + step, reps: r }; }
+    if (next) goal = { v: e1(next.kg, next.reps), t: `Próximo récord: ${setText(next)}` };
+  } else {
+    if (!next) next = useKg ? { ...B, kg: B.kg + step, reps: low } : { ...B, reps: B.reps + 1 };
+    if (val(next) > top.v) goal = { v: val(next), t: `Próximo récord: ${setText(next)}` };
+  }
+  const first = pts[0], last = pts[pts.length - 1], unit = useE || useKg ? 'kg' : 'reps', d = Math.round((last.v - first.v) * 10) / 10;
+  const dr = !useE && useKg && !d ? list[list.length - 1][1].reps - list[0][1].reps : 0;   // mismos kilos, pero más o menos repeticiones
+  const say = [pts.length < 2 ? 'Con otro entreno ya verás la línea.' : `${d ? `${d > 0 ? '+' : '−'}${kgText(Math.abs(d))} ${unit} desde` : dr ? `${dr > 0 ? '+' : '−'}${Math.abs(dr)} ${Math.abs(dr) === 1 ? 'repetición' : 'repeticiones'} con el mismo peso desde` : 'Igual que'} el ${shortDate(first.date)}.`,
+    pts.length > 1 && last.v < top.v ? `Tu récord, ${kgText(top.v)} ${unit} el ${shortDate(top.date)}.` : '', next && !goal ? `Próximo récord: ${setText(next)}.` : ''].filter(Boolean).join(' ');
+  return [pts, { ...o, unit: !useE && useKg ? `kg × ${list[list.length - 1][1].reps}` : unit, step: 1, floor: 0, goal, big: kgText(last.v), say: useE ? `de fuerza estimada. ${say}` : say,
+    legend: [pts.some(p => p.rec) ? ['rec', 'Récord'] : null, pts.some(p => !p.rec) ? ['ring', 'Sin récord'] : null].filter(Boolean),
+    note: useE ? 'Fuerza estimada: lo que levantarías una sola vez, según tu mejor serie del día. Sirve para compararte contigo.' : '',
+    aria: `${name}, del ${shortDate(first.date)} al ${shortDate(last.date)}: de ${kgText(first.v)} a ${kgText(last.v)} ${unit}${useE ? ' de fuerza estimada' : ''}. Usa las flechas para recorrerlo.` }];
 }
 function renderProgress() {
   const series = liftSeries(), sel = $('#prLift'), cur = sel.value;
@@ -5156,12 +5261,14 @@ function renderProgress() {
   sel.hidden = !keys.length;
   const entry = series.get(sel.value);
   const days = entry ? [...entry.days.entries()].sort((a, b) => a[0].localeCompare(b[0])) : [];
-  const useKg = days.some(([, b]) => b.kg > 0);
-  lineChart($('#prChart'), days.map(([date, b]) => ({ date, v: useKg ? b.kg : b.reps, note: b.kg ? `${kgText(b.kg)} kg × ${b.reps}` : `${b.reps} reps` })), useKg ? 'kg' : 'reps', 'Termina un entreno de gimnasio y aquí verás cómo progresa cada ejercicio.');
+  lineChart($('#prChart'), ...liftChart(sel.value, entry ? entry.name : '', days));
 
   /* peso corporal */
-  const w = [...S.weights].sort((a, b) => a.date.localeCompare(b.date));
-  lineChart($('#wgChart'), w.map(x => ({ date: x.date, v: Number(x.kg) })), 'kg', 'Apunta tu peso una vez por semana, mejor siempre a la misma hora.');
+  const w = [...S.weights].sort((a, b) => a.date.localeCompare(b.date)), tr = weightTrend(w), end = tr[tr.length - 1];
+  lineChart($('#wgChart'), tr.map(p => ({ date: p.date, v: p.v, raw: p.kg, t: `${chKg(p.v)} kg de tendencia`, sub: `Ese día, ${kgText(p.kg)} kg`, row: `${kgText(p.kg)} kg` })), {
+    unit: 'kg', empty: 'Apunta tu peso una vez por semana, mejor siempre a la misma hora.', big: end && chKg(tr.length > 1 ? end.v : end.kg), say: end && weightSay(tr),
+    legend: tr.length > 1 ? [['ln', 'Tendencia'], ['pt', 'Cada pesaje']] : null,
+    aria: end && `Peso del ${shortDate(tr[0].date)} al ${shortDate(end.date)}: la tendencia va de ${chKg(tr[0].v)} a ${chKg(end.v)} kg. Usa las flechas para recorrerlo.` });
   const last = w[w.length - 1], prof = nuGoals().profile, note = $('#wgNote');
   note.replaceChildren();
   if (last && prof && prof.weight && Math.abs(last.kg - prof.weight) >= 2) {
@@ -7160,7 +7267,7 @@ async function studyNow(ex, until, len, run) {
   const now = new Date(), s = Math.min(1410, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 5) * 5), f = Math.min(s + len, until, 1439);
   await ensureCat('estudio');
   const nid = newId('ev');
-  const ev = { title: `Estudio · ${ex.subject || ex.title}`, kind: 'cita', cat: 'estudio', examId: ex.id, date: ymd(now), time: fromMin(s), end: fromMin(f), notes: '', done: false, created: now.toISOString(), repeat: '', until: '' };
+  const ev = { title: `Estudio · ${ex.subject || ex.title}`, kind: 'cita', cat: 'estudio', examId: ex.id, date: ymd(now), time: fromMin(s), end: fromMin(f), notes: '', done: false, extra: true, created: now.toISOString(), repeat: '', until: '' };
   // Con el reloj en marcha no se espera a la red: el bloque se guarda y el tiempo empieza ya
   if (run) { const ok = setDoc('events', nid, ev); studyStart({ id: nid, ...ev }); return ok; }
   if (!await setDoc('events', nid, ev)) return;
@@ -8015,6 +8122,7 @@ function renderExams() {
             pr.total > pr.done ? el('button', { type: 'button', class: 'ghost danger', onclick: e => { if (armed(e.currentTarget, `¿Quitar ${pr.total - pr.done === 1 ? 'el bloque pendiente' : `los ${pr.total - pr.done} pendientes`}?`, 'Quitar estudio')) removeStudy(ex); } }, 'Quitar estudio') : null));
       })));
   }));
+  renderPace();
   renderGrades();
   if (!list.length) box.append(emptyAct('p', 'No tienes exámenes ni entregas a la vista. Apúntalos y te ayudo a repartir el estudio en tus huecos libres.', 'Añadir un examen', () => focusField('#exTitle')));
   const sel = $('#exSubject');
@@ -8023,6 +8131,60 @@ function renderExams() {
     sel.replaceChildren(el('option', { value: '' }, 'Sin asignatura'), ...sortByName(S.uni).map(u => el('option', { value: u.name }, u.name)));
   }
 }
+/* ---------- ¿llegas a tiempo al examen? ---------- */
+// Lo estudiado frente a lo que habías planeado hasta este momento. Lo que se empieza sobre la marcha («Estudiar ahora») suma, pero no era plan
+const isExtra = b => !!b.extra || (!!b.created && Math.abs(new Date(`${b.date}T${b.time}`) - new Date(b.created)) <= 6 * 6e4);
+function examPace(ex) {
+  const now = new Date(), c = { today: ymd(now), nowMin: now.getHours() * 60 + now.getMinutes() }, all = studyOf(ex).filter(b => b.time), plan = all.filter(b => !isExtra(b));
+  if (plan.length < 2) return null;
+  const did = all.filter(b => studyCounts(b, c)), sum = (l, f) => l.reduce((a, b) => a + f(b), 0), past = b => b.date < c.today || (b.date === c.today && endAbs(b) <= c.nowMin);
+  const start = [...plan.map(b => b.date), ...did.map(b => b.date < c.today ? b.date : c.today)].sort()[0], days = [];
+  for (let d = addDays(parse(start), -1); ymd(d) <= ex.date; d = addDays(d, 1)) days.push(ymd(d));
+  // Hoy, el plan llega solo hasta la hora que es
+  const pts = days.map(date => ({ date, plan: sum(plan.filter(b => date === c.today ? past(b) : b.date <= date), spanOf), real: date <= c.today ? sum(did.filter(b => (b.date < c.today ? b.date : c.today) <= date), studyMins) : null }));
+  const due = sum(plan.filter(past), spanOf), real = sum(did, studyMins);
+  return { pts, due, real, all: sum(plan, spanOf), n: plan.length, today: days.indexOf(c.today), start, ask: pendingStudy().filter(b => b.examId === ex.id).length };
+}
+function paceSay(p) {
+  const gap = Math.ceil((p.due - p.real) / 5) * 5, day = dayWordOf(p.start), plan = `de estudio. Tu plan hasta ahora era de ${waitText(p.due)}.`;
+  if (!p.due && !p.real) return `en ${p.n} bloques. Empiezas ${/^(hoy|mañana)$/.test(day) ? day : `el ${day}`}.`;
+  if (!p.due) return 'de estudio, y tu plan aún no ha empezado.';
+  if (Math.abs(p.due - p.real) < 10) return `${plan} Vas al día.`;
+  if (gap < 0) return `${plan} Vas ${waitText(p.real - p.due)} por delante.`;
+  return `${plan} ${gap <= 120 ? `Con un bloque de ${waitText(gap)} te pones al día.` : `Te faltan ${waitText(gap)} para ir al día.`}`;
+}
+let etPick = '';
+function renderPace() {
+  const list = upcomingExams().map(ex => ({ ex, p: examPace(ex) })).filter(x => x.p), sel = $('#etExam');
+  $('#etPanel').hidden = !list.length;
+  if (!list.length) return;
+  const cur = list.find(x => x.ex.id === etPick) || list[0], { ex, p } = cur, word = ex.cat === 'entrega' ? 'Entrega' : 'Examen';
+  sel.replaceChildren(...list.map(x => el('option', { value: x.ex.id }, x.ex.title)));
+  sel.value = ex.id;
+  sel.hidden = list.length < 2;
+  $('#etName').textContent = list.length < 2 ? ex.title : '';
+  const big = waitText(p.due || p.real ? p.real : p.all), none = !p.real && p.due;
+  chFit($('#etChart'), JSON.stringify([ex.id, ex.title, ex.date, p]), W => {
+    const top = Math.max(...p.pts.map(q => Math.max(q.plan, q.real || 0))) / 60, n = p.pts.length - 1;
+    const o = { W, H: 220, L: 36, R: 12, T: 18, B: 28, ticks: chTicks(0, top, .5, 0), fmt: v => v ? `${kgText(v)} h` : '0', aria: `${word}: ${ex.title}. ${none ? '0 min' : big} ${paceSay(p)} Usa las flechas para recorrerlo.` };
+    const { s, y } = chBase(o), x = i => o.L + i / n * (W - o.L - o.R), i0 = p.today;
+    const pts = p.pts.map((q, i) => ({ date: q.date, x: x(i), y: y((q.real != null ? q.real : q.plan) / 60), t: q.real != null ? (q.real ? `${waitText(q.real)} de estudio` : 'Sin estudiar aún') : `${waitText(q.plan)} en tu plan`, sub: q.real != null ? `Tu plan: ${q.plan ? waitText(q.plan) : 'nada aún'}` : '' }));
+    s.append(chPath(p.pts.map((q, i) => ({ x: x(i), y: y(q.plan / 60) })), 'ch-goal'));
+    // «Hoy» manda: si no cabe al lado, la fecha del examen se queda sola
+    const room = W - o.R - x(Math.max(0, i0)), full = `${word}, ${shortDate(ex.date)}`, last = i0 > 0 && room < full.length * 6.2 + 26 && room > 58 ? shortDate(ex.date) : full, axis = svg('g', {}, svg('text', { x: x(n), y: o.H - 7, 'text-anchor': 'end' }, last));
+    if (i0 > 0) {
+      const X = x(i0), done = pts.slice(0, i0 + 1);
+      s.append(svg('line', { x1: X, x2: X, y1: y(p.due / 60), y2: y(p.real / 60), class: 'ch-gap' }), chPath(done, 'ch-line'), svg('circle', { cx: X, cy: y(p.real / 60), r: 5.5, class: 'ch-dot' }));
+      if (room > 58) axis.append(svg('text', { x: X, y: o.H - 7, 'text-anchor': 'middle', class: 'ch-now' }, 'Hoy'));
+      if (X - o.L > 66) axis.append(svg('text', { x: o.L, y: o.H - 7 }, shortDate(p.pts[0].date)));
+    } else if (W - o.L > last.length * 6.2 + 80) axis.append(svg('text', { x: o.L, y: o.H - 7 }, shortDate(p.pts[0].date)));
+    s.append(axis);
+    return [chHead(none ? '0 min' : big, '', paceSay(p)), chTouch(s, axis, { ...o, pts }), chLeg([i0 > 0 ? ['ln', 'Lo que llevas'] : null, ['ds', 'Tu plan']].filter(Boolean)),
+      p.ask ? el('div', { class: 'ch-note ch-ask' }, `${p.ask === 1 ? 'Hay 1 bloque sin confirmar, que aún no cuenta.' : `Hay ${p.ask} bloques sin confirmar, que aún no cuentan.`} `, el('button', { type: 'button', class: 'linkish', onclick: () => { lnAllAsks = true; showTab('hoy'); renderHoy(); requestAnimationFrame(() => { const q = $('.ln-row.ask'); if (q) q.scrollIntoView({ block: 'center' }); }); } }, 'Verlos en Hoy')) : null];
+  });
+}
+$('#etExam').addEventListener('change', e => { etPick = e.target.value; renderPace(); });
+
 /* ---------- notas y cuánto necesitas ---------- */
 // La nota y lo que vale van en el propio examen; lo que no tiene fecha (prácticas, trabajos) y tu objetivo, en tu perfil
 const gNum = (v, max) => { const n = parseFloat(String(v ?? '').replace(',', '.')); return isFinite(n) && n >= 0 && n <= max ? n : null; };
@@ -12966,28 +13128,29 @@ function sleepNightCard(day) {
   const r = hkNight(day);
   if (!r) return null;
   const n = r.hk, total = n.asleep, segs = dec(n.seg), T = segs.reduce((t, [, k]) => t + k, 0) || 1;
-  const W = 340, top = 22, rowH = 26, rows = n.stages ? ['W', 'R', 'L', 'P'] : ['W', 'U'];
+  const W = 340, L = 66, R = 58, PW = W - L - R, top = 22, rowH = 26, rows = n.stages ? ['W', 'R', 'L', 'P'] : ['W', 'U'];
   const ry = s => top + rows.indexOf(s === 'U' && n.stages ? 'L' : s) * rowH + rowH / 2;
   const g = svg('svg', { viewBox: `0 0 ${W} ${top + rows.length * rowH + 26}`, class: 'sl-hyp', role: 'img', 'aria-label': `Fases de la noche: ${rows.map(s => `${STG[s].n} ${stMin(n.st[s] || 0)}`).join(', ')}` });
   rows.forEach(s => {
-    g.append(svg('line', { x1: 0, x2: W, y1: ry(s), y2: ry(s), class: 'sl-grid' }),
-      svg('text', { x: W, y: ry(s) - 6, 'text-anchor': 'end', class: 'sl-lbl' }, `${STG[s].n} ${stMin(n.st[s] || 0)}`));
+    g.append(svg('line', { x1: L, x2: W - R, y1: ry(s), y2: ry(s), class: 'sl-grid' }),
+      svg('text', { x: 0, y: ry(s) + 4, class: 'sl-cyc' }, STG[s].n), svg('text', { x: W, y: ry(s) + 4, 'text-anchor': 'end', class: 'sl-lbl' }, stMin(n.st[s] || 0)));
   });
+  if (cycOf(n).length) g.append(svg('text', { x: 0, y: 12, class: 'sl-lbl' }, 'Ciclo'));
   cycOf(n).forEach(([s, e], i) => {
-    const x0 = s / T * W, x1 = e / T * W;
+    const x0 = L + s / T * PW, x1 = L + e / T * PW;
     if (i) g.append(svg('line', { x1: x0, x2: x0, y1: top - 4, y2: top + rows.length * rowH, class: 'sl-cut' }));
-    if (x1 - x0 > 34) g.append(svg('text', { x: (x0 + x1) / 2, y: 12, 'text-anchor': 'middle', class: 'sl-cyc' }, x1 - x0 > 60 ? `Ciclo ${i + 1}` : String(i + 1)));
+    if (x1 - x0 > 10) g.append(svg('text', { x: (x0 + x1) / 2, y: 12, 'text-anchor': 'middle', class: 'sl-cyc' }, String(i + 1)));
   });
-  let x = 0;
+  let x = L;
   segs.forEach(([s, k]) => {
-    const w = k / T * W;
+    const w = k / T * PW;
     g.append(svg('rect', { x: x + 0.5, y: ry(s) - 5, width: Math.max(w - 1, 1.5), height: 10, rx: Math.min(4, w / 2), fill: STG[s].c }, svg('title', {}, `${STG[s].n} · ${k} min`)));
     x += w;
   });
   for (let h = 1; h < 24; h++) {
     const t = new Date(n.t0); t.setHours(t.getHours() + h, 0, 0, 0);
-    const xx = (t - n.t0) / 60e3 / T * W;
-    if (xx < 8 || xx > W - 8) continue;
+    const xx = L + (t - n.t0) / 60e3 / T * PW;
+    if (xx < L || xx > W - R || (T > 600 && h % 2 === 0)) continue;
     g.append(svg('text', { x: xx, y: top + rows.length * rowH + 18, 'text-anchor': 'middle', class: 'sl-tick' }, pad(t.getHours())));
   }
   const nC = cycOf(n).length, my = myCycle();
