@@ -14060,7 +14060,7 @@ function night(day) {
 }
 // Lo que toca por el plan de la carrera y aún no está en la agenda
 function planOf(day) {
-  const Q = EN.RP; if (day < today() || !Q.on() || !hasArea('entrenos')) return [];
+  const Q = EN.RP; if (day < today() || !Q.on()) return [];
   return Q.list(6).filter(s => s.date === day).map(s => ({ key: s.id, k: 'plan', a: 'cue', t: Q.label(s), day, g: s, sub: [cap1(Q.what(s)), 'Plan de la carrera'].filter(Boolean).join('. ') }));
 }
 const cap1 = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
@@ -14563,7 +14563,7 @@ const VIEW = { cuerpo: viewCuerpo, estudios: viewEstudios, descanso: viewDescans
 
 /* --- pintar --- */
 // «Mi 2027» sale con la carrera puesta. En la cuenta dueña también antes, para ponerla desde ahí; si se quita el plan, se va
-const miVer = () => EN.RP.on() || acctRole === 'owner' && !!S.privLoaded && EN.RP.fresh && hasArea('entrenos'), miName = () => `Mi ${(EN.RP.on() ? EN.RP.c.date : ymd(addDays(new Date(), 60))).slice(0, 4)}`;
+const miVer = () => EN.RP.on() || acctRole === 'owner' && !!S.privLoaded && EN.RP.fresh, miName = () => `Mi ${(EN.RP.on() ? EN.RP.c.date : ymd(addDays(new Date(), 60))).slice(0, 4)}`;
 // En ancho, a la montaña; en el móvil, al plan, y si aún no hay carrera, directo a ponerla
 const miGo = () => { if (Z.wide) return go('camino'); goTab('entrenos', () => EN.setView('plan')); if (!EN.RP.on()) EN.RP.edit(); };
 function dockNow() { const m = $('#dkN [data-v=camino]'), ver = miVer(); if (m) { m.hidden = !ver; if (ver) m.lastChild.textContent = miName(); } if (Z.view === 'camino' && !ver) Z.view = 'hoy'; const tab = S.tab || 'hoy', v = tab === 'hoy' ? Z.view : TAB_AT[tab] || ''; document.querySelectorAll('#dkN [data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
