@@ -14170,10 +14170,11 @@ function head() {
 /* --- Tú --- */
 function yo() {
   const A = { estudios: 'est', entrenos: 'cue', menus: 'com', despertar: 'sue', compra: 'res', notas: 'res' };
-  const r = (c, i, t, s, fn) => el('li', {}, el('button', { type: 'button', class: c ? 'za-' + c : null, onclick: () => { hojaClose(); fn(); } }, el('span', { class: 'ic' }, uiIcon(i, 22)), el('span', {}, el('b', {}, t), s ? el('small', {}, s) : null), uiIcon('chevron', 18)));
+  const r = (c, i, t, s, fn) => el('li', {}, el('button', { type: 'button', class: c ? 'za-' + c : null, onclick: () => { hojaClose(); fn(); } }, el('span', { class: 'ic' }, typeof i === 'string' ? uiIcon(i, 22) : i), el('span', {}, el('b', {}, t), s ? el('small', {}, s) : null), uiIcon('chevron', 18)));
   const on = store('mz-compra') === '1';
   hojaOpen(perfil().name || 'Tú', [el('div', { class: 'mz' }, el('ul', { class: 'mz-men' },
     visibleAreas().map(a => r(A[a.tab], a.ico, a.n, areaNow(a.tab), () => goTab(a.tab))),
+    miVer() ? r('cue', peak(), miName(), EN.RP.on() ? EN.RP.progress().title : 'Pon tu carrera y su fecha', miGo) : null,
     r('', 'calendar', 'El mes entero', '', () => goTab('agenda')), r('', 'target', 'Progreso', 'Metas, retos y gráficas', () => goTab('progreso')),
     r('', 'search', 'Buscar', '', () => $('#srBtn').click()), r('', 'sliders', 'Ajustes y cuenta', '', () => goTab('yo')),
     el('li', {}, el('button', { type: 'button', role: 'switch', 'aria-checked': String(on), onclick: () => { store('mz-compra', on ? '0' : '1'); yo(); } }, el('span', { class: 'ic' }, uiIcon('bag', 22)), el('span', {}, el('b', {}, 'Lista de la compra'), el('small', {}, on ? 'Encendida' : 'Apagada')), el('span', { class: 'sw' })))))], { kind: 'mzyo' });
@@ -14562,7 +14563,10 @@ const VIEW = { cuerpo: viewCuerpo, estudios: viewEstudios, descanso: viewDescans
 
 /* --- pintar --- */
 // «Mi 2027» sale con la carrera puesta. En la cuenta dueña también antes, para ponerla desde ahí; si se quita el plan, se va
-function dockNow() { const m = $('#dkN [data-v=camino]'), on = EN.RP.on(), ver = on || acctRole === 'owner' && S.privLoaded && EN.RP.fresh && hasArea('entrenos'); if (m) { m.hidden = !ver; if (ver) m.lastChild.textContent = `Mi ${(on ? EN.RP.c.date : ymd(addDays(new Date(), 60))).slice(0, 4)}`; } if (Z.view === 'camino' && !ver) Z.view = 'hoy'; const tab = S.tab || 'hoy', v = tab === 'hoy' ? Z.view : TAB_AT[tab] || ''; document.querySelectorAll('#dkN [data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
+const miVer = () => EN.RP.on() || acctRole === 'owner' && !!S.privLoaded && EN.RP.fresh && hasArea('entrenos'), miName = () => `Mi ${(EN.RP.on() ? EN.RP.c.date : ymd(addDays(new Date(), 60))).slice(0, 4)}`;
+// En ancho, a la montaña; en el móvil, al plan, y si aún no hay carrera, directo a ponerla
+const miGo = () => { if (Z.wide) return go('camino'); goTab('entrenos', () => EN.setView('plan')); if (!EN.RP.on()) EN.RP.edit(); };
+function dockNow() { const m = $('#dkN [data-v=camino]'), ver = miVer(); if (m) { m.hidden = !ver; if (ver) m.lastChild.textContent = miName(); } if (Z.view === 'camino' && !ver) Z.view = 'hoy'; const tab = S.tab || 'hoy', v = tab === 'hoy' ? Z.view : TAB_AT[tab] || ''; document.querySelectorAll('#dkN [data-v]').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
 function desk() {
   if (!Z.wide || (S.tab || 'hoy') !== 'hoy') return;
   dockNow(); const mt = Z.view === 'camino'; document.body.classList.toggle('dk-mt', mt); if (mt) { ro.disconnect(); plots.clear(); hideTip(); return mountain(); }
