@@ -13711,7 +13711,9 @@ async function imRun(writes) {
     if (given) db.collection('private').doc('consent').set(given, { merge: true }).then(() => localStorage.removeItem('orbital-consent')).catch(() => {});
   } catch (e) { localStorage.removeItem('orbital-consent'); }
   const OFF = 'Sin conexión: ves lo último guardado y lo que cambies se enviará al volver la conexión.';
-  const timer = setTimeout(() => status.textContent = navigator.onLine ? 'Tus datos todavía no han cargado. Revisa la conexión.' : OFF, navigator.onLine ? 10000 : 600);
+  // Si lo guardado ya se ve, comprobarlo con el servidor puede tardar sin que haga falta avisar
+  const SLOW = 'Tus datos todavía no han cargado. Revisa la conexión.';
+  const timer = setTimeout(() => { if (!navigator.onLine) status.textContent = OFF; else if (!S.allIn) status.textContent = SLOW; }, navigator.onLine ? 10000 : 600);
   addEventListener('offline', () => { status.textContent = OFF; });
   addEventListener('online', () => { if (status.textContent === OFF) status.textContent = ''; });
   let pending = 22, firstAny = 22;
@@ -13723,7 +13725,7 @@ async function imRun(writes) {
     db.collection(col).onSnapshot({ includeMetadataChanges: true }, snap => {
       if (first && !snap.metadata.fromCache) { first = false; if (--pending === 0) { clearTimeout(timer); status.textContent = ''; } }
       // En cuanto todo ha llegado una vez (aunque sea lo guardado en el móvil), fuera la pantalla de carga
-      if (!seen) { seen = true; if (--firstAny === 0) { S.allIn = true; if (window.splashDone) splashDone(); } }
+      if (!seen) { seen = true; if (--firstAny === 0) { S.allIn = true; if (status.textContent === SLOW) status.textContent = ''; if (window.splashDone) splashDone(); } }
       if (shown && !snap.docChanges().length) return;
       shown = true;
       apply(snap.docs.map(d => ({ id: d.id, ...d.data() })));
