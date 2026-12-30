@@ -14113,6 +14113,14 @@ const areas0 = visibleAreas;
 visibleAreas = () => areas0().filter(a => a.tab !== 'compra' || store('mz-compra') === '1');
 const hasArea = t => visibleAreas().some(a => a.tab === t);
 
+/* --- Lo fijo de cada semana se da por hecho al acabar --- */
+// Una cita que se repite (una clase, un entreno que das) no pide confirmación. El deporte tuyo, las tareas y los ratos de estudio sí
+const fijo = e => !!e && e.repeat === 'weekly' && !!e.time && e.kind !== 'tarea' && e.src !== 'act' && !isRO(e) && !isPend(e) && !isExam(e) && !sportOfEv(e) && !/^(Estudio|Repaso)\s*[·:,-]/i.test(e.title || '');
+const acabado = e => e.date < today() || e.date === today() && endAbs(e) <= nowMin();
+eventsOn = (f => day => { const L = f(day); if (day <= today()) for (const e of L) if (!e.done && !e.missed && fijo(e) && !stOn(e) && acabado(e)) e.done = true; return L; })(eventsOn);
+// Si una semana no hubo, al desmarcarla queda como que no fuiste
+setDone = (f => (e, on) => { if (on || !fijo(e) || !acabado(e)) return f(e, on); const r = setOutcome(e, 'missed'); toast(`${titleOf(e)}: esta vez no cuenta`, () => setOutcome(e, 'done')); return r; })(setDone);
+
 /* --- Qué hay en un día --- */
 const kindOf = e => e.src === 'uni' ? 'clase' : isExam(e) ? 'examen' : isStudy(e) || e.cat === 'estudio' ? 'estudio' : e.src === 'act' && isGym(e) ? 'gym' : sportOfEv(e) ? 'deporte' : e.kind === 'tarea' ? 'tarea' : 'cita';
 const areaOf = e => { const a = areaOfEv(e); return a === 'estudios' ? 'est' : a === 'entrenos' ? 'cue' : 'res'; };
@@ -14168,6 +14176,7 @@ function right(it, M) {
   if (it.k === 'comida') return it.p ? mk(it.ok, () => setEaten(nuKey(it.day, it.m), it.ok ? null : { status: 'yes' })) : null;
   if (it.k === 'plan') return it.day === today() && it.g.type !== 'gym' ? mk(false, () => EN.RP.done(it.g.id)) : null;
   if (!e || isRO(e)) return null;
+  if (it.miss && fijo(e)) return mk(false, () => setOutcome(e, 'done'));
   if (it.ok) return mk(true, () => e.kind === 'tarea' ? fxToggleTask(e, true) : setDone(e, false));
   if (e.kind === 'tarea') return mk(false, () => fxToggleTask(e, false));
   if (it.k === 'cita' && (M.day < M.t || !e.time || M.isT && it.s <= M.n)) return mk(false, () => fxFinish(e, M.n));
@@ -14178,7 +14187,7 @@ function subOf(it, M) {
   if (it.sub != null) return it.sub;
   if (it.k === 'comida') return it.skip ? 'Hoy te la saltas' : it.p ? it.p.items.map(i => i.food).join(', ') : 'Sin decidir';
   if (!e) return '';
-  if (it.miss) return it.k === 'estudio' ? 'No estudiaste' : e.kind === 'tarea' ? 'No la hiciste' : 'No fuiste';
+  if (it.miss) return fijo(e) ? 'Esta vez no' : it.k === 'estudio' ? 'No estudiaste' : e.kind === 'tarea' ? 'No la hiciste' : 'No fuiste';
   if (it.late) return `Pendiente desde ${dayWordOf(e.date)}`;
   if (it.pend) return pendDue(e).t;
   if (it.k === 'gym') { const x = (it.ok ? e.ex : null) || e.plan || []; return x.length ? `${x.length} ${x.length === 1 ? 'ejercicio' : 'ejercicios'}` : ''; }
