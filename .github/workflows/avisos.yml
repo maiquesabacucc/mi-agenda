@@ -37,6 +37,7 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           GOVEE_API_KEY: ${{ secrets.GOVEE_API_KEY }}
+          GOOGLE_HEALTH: ${{ secrets.GOOGLE_HEALTH }}
         run: node enviar.js
 
   mantener:

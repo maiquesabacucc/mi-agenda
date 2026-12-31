@@ -2,11 +2,12 @@
 // (.github/workflows/avisos.yml).
 // Cada cuenta prepara su lista en la app (users/<id>/private/pushPlan); aquí solo se hace cada cosa a su hora, una sola vez.
 // Se recorren la cuenta dueña (config/owner) y cada amigo invitado (invites/<correo>) que ya ha confirmado su correo.
-// También descarga los calendarios que cada cuenta ha conectado (calendarios.js).
+// También descarga los calendarios que cada cuenta ha conectado (calendarios.js) y las noches del reloj de la cuenta dueña (noches.js).
 // El repositorio es público y sus registros también: no se escribe en ellos nada de nadie (ni correos, ni identificadores).
 const admin = require('firebase-admin');
 const webpush = require('web-push');
 const { syncCalendars } = require('./calendarios');
+const { syncNoches } = require('./noches');
 
 const VAPID_PUBLIC = 'BPk4Y2G_EssfIHo-tZOb2UlaFjN0VR5h6aFy-UiWE-Xo-H1-m3elCdkLiMDRqYKNLUMcDnrb136j2L8PsjdodfE';
 const SITE = 'https://maiquesabacucc.github.io/mi-agenda/';
@@ -35,6 +36,8 @@ async function main() {
     console.log('Los calendarios de una cuenta no se han podido revisar:', e.code || 'error');
     return {};
   })));
+  // Las noches del reloj (Google Health), solo de la cuenta dueña. Si falla, los avisos siguen
+  const nights = noches(people[0]);
 
   for (;;) {
     let lit = 0, next = Infinity;
@@ -54,8 +57,21 @@ async function main() {
   for (const p of people) await cleanup(p.user).catch(() => {});
   const synced = await cals, ok = synced.reduce((a, r) => a + (r.done || 0), 0), bad = synced.reduce((a, r) => a + (r.bad || 0), 0);
   if (ok || bad) console.log(`Calendarios actualizados: ${ok}${bad ? `. Sin poder actualizar: ${bad}` : ''}`);
+  if (await nights) console.log('Sueño del reloj: actualizado.');
   console.log(`Avisos enviados en esta ejecución: ${sent}`);
   if (failed) process.exitCode = 1;
+}
+
+/* ---------- las noches del reloj ---------- */
+// people[0] es siempre la cuenta dueña. En el registro solo sale si ha ido bien o el tipo de fallo
+async function noches(p, op = {}) {
+  const dia = new Date().toISOString().slice(0, 10), at = Date.now();
+  const avisa = () => sendOnce(p.user, { id: `sueno-${dia}`, at, title: 'orbital ya no recibe tus noches', body: 'Google pide que des el permiso otra vez. Abre «Conectar orbital» en el ordenador.', url: './' });
+  try { return !!(await syncNoches(p.user, { avisa, ...op })).nuevas; }
+  catch (e) {
+    console.log('El sueño del reloj no se ha podido leer:', ['permiso', 'secreto', 'red', 'google'].includes(e.tipo) ? e.tipo : 'error');
+    return false;
+  }
 }
 
 /* ---------- las cuentas ---------- */
@@ -270,4 +286,4 @@ async function cleanup(user) {
 }
 
 if (require.main === module) main().catch(e => { console.log('Error al enviar los avisos:', e.code || e.message); process.exitCode = 1; });
-module.exports = { main, accounts, round, realAlarms };   // para probarlo con datos falsos
+module.exports = { main, accounts, round, realAlarms, noches };   // para probarlo con datos falsos
